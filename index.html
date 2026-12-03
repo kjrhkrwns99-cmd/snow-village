@@ -112,25 +112,25 @@ function buildSled(ch){
  const nose=add(g,new T.SphereGeometry(1,16,12),mat(P.dark),0,.96,2.06);nose.scale.set(1.4,.5,.92);
  [-1.24,1.24].forEach(x=>add(g,new T.SphereGeometry(.2,10,8),met,x,1.02,2.72));
  // 등받이 (뒤에서 봐도 예쁘게)
- B(2.84,1.16,.26,mat(P.dark),0,1.76,-1.98);
- B(3.0,.14,.3,met,0,2.36,-1.98);
- [-1.42,1.42].forEach(x=>B(.14,1.24,.3,mat(P.trim),x,1.78,-1.98));
+ B(2.84,.92,.26,mat(P.dark),0,1.61,-1.98);
+ B(3.0,.14,.3,met,0,2.06,-1.98);
+ [-1.42,1.42].forEach(x=>B(.14,.96,.3,mat(P.trim),x,1.62,-1.98));
  if(ch===0){
   [[-.78,1.5,-2.52,.82,0xff4a4a],[.12,1.66,-2.62,.68,0x3a8ad0],[.92,1.46,-2.5,.56,0x2aa86a]].forEach(([x,y,z,s,c])=>{
    B(s,s,s,mat(c),x,y,z);B(s*1.03,s*.16,s*1.03,mb(0xf7d67a),x,y,z);B(s*.16,s*1.03,s*1.03,mb(0xf7d67a),x,y,z)});
-  add(g,new T.TorusGeometry(.42,.1,8,22),met,0,1.86,-2.13);
-  [-1.16,1.16].forEach(x=>add(g,new T.SphereGeometry(.13,8,8),mb(0xff3a3a),x,2.42,-2.02));
+  add(g,new T.TorusGeometry(.42,.1,8,22),met,0,1.6,-2.13);
+  [-1.16,1.16].forEach(x=>add(g,new T.SphereGeometry(.13,8,8),mb(0xff3a3a),x,2.12,-2.02));
  }else if(ch===1){
   add(g,new T.SphereGeometry(.33,14,12),new T.MeshPhongMaterial({color:0xff2a2a,emissive:0xaa1414,shininess:120}),0,1.02,3.44);
   const ng=gl(0xff4040,4,.9);ng.position.set(0,1.02,3.55);g.add(ng);
-  [-.9,0,.9].forEach(x=>{add(g,new T.CylinderGeometry(.02,.02,.26,4),mat(0x5a3a22),x,2.22,-2.16);add(g,new T.SphereGeometry(.15,10,8),new T.MeshPhongMaterial({color:0xffd36a,shininess:170,specular:0xffffff}),x,2.04,-2.16)});
-  for(let i=0;i<7;i++)B(.4,.18,.32,mat(i%2?0xffffff:0xd02a2a),-1.2+i*.4,2.48,-1.98);
+  [-.9,0,.9].forEach(x=>{add(g,new T.CylinderGeometry(.02,.02,.24,4),mat(0x5a3a22),x,1.94,-2.16);add(g,new T.SphereGeometry(.15,10,8),new T.MeshPhongMaterial({color:0xffd36a,shininess:170,specular:0xffffff}),x,1.76,-2.16)});
+  for(let i=0;i<7;i++)B(.4,.18,.32,mat(i%2?0xffffff:0xd02a2a),-1.2+i*.4,2.2,-1.98);
  }else{
-  for(let i=0;i<3;i++){const s2=add(g,new T.BoxGeometry(.11,1.02,.11),mb(0xffffff),0,1.9,-2.17);s2.rotation.z=i*PI/3}
-  add(g,new T.SphereGeometry(.17,10,8),mb(0xbfe8ff),0,1.9,-2.24);
-  const sg=gl(0xbfe8ff,4.6,.7);sg.position.set(0,1.9,-2.3);g.add(sg);
+  for(let i=0;i<3;i++){const s2=add(g,new T.BoxGeometry(.11,.86,.11),mb(0xffffff),0,1.64,-2.17);s2.rotation.z=i*PI/3}
+  add(g,new T.SphereGeometry(.17,10,8),mb(0xbfe8ff),0,1.64,-2.24);
+  const sg=gl(0xbfe8ff,4.6,.7);sg.position.set(0,1.64,-2.3);g.add(sg);
   [-1.05,-.55,.55,1.05].forEach(x=>add(g,new T.ConeGeometry(.15,.55,6),mb(0xe6f7ff),x,.86,-2.72).rotation.x=PI);
-  B(2.9,.1,.22,mb(0xffffff),0,2.4,-1.98);
+  B(2.9,.1,.22,mb(0xffffff),0,2.1,-1.98);
  }
  // 바닥 그림자 (눈 위에 살포시 앉은 느낌)
  const shd=new T.Mesh(new T.CircleGeometry(3.05,22),new T.MeshBasicMaterial({color:0x1d2b55,transparent:true,opacity:.16,depthWrite:false}));
