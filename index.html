@@ -225,7 +225,7 @@ const rd=buildChar(1);rd.scale.setScalar(1.25);rd.position.set(38.5,0,27.5);rd.r
 // 플레이어
 const players=new Map();let me={c:0,n:'',x:0,z:40,y:0,gy:0,ry:PI,e:-1,et:0,eT:0,sit:0,ride:null,moving:0};
 function mk(c,n){const g=buildChar(c),nm=tsp(n||'?',{f:'bold 30px sans-serif',bg:'rgba(10,16,50,.6)',sx:4.4,h:56,w:256});nm.position.y=5;g.add(nm);const bu=new T.Group();g.add(bu);g.userData.bu=bu;scene.add(g);return g}
-function say(pl,t,y){const bu=pl.g.userData.bu;bu.clear();const s=tsp(t.slice(0,28),{f:'bold 32px sans-serif',c:'#223',bg:'#fff',w:512,h:96,sx:9});s.position.y=y||6.8;bu.add(s);pl.sayT=Date.now()+4000}
+function say(pl,t,y,sx){const bu=pl.g.userData.bu;bu.clear();const s=tsp(t.slice(0,28),{f:'bold 32px sans-serif',c:'#223',bg:'#fff',w:512,h:96,sx:sx||9});s.position.y=y||6.8;bu.add(s);pl.sayT=Date.now()+4000}
 function setChar(o,c,n){if(o.g&&o.cc===c&&o.nn===n)return;o.cc=c;o.nn=n;if(o.g)scene.remove(o.g);o.g=mk(c,n)}
 setChar(me,0,'');
 let rideSled=null;
@@ -422,7 +422,7 @@ function updateNpcs(t,dt,now){
    by=4.9;
   }
   n.sayN-=dt;
-  if(n.sayN<=0){n.sayN=rnd(17,30);if(Math.random()<.8)say(n,n.line[(Math.random()*n.line.length)|0],by)}
+  if(n.sayN<=0){n.sayN=rnd(17,30);if(Math.random()<.8)say(n,n.line[(Math.random()*n.line.length)|0],by,5.6)}
   if(n.sayT&&now>n.sayT){g.userData.bu.clear();n.sayT=0}
  });
 }
