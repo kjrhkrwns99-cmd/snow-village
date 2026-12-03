@@ -313,7 +313,7 @@ const chk=ctex(64,16,x=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':'#d02a2a
 const cl2=new T.Mesh(new T.PlaneGeometry(SL.hw*2,2.6),new T.MeshBasicMaterial({map:chk}));cl2.rotation.x=-PI/2;cl2.position.set(SL.x,.18,50.6);scene.add(cl2);
 add(scene,new T.CylinderGeometry(.15,.2,3.2,6),mat(0x6a4426),-32,1.6,44);const si=tsp('🛷 썰매 언덕',{f:'bold 30px sans-serif',bg:'rgba(10,16,50,.6)',sx:7,h:64});si.position.set(-32,4.1,44);scene.add(si);
 [-1,1].forEach(s=>{pine(SL.x+s*14,SL.plat+3.2,1.1,SL.H);pine(SL.x+s*11.2,SL.plat+1.4,.8,SL.H)});
-const topSled=buildSled(1);topSled.position.set(SL.x+6.2,SL.H,SL.plat+2.4);topSled.rotation.y=.85;topSled.scale.setScalar(.72);scene.add(topSled);
+const topSled=buildSled(1);topSled.position.set(SL.x+6.5,SL.H,SL.plat+5.5);topSled.rotation.y=2.3;topSled.scale.setScalar(.72);scene.add(topSled);
 const pk=tsp('🏔️ 정상',{f:'bold 34px sans-serif',c:'#3a4a7a',bg:'rgba(255,255,255,.85)',w:320,h:80,sx:6});pk.position.set(SL.x+8.5,SL.H+2.6,SL.plat+2.2);scene.add(pk);
 }
 cols.push([0,0,6.5]);
