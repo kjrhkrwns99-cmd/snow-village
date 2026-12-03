@@ -351,13 +351,13 @@ function buildNpc(type){
  }else{
   // ---------- 눈꽃 정령 : 발 없이 떠다니는 민트빛 물방울 · 결정 왕관 ----------
   const pts=[new T.Vector2(.02,-.95),new T.Vector2(.26,-.72),new T.Vector2(.46,-.34),new T.Vector2(.6,.02),new T.Vector2(.58,.36),new T.Vector2(.42,.66),new T.Vector2(.2,.86),new T.Vector2(.02,.9)];
-  add(b,new T.LatheGeometry(pts,18),new T.MeshPhongMaterial({color:0x54ded4,emissive:0x1d7f92,shininess:130,transparent:true,opacity:.93,flatShading:true}),0,0,0);
+  add(b,new T.LatheGeometry(pts,18),new T.MeshPhongMaterial({color:0x54ded4,emissive:0x1d7f92,shininess:130,transparent:true,opacity:.96,flatShading:true}),0,0,0);
   add(b,new T.SphereGeometry(.27,14,12),mb(0xd9fffb,{transparent:true,opacity:.55}),0,.06,0);
   add(b,new T.ConeGeometry(.34,.95,12),mb(0x7fe6e0,{transparent:true,opacity:.45,depthWrite:false,blending:T.AdditiveBlending}),0,-1.24,0).rotation.x=PI;
   // 얼굴
-  [-.15,.15].forEach(x=>{add(b,new T.SphereGeometry(.095,10,8),mb(0x0b4655),x,.12,.44);add(b,new T.SphereGeometry(.026,6,6),mb(0xffffff),x+.025,.15,.5);const s=gl(0x9ff2ff,1.1,.55);s.position.set(x,.12,.52);b.add(s)});
-  add(b,new T.TorusGeometry(.09,.022,6,14,PI),mb(0x0d4f5e),0,-.04,.45).rotation.z=PI;
-  [-1,1].forEach(s=>{add(b,new T.OctahedronGeometry(.045),mb(0xffffff),s*.3,-.02,.34);add(b,new T.OctahedronGeometry(.032),mb(0xd8fbff),s*.42,.12,.26)});
+  [-.15,.15].forEach(x=>{add(b,new T.SphereGeometry(.075,12,10),mb(0xf8ffff),x,.1,.585).scale.set(1,1.25,.45);add(b,new T.SphereGeometry(.036,8,6),mb(0x0a4453),x,.1,.625);const s=gl(0x9ff2ff,.8,.35);s.position.set(x,.1,.66);b.add(s)});
+  add(b,new T.TorusGeometry(.1,.026,6,14,PI),mb(0x0b4655),0,-.06,.575).rotation.z=PI;
+  [-1,1].forEach(s=>{add(b,new T.OctahedronGeometry(.05),mb(0xffffff),s*.36,-.06,.46);add(b,new T.OctahedronGeometry(.036),mb(0xd8fbff),s*.46,.12,.34)});
   // 머리 위 얼음 결정 3개
   for(let i=0;i<3;i++){const a=-.7+i*.7;add(b,new T.ConeGeometry(.075,.34,6),new T.MeshPhongMaterial({color:0xd8fbff,emissive:0x5fd0e0,shininess:180,transparent:true,opacity:.9}),Math.sin(a)*.34,.92,Math.cos(a)*.34).rotation.z=-Math.sin(a)*.5}
   const hand=(sx)=>{const h=new T.Group();h.position.set(sx*.6,-.12,0);b.add(h);
