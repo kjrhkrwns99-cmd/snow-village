@@ -157,7 +157,7 @@ const aur=[];[[0x35ffb0,-70],[0xa070ff,40],[0x40ffd0,150]].forEach(([c,x],i)=>{c
 // 조명
 scene.add(new T.AmbientLight(0x8a9ad8,.95));
 const dl=new T.DirectionalLight(0xb7c6ff,.7);dl.position.set(-60,100,40);scene.add(dl);
-const tl=new T.PointLight(0xffd9a0,1.5,110);tl.position.set(0,22,8);scene.add(tl);
+const tl=new T.PointLight(0xffbd80,1.5,110);tl.position.set(0,22,8);scene.add(tl);
 // 땅/호수/산
 add(scene,new T.CircleGeometry(420,40),mat(0xe9f1ff,{flatShading:false})).rotation.x=-PI/2;
 add(scene,new T.PlaneGeometry(130,66),mb(0x2fb8a8,{transparent:true,opacity:.8}),80,.1,-105).rotation.x=-PI/2;
@@ -175,6 +175,28 @@ const bc=[0xffd36a,0xffb0e0,0xa8d8ff,0xff6a5a,0xfff0b0];
 function onTree(k,f,a,off){const y=TB(k)+f*TH,r=TR(k)*(1-f)+off;return [Math.cos(a)*r,y,Math.sin(a)*r]}
 for(let k=0;k<6;k++){add(tree,new T.ConeGeometry(TR(k),TH,16),mat(0x1d6b3b),0,TB(k)+TH/2,0);add(tree,new T.ConeGeometry(TR(k)*.62,TH*.35,16),mat(0xeaf3ff),0,TB(k)+TH*.82,0);
 [[0xffd36a,.3],[0x9fd0ff,.6]].forEach(([c,f],j)=>{add(tree,new T.TorusGeometry(TR(k)*(1-f)*1.02+.2,.2,6,36),mb(c),0,TB(k)+f*TH,0).rotation.x=PI/2+(j?.08:-.08)})}
+// Detailed fir boughs and needles, batched for mobile.
+{
+ const N=5400, needles=new T.InstancedMesh(new T.ConeGeometry(.085,1.05,3),new T.MeshLambertMaterial({color:0xffffff}),N);
+ const boughs=new T.InstancedMesh(new T.ConeGeometry(.48,2.6,7),mat(0x286044),360);
+ const snowCaps=new T.InstancedMesh(new T.SphereGeometry(1,8,5),mat(0xe8efff),120);
+ const o=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3();
+ let ni=0,si=0;
+ for(let j=0;j<360;j++){
+ const k=j%6,f=rnd(.04,.87),a=j*2.399963,r=TR(k)*(1-f),y=TB(k)+f*TH;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;
+ dir.set(Math.cos(a),-.24,Math.sin(a)).normalize();
+ o.position.set(x-.3*Math.cos(a),y,z-.3*Math.sin(a));o.quaternion.setFromUnitVectors(up,dir);o.scale.set(1,1,1);o.updateMatrix();boughs.setMatrixAt(j,o.matrix);
+ for(let n=0;n<15;n++){
+ const d=rnd(-.8,1.15),side=rnd(-.45,.45);
+ o.position.set(x+Math.cos(a)*d-Math.sin(a)*side,y+rnd(-.22,.28)-d*.24,z+Math.sin(a)*d+Math.cos(a)*side);
+ dir.set(Math.cos(a+side*2),rnd(-.5,.6),Math.sin(a+side*2)).normalize();
+ o.quaternion.setFromUnitVectors(up,dir);o.scale.set(rnd(.7,1.3),rnd(.65,1.35),1);o.updateMatrix();needles.setMatrixAt(ni,o.matrix);needles.setColorAt(ni++,new T.Color([0x164b32,0x286b43,0x387c50,0x477f51][n%4]));
+ }
+ if(j%3===0){o.position.set(x,y+.28,z);o.rotation.set(0,-a,0);o.scale.set(1.05,.22,.48);o.updateMatrix();snowCaps.setMatrixAt(si++,o.matrix);}
+ }
+ tree.add(boughs,needles,snowCaps);
+}
 const bp=new Float32Array(260*3),bcol=new Float32Array(260*3);for(let i=0;i<260;i++){const p=onTree(i%6,rnd(.08,.9),rnd(0,PI*2),.5),c=new T.Color(bc[i%5]);bp.set(p,i*3);bcol.set([c.r,c.g,c.b],i*3)}
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(bp,3));bg.setAttribute('color',new T.BufferAttribute(bcol,3));
 const bmat=new T.PointsMaterial({size:1.7,map:glow,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});tree.add(new T.Points(bg,bmat));
@@ -623,7 +645,7 @@ const snowballs=[],snowBallGeo=new T.SphereGeometry(.38,12,10),snowBallMat=new T
 let lastThrow=-1000,hitUntil=0;
 function snowBurst(x,y,z,hit){for(let i=0;i<22;i++)puff(x,y,z,rnd(-5,5),rnd(1,7),rnd(-5,5),rnd(.35,.85),rnd(.5,1.5),0xf4fbff,0);if(hit){floater('❄️',x,y+2,z);hitUntil=performance.now()+350;try{navigator.vibrate?.([45,25,65])}catch(e){}toast('❄️ 눈덩이에 맞았어요!')}}
 function spawnSnow(d,remote){const v=[d.x,d.y,d.z,d.vx,d.vy,d.vz];if(!v.every(Number.isFinite)||Math.hypot(d.vx,d.vy,d.vz)>55||Math.abs(d.x)>260||Math.abs(d.z)>260||d.y<0||d.y>150||snowballs.length>=48)return;const m=new T.Mesh(snowBallGeo,snowBallMat);m.position.set(d.x,d.y,d.z);scene.add(m);snowballs.push({m,v:new T.Vector3(d.vx,d.vy,d.vz),age:0,trail:0,remote})}
-function throwSnow(){const now=performance.now();if(!started||me.ride||attraction||inside!==null||now-lastThrow<650||['intro','wish','photo'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const aim=liftRide?cy+PI:me.ry;const dir=new T.Vector3(Math.sin(aim),0,Math.cos(aim));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();me.et=me.eT;sync();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
+function throwSnow(){const now=performance.now();if(!started||me.ride||inside!==null||now-lastThrow<650||['intro','wish','photo'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const aim=liftRide?cy+PI:me.ry;const dir=new T.Vector3(Math.sin(aim),0,Math.cos(aim));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();me.et=me.eT;sync();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
 function stepSnow(dt,now){for(let i=snowballs.length-1;i>=0;i--){const b=snowballs[i],p=b.m.position;b.age+=dt;b.v.y-=14*dt;p.addScaledVector(b.v,dt);b.trail+=dt;if(b.trail>.055){b.trail=0;puff(p.x,p.y,p.z,0,.2,0,.3,.65,0xe7f7ff,0)}let hit=b.remote&&b.age>.08&&Math.hypot(p.x-me.x,p.z-me.z)<1.65&&Math.abs(p.y-me.y-2)<1.9;let other=false;if(!b.remote)players.forEach(q=>{if(Math.hypot(p.x-q.x,p.z-q.z)<1.65&&Math.abs(p.y-q.y-2)<1.9)other=true});if(hit||other||p.y<=groundY(p.x,p.z)+.25||b.age>3){snowBurst(p.x,p.y,p.z,hit);scene.remove(b.m);snowballs.splice(i,1)}}$('snowHit').style.opacity=String(Math.max(0,(hitUntil-now)/350)*.65)}
 let throwPointer=null,throwHeld=false;
 const throwBtn=$('snowThrow');throwBtn.style.touchAction='none';$('joy').style.touchAction='none';
