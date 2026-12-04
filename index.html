@@ -172,7 +172,7 @@ const flo=[];function floater(txt,x,y,z){const s=tsp(txt,{f:'44px sans-serif',w:
 // 소원 트리
 const tree=new T.Group();scene.add(tree);const TB=k=>3+k*5.4,TR=k=>10-k*1.5,TH=9.5;
 add(tree,new T.CylinderGeometry(1.4,1.9,5,10),mat(0x5a3a22),0,2.5,0);
-const bc=[0xffd36a,0xffb0e0,0xa8d8ff,0xff6a5a,0xfff0b0];
+const bc=[0xffd36a,0xffb0a0,0xffd8a0,0xff8a6a,0xfff0b0];
 function onTree(k,f,a,off){const y=TB(k)+f*TH,r=TR(k)*(1-f)+off;return [Math.cos(a)*r,y,Math.sin(a)*r]}
 for(let k=0;k<6;k++){add(tree,new T.ConeGeometry(TR(k),TH,16),mat(0x1d6b3b),0,TB(k)+TH/2,0);add(tree,new T.ConeGeometry(TR(k)*.62,TH*.35,16),mat(0xeaf3ff),0,TB(k)+TH*.82,0);
 [[0xffd36a,.3],[0x9fd0ff,.6]].forEach(([c,f],j)=>{add(tree,new T.TorusGeometry(TR(k)*(1-f)*1.02+.2,.2,6,36),mb(c),0,TB(k)+f*TH,0).rotation.x=PI/2+(j?.08:-.08)})}
@@ -206,6 +206,16 @@ const star=new T.Shape();for(let i=0;i<10;i++){const r=i%2?1.6:3.4,a=PI/2+i*PI/5
 const sm=add(tree,new T.ExtrudeGeometry(star,{depth:1,bevelEnabled:false}),mb(0xffe27a),0,41.5,-.5);const sgl=gl(0xffe9a0,26);sgl.position.set(0,42,0);tree.add(sgl);tree.scale.set(1.48,1.85,1.48);
 const gcols=[0xd02a2a,0x1f8a4a,0xf0c040,0x3a6fd0];
 for(let i=0;i<18;i++){const a=i/18*PI*2+rnd(-.2,.2),r=rnd(12,19),s=rnd(1.6,3),g=new T.Group();g.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);g.rotation.y=rnd(0,3);tree.add(g);add(g,new T.BoxGeometry(s,s,s),mat(gcols[i%4]));add(g,new T.BoxGeometry(s*1.04,s*1.04,s*.18),mat(0xffd36a));add(g,new T.BoxGeometry(s*.18,s*1.04,s*1.04),mat(0xffd36a))}
+// V11: layered warm-white fairy lights and sculpted tree decorations.
+{
+const N=840, pos=new Float32Array(N*3), colors=new Float32Array(N*3);
+const palette=[0xffc47b,0xffe0a0,0xffa85e,0xffefd0];
+for(let i=0;i<N;i++){const k=i%6,j=Math.floor(i/6),f=.12+.72*(j%35)/34,a=j*.618+k*.87;const p=onTree(k,f,a,.8);pos.set(p,i*3);const q=new T.Color(palette[i%4]);colors.set([q.r,q.g,q.b],i*3)}
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(colors,3));tree.add(new T.Points(geo,new T.PointsMaterial({size:.95,map:glow,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending})));
+const dummy=new T.Object3D(), balls=new T.InstancedMesh(new T.SphereGeometry(.42,12,8),new T.MeshPhongMaterial({color:0xffffff,shininess:85}),144), caps=new T.InstancedMesh(new T.CylinderGeometry(.12,.15,.18,8),mat(0xd8ac59),144);
+for(let i=0;i<144;i++){const p=onTree(i%6,.12+.7*((i*17)%97)/97,i*2.39996,.95);dummy.position.set(...p);dummy.scale.setScalar(.8+(i%5)*.12);dummy.updateMatrix();balls.setMatrixAt(i,dummy.matrix);balls.setColorAt(i,new T.Color([0xc84d48,0xf1c86d,0xe8a8bb,0x96c6c0][i%4]));dummy.position.y+=.46;dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix)}tree.add(balls,caps);
+for(let i=0;i<12;i++){const a=i*PI/6,r=12.4,g=new T.Group();g.position.set(Math.cos(a)*r,.2,Math.sin(a)*r);g.rotation.y=-a;tree.add(g);add(g,new T.CylinderGeometry(.48,.68,.3,12),mat(0x70482d),0,.15,0);add(g,new T.CylinderGeometry(.1,.14,1.45,8),mat(0x735034),0,.9,0);add(g,new T.BoxGeometry(.62,.78,.62),mb(0xffc77b),0,1.85,0);add(g,new T.ConeGeometry(.58,.42,4),mat(0x74482c),0,2.45,0).rotation.y=PI/4;add(g,new T.ConeGeometry(.5,.16,4),mat(0xf1f5ff),0,2.65,0).rotation.y=PI/4;const l=gl(0xffb76b,3.5);l.position.y=1.85;g.add(l)}
+}
 const orn=new Map(), wishCards=new Map();
 function wishCard(w,h){if(wishCards.has(w.id))return;const tx=ctex(768,320,(g,W,H)=>{g.fillStyle='#fff4df';g.beginPath();g.roundRect(8,8,W-16,H-16,28);g.fill();g.strokeStyle='#c89156';g.lineWidth=7;g.stroke();g.textAlign='center';g.fillStyle='#8a4e37';g.font='bold 32px sans-serif';g.fillText('✦ '+String(w.n||'눈송이').slice(0,8)+'의 소원 ✦',W/2,55);g.font='36px sans-serif';g.fillStyle='#49342e';const chars=Array.from(String(w.t||'').slice(0,40));for(let i=0;i<chars.length;i+=15)g.fillText(chars.slice(i,i+15).join(''),W/2,112+Math.floor(i/15)*54);});const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));const a=(h%360)*PI/180;const rr=17+(h%3)*2;s.position.set(Math.cos(a)*rr,3.7+((h>>>9)%3)*2.5,Math.sin(a)*rr);s.scale.set(8.5,3.54,1);scene.add(s);wishCards.set(w.id,s);if(wishCards.size>60){const [id,old]=wishCards.entries().next().value;scene.remove(old);old.material.map.dispose();old.material.dispose();wishCards.delete(id)}}
 function ornament(w){let h=0;for(const ch of w.id)h=(h*31+ch.charCodeAt(0))>>>0;wishCard(w,h);const p=onTree(Math.min(5,(h%4)+Math.floor((w.l|0)/2)),.12+((h>>3)%60)/100,((h>>7)%360)*PI/180,.55);if(orn.has(w.id)){orn.get(w.id).position.set(...p);return}let m;const d=w.d|0;
