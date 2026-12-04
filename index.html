@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V19</title>
-<meta name="snow-village-build" content="storybook-3d-v19">
+<title>스노우 빌리지 V20</title>
+<meta name="snow-village-build" content="snowman-knit-v20">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -410,24 +410,113 @@ const winterLook=(()=>{
    }
    for(const [x,z,k] of [[-16,3.6,1.2],[-19.7,.8,1.1],[-29.8,14.4,.5],[-31.25,13.4,.62],[-20.3,4.1,.8]])blob(scene,ivory,x,.12,z,k,.22,k*.72);
  }
- function snowman(x,z,scale,yaw){
-  const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(scale);g.rotation.y=yaw;scene.add(g);
-  patch(g,shadeM,.65,.026,-.15,4.7,3.9);
-  blob(g,ivory,0,.79,0,1.05,.82,.96);blob(g,ivory,0,1.91,0,.79,.86,.74);
-  blob(g,ivory,0,2.99,.04,.70,.67,.68);
-  blob(g,hat,0,3.43,.02,.73,.55,.72);
-  const rib=mesh(g,new T.TorusGeometry(.63,.103,10,30),brim,0,3.43,.03);rib.rotation.x=-PI/2;
-  blob(g,brim,0,3.98,.02,.2,.2,.2);
-  for(const k of [-1,1]){
-   mesh(g,eyeG,cold,k*.22,3.10,.643,.075,.081,.04);
-   mesh(g,eyeG,brim,k*.22-.018,3.127,.678,.017,.017,.01);
-   const b=mesh(g,new T.CylinderGeometry(.035,.075,1.15,7),bronze,k*1.02,2.00,0);b.rotation.z=-k*1.01;
-   const t=mesh(g,new T.CylinderGeometry(.022,.037,.43,6),bronze,k*1.31,2.35,0);t.rotation.z=-k*.31;
+
+ // Snow and knit are generated locally, so there are no image downloads.
+ const hash=(i)=>{const x=Math.sin(i*67.183+7.39)*43758.5453;return x-Math.floor(x);};
+ const snowPores=ctex(192,128,(c,w,h)=>{
+  c.fillStyle='#898989';c.fillRect(0,0,w,h);
+  for(let i=0;i<7100;i++){
+   const x=hash(i*7)*w,y=hash(i*7+1)*h,r=.22+hash(i*7+2)*.97;
+   c.fillStyle=i%3?'rgba(255,255,255,.23)':'rgba(20,20,20,.22)';
+   c.beginPath();c.ellipse(x,y,r,r*.71,hash(i+390),0,PI*2);c.fill();
   }
-  const nose=mesh(g,new T.ConeGeometry(.113,.49,12),carrot,0,2.95,.79);nose.rotation.x=PI/2;
-  for(let i=-2;i<=2;i++)mesh(g,eyeG,cold,i*.09,2.78+.023*Math.abs(i),.676-.025*Math.abs(i),.026,.026,.026);
-  for(let i=0;i<3;i++)mesh(g,eyeG,cold,0,2.21-i*.24,.729,.066,.066,.038);
-  for(let i=0;i<7;i++){const z0=z+Math.sin(i*1.2)*1.9,x0=x+Math.cos(i*1.2)*2.7;blob(scene,ivory,x0,.17,z0,.82,.21,.59);}
+ });snowPores.wrapS=T.RepeatWrapping;
+ const snowTint=ctex(128,128,(c,w,h)=>{
+  const grad=c.createLinearGradient(0,0,0,h);
+  [[0,'#f4f6ff'],[.26,'#e9efff'],[.60,'#dce7f7'],[.83,'#cbd7eb'],[1,'#b6c5de']].forEach(([x,y])=>grad.addColorStop(x,y));
+  c.fillStyle=grad;c.fillRect(0,0,w,h);
+ });
+ const threads=(cream)=>ctex(256,128,(c,w,h)=>{
+  c.fillStyle=cream?'#e5ddcd':'#9d252e';c.fillRect(0,0,w,h);c.lineCap='round';
+  for(let y=-9;y<h+9;y+=8)for(let x=-8;x<w+8;x+=8){
+   const j=y*33+x,gy=y+.55*hash(j+2),val=hash(j);
+   c.lineWidth=2.9;c.strokeStyle=cream?'#aab1c0':'#64202c';
+   c.beginPath();c.moveTo(x-3.4,gy);c.quadraticCurveTo(x-2,gy+5,x,gy+7.4);c.quadraticCurveTo(x+2,gy+5,x+3.5,gy);c.stroke();
+   c.lineWidth=1.38;c.strokeStyle=cream?(val>.5?'#fff4df':'#e8e5dc'):(val>.5?'#e46a69':'#c9474f');
+   c.beginPath();c.moveTo(x-3.8,gy-.5);c.quadraticCurveTo(x-2.8,gy+4,x-.4,gy+6.4);c.quadraticCurveTo(x+1.4,gy+3,x+2.8,gy-.6);c.stroke();
+  }
+ });
+ const redLoops=threads(false),paleLoops=threads(true);redLoops.wrapS=paleLoops.wrapS=T.RepeatWrapping;
+ redLoops.repeat.set(2.5,1);paleLoops.repeat.set(2,1);
+ const snowIce=new T.MeshPhongMaterial({color:0xd9e1ee,map:snowTint,bumpMap:snowPores,bumpScale:.021,specular:0x3d4f6a,shininess:20});
+ const capCloth=new T.MeshPhongMaterial({color:0xd96c68,map:redLoops,bumpMap:redLoops,bumpScale:.024,specular:0x382126,shininess:16});
+ const capBand=new T.MeshPhongMaterial({color:0xe4e2d9,map:paleLoops,bumpMap:paleLoops,bumpScale:.017,specular:0x35363d,shininess:12});
+ const twigMat=new T.MeshPhongMaterial({color:0x5d3a35,map:woodMap,shininess:9,specular:0x342727});
+ const coal=new T.MeshPhongMaterial({color:0x1c202b,shininess:34,specular:0x8793a5});
+ const coalLite=mb(0xdddde0),carrotMat=new T.MeshPhongMaterial({color:0xcc7434,shininess:15,specular:0x795127}),carrotGrain=soft(0x9b5426);
+ const roughBall=()=>{
+  const geo=new T.SphereGeometry(1,30,19),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   const k=1+.015*Math.sin(x*11.0+y*3)*Math.cos(z*9-y*6)+.008*Math.sin(z*23+x*16+y*14);
+   p.setXYZ(i,x*k,Math.max(-.89,y*k),z*k);
+  }
+  geo.computeVertexNormals();return geo;
+ };
+ const sugarSnow=roughBall(),dome=new T.SphereGeometry(1,32,16,0,PI*2,0,PI*.62);
+ const twigGeo=new T.CylinderGeometry(.65,1,1,8),carrotGeo=new T.LatheGeometry([
+  new T.Vector2(0,-.24),new T.Vector2(.148,-.21),new T.Vector2(.156,-.11),
+  new T.Vector2(.127,.02),new T.Vector2(.087,.15),new T.Vector2(.04,.28),new T.Vector2(0,.33)
+ ],16);
+ const coalGeo=new T.IcosahedronGeometry(1,2);
+ function snowyBody(b,staticModel){
+  const g=new T.Group();b.add(g);
+  mesh(g,sugarSnow,snowIce,-.027,.99,0,1.13,1.10,.99);
+  const hd=new T.Group();hd.position.set(.05,2.54,.012);hd.rotation.z=-.035;g.add(hd);
+  mesh(hd,sugarSnow,snowIce,0,0,0,.873,.846,.798);
+  const eyes=[];
+  for(const side of [-1,1]){
+   const eye=new T.Group();eye.position.set(side*.288,.116,.756);eye.rotation.y=side*.27;hd.add(eye);eyes.push(eye);
+   mesh(eye,coalGeo,coal,0,0,0,.111,.122,.068);
+   mesh(eye,eyeG,coalLite,-.026,.034,.057,.026,.028,.011);
+  }
+  mesh(hd,carrotGeo,carrotMat,.019,-.082,.958).rotation.set(1.43,0,-.13);
+  for(let j=0;j<3;j++){
+    const rr=.138-j*.024;
+    const r=new T.TorusGeometry(rr,.0047,5,13,PI*.52);
+    mesh(hd,r,carrotGrain,.019+j*.014,-.095+j*.014,.865+j*.102).rotation.z=.45+j*.56;
+  }
+  for(let i=-2;i<=2;i++){
+   const size=.034+(2-Math.abs(i))*.005;
+   mesh(hd,coalGeo,coal,i*.122,-.338+.027*i*i,.736-Math.abs(i)*.009,size,size*1.04,size*.58).rotation.z=i*.37;
+  }
+  if(!staticModel)for(let i=0;i<2;i++)mesh(g,coalGeo,coal,-.025+.044*i,1.31-i*.29,.967+i*.018,.07,.076,.055);
+  const cap=new T.Group();cap.position.set(0,.456,-.016);cap.rotation.z=.096;hd.add(cap);
+  mesh(cap,dome,capCloth,0,-.098,-.02,.858,.68,.802);
+  mesh(cap,torus(.795,.115),capBand,0,-.185,0,1.04,.947,1).rotation.x=-PI/2;
+  mesh(cap,sugarSnow,capBand,.008,.685,-.025,.202,.202,.194);
+  const arms=[];
+  function stick(arm,a,b,r){
+   const A=new T.Vector3(...a),B=new T.Vector3(...b),D=B.clone().sub(A),m=mesh(arm,twigGeo,twigMat,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r,D.length(),r);
+   m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),D.normalize());return m;
+  }
+  for(const side of [-1,1]){
+   const arm=new T.Group();arm.position.set(side*.79,1.35,-.028);g.add(arm);arms.push(arm);
+   const tip=[side*.96,.37+(side<0?.08:0),.10];
+   const fork=[side*.64,.27,.066];stick(arm,[0,-.04,0],[side*.48,.169,.028],.084);
+   stick(arm,[side*.465,.158,.027],tip,.061);
+   stick(arm,fork,[side*.73,.63,.092],.041);
+   stick(arm,[side*.71,.29,.073],[side*1.04,.18,.09],.030);
+  }
+  if(staticModel){
+   const flecks=new T.InstancedMesh(eyeG,mb(0xcad9e8,{transparent:true,opacity:.54,depthWrite:false}),83);
+   const o=new T.Object3D();
+   for(let i=0;i<83;i++){
+    const high=i%2,th=hash(i*8)*2*PI,q=hash(i*8+2)*1.65-.83,rx=high?.873:1.13,rz=high?.798:.99;
+    const h=Math.sqrt(1-q*q);
+    o.position.set((high?.05:-.027)+Math.cos(th)*rx*h*1.004,(high?2.54:.99)+q*(high?.846:1.10),Math.sin(th)*rz*h*1.004);
+    o.scale.setScalar(.0095+hash(i*8+4)*.009);o.updateMatrix();flecks.setMatrixAt(i,o.matrix);
+   }
+   g.add(flecks);
+  }
+  return {eyes,arms,head:hd};
+ }
+ function snowman(x,z,scale,yaw){
+  const g=new T.Group();g.position.set(x,groundY(x,z),z);g.scale.setScalar(scale);scene.add(g);
+  patch(g,shadeM,.91,.028,-.17,4.86,3.4).rotation.z=-.36;
+  const body=new T.Group();body.rotation.y=yaw;g.add(body);snowyBody(body,true);
+  blob(g,ivory,-.06,-.01,.08,1.43,.17,1.21);blob(g,ivory,-.52,.074,.53,.79,.126,.66);
+  return g;
  }
  const marks=new T.InstancedMesh(square,footM,80),dummy=new T.Object3D();marks.frustumCulled=false;marks.instanceMatrix.setUsage(T.DynamicDrawUsage);marks.count=0;scene.add(marks);
  const total=80;let at=0,side=1,lastX=null,lastZ=null;
@@ -468,12 +557,18 @@ const winterLook=(()=>{
  }
  function actor(kind){
    const g=new T.Group(),b=new T.Group();g.add(b);g.userData.b=b;
-   const legs=[],arms=[],eyes=[];const isSnow=kind===2,isDeer=kind===1;
-   const outer=isSnow?ivory:isDeer?cocoa:coat;
-   const scarf=isSnow?spruce:isDeer?berry:fleece;
-   const capMat=isSnow?spruce:berry;
-   const head=new T.Group();b.add(head);head.position.y=isSnow?2.47:2.37;
-   if(!isSnow){
+   if(kind===2){
+    const form=snowyBody(b,false);
+    const sh=patch(g,shadeM,0,.024,0,3.04,2.40),cast=patch(g,shadeM,1.36,.022,-.81,5.03,2.0);cast.rotation.z=-.57;
+    sh.visible=cast.visible=false;
+    g.userData.arm=form.arms[0];g.userData.story={legs:[],arms:form.arms,eyes:form.eyes,sh,cast};return g;
+   }
+   const legs=[],arms=[],eyes=[];const isDeer=kind===1;
+   const outer=isDeer?cocoa:coat;
+   const scarf=isDeer?berry:fleece;
+   const capMat=berry;
+   const head=new T.Group();b.add(head);head.position.y=2.37;
+   {
      blob(b,outer,0,1.23,0,.76,.83,.515);
      blob(b,outer,0,.87,0,.81,.43,.54);
      mesh(b,torus(.63,.081),fleece,0,.70,0,1.04,.77,1).rotation.x=PI/2;
@@ -484,12 +579,9 @@ const winterLook=(()=>{
      }
      for(const y of [1.0,1.31,1.58])blob(b,gold,0,y,.515,.053,.054,.041);
      blob(b,fleece,0,1.49,.469,.055,.60,.08);
-   }else{
-     blob(b,ivory,0,.70,0,.90,.70,.78);blob(b,ivory,0,1.66,0,.735,.65,.655);
-     for(const y of [1.14,1.42,1.68])blob(b,ink,0,y,.639,.08,.074,.06);
    }
-   blob(head,isSnow?ivory:isDeer?caramel:peach,0,0,0,.84,.78,.681);
-   if(!isSnow){
+   blob(head,isDeer?caramel:peach,0,0,0,.84,.78,.681);
+   {
     for(const side of [-1,1]){
      blob(head,isDeer?cocoa:peach,side*.741,-.025,.037,.205,.253,.188);
      blob(head,isDeer?peach:blush,side*.846,-.021,.149,.09,.124,.037);
@@ -503,13 +595,13 @@ const winterLook=(()=>{
      blob(e,ink,0,0,0,.078,.109,.036);blob(e,cream,-.019,.037,.035,.021,.024,.011);
      blob(head,blush,side*.475,-.120,.554,.151,.069,.042).rotation.y=side*.48;
    }
-   if(isSnow)mesh(head,new T.ConeGeometry(.111,.47,12),soft(0xe09350),0,-.06,.831).rotation.x=PI/2;
-   else if(isDeer){blob(head,fleece,0,-.165,.584,.32,.214,.24);blob(head,clayRed,0,-.083,.803,.145,.12,.116);}
+
+   if(isDeer){blob(head,fleece,0,-.165,.584,.32,.214,.24);blob(head,clayRed,0,-.083,.803,.145,.12,.116);}
    else blob(head,peach,0,-.052,.685,.123,.112,.121);
    for(let i=-2;i<=2;i++)blob(head,ink,i*.045,-.245+.014*Math.abs(i),.646+(isDeer?.091:0),.024,.018,.022);
-   mesh(b,torus(.523,.124),scarf,0,isSnow?1.97:1.83,0,1.14,1,1).rotation.x=PI/2;
-   blob(b,scarf,.31,isSnow?1.79:1.54,.49,.187,.341,.108).rotation.z=.24;
-   const hatRoot=new T.Group();hatRoot.position.set(0,.49,0);hatRoot.rotation.z=isSnow?.13:-.19;head.add(hatRoot);
+   mesh(b,torus(.523,.124),scarf,0,1.83,0,1.14,1,1).rotation.x=PI/2;
+   blob(b,scarf,.31,1.54,.49,.187,.341,.108).rotation.z=.24;
+   const hatRoot=new T.Group();hatRoot.position.set(0,.49,0);hatRoot.rotation.z=-.19;head.add(hatRoot);
    blob(hatRoot,capMat,0,.245,-.049,.849,.568,.705);
    mesh(hatRoot,torus(.730,.103),fleece,0,.045,0,1.03,.85,1).rotation.x=PI/2;
    blob(hatRoot,fleece,.015,.848,-.08,.226,.20,.209);
@@ -518,9 +610,9 @@ const winterLook=(()=>{
     mesh(head,new T.CylinderGeometry(.048,.051,.32,8),chestnut,side*.72,.95,-.07).rotation.z=-side*.92;
    }
    for(const side of [-1,1]){
-    const arm=new T.Group();arm.position.set(side*.67,isSnow?1.83:1.50,.01);b.add(arm);arms.push(arm);
-    if(isSnow){const branch=mesh(arm,new T.CylinderGeometry(.044,.069,.63,7),chestnut,side*.25,-.106,0);branch.rotation.z=side*1.04;blob(arm,scarf,side*.526,-.26,0,.145,.143,.125);}
-    else{blob(arm,outer,side*.14,-.246,0,.221,.415,.228).rotation.z=side*.29;blob(arm,fleece,side*.23,-.494,.02,.177,.118,.182);blob(arm,bootLeather,side*.266,-.602,.035,.155,.166,.162);}
+    const arm=new T.Group();arm.position.set(side*.67,1.50,.01);b.add(arm);arms.push(arm);
+
+    {blob(arm,outer,side*.14,-.246,0,.221,.415,.228).rotation.z=side*.29;blob(arm,fleece,side*.23,-.494,.02,.177,.118,.182);blob(arm,bootLeather,side*.266,-.602,.035,.155,.166,.162);}
    }
    const sh=patch(g,shadeM,0,.024,0,2.85,2.14);
    const cast=patch(g,shadeM,1.36,.022,-.81,5.16,1.94);cast.rotation.z=-.57;
@@ -546,7 +638,9 @@ if(lamp){const l=new T.PointLight(0xffb878,.31,14);l.position.set(0,5,10);g.add(
 winterLook.chalet(g,lamp);
  smokes.push(new T.Vector3(x+Math.cos(ry)*4-Math.sin(ry)*1.5,14,z-Math.sin(ry)*4-Math.cos(ry)*1.5));cols.push([x,z,9])}
 cabin(-36,-6,.35,'Joy',1);cabin(-96,-30,.5,'Love',0);cabin(38,-10,-.35,'Peace',1);cabin(58,-30,-.5,'Hope',0);cabin(-18,-46,.1,'Noel',0);
-winterLook.storyLane();winterLook.snowman(5,27,1.22,.23);winterLook.snowman(31,7,.92,-.3);winterLook.pines();
+winterLook.storyLane();
+for(const entry of [[-32.9,6.4,1.08,.39],[5,27,1.14,.23],[31,7,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
+winterLook.pines();
 // 소나무
 function pine(x,z,s,y=0){if(Math.hypot(x+42,z-28)<28)return;if([[-22,-32],[26,-38],[-24,48],[60,12],[8,50],[-12,14],[42,22],[-48,48],[76,60],[-43,-54]].some(p=>Math.hypot(x-p[0],z-p[1])<9))return;const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(s);scene.add(g);for(let i=0;i<3;i++){add(g,new T.ConeGeometry(4-i*.9,5,7),mat(0x1b5e38),0,3.5+i*3,0);add(g,new T.ConeGeometry((4-i*.9)*.55,2,7),mat(0xeaf3ff),0,5+i*3,0)}}
 for(let i=0;i<60;i++){const a=rnd(0,PI*2),r=rnd(70,200),x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-62&&x>5&&x<155)continue;if(inHill(x,z,7))continue;if(NSP.some(p=>Math.hypot(x-p[0],z-p[1])<9))continue;pine(x,z,rnd(.9,1.8))}
@@ -1019,7 +1113,7 @@ const ball=(g,x,y,z,s,m)=>add(g,new T.SphereGeometry(s,10,8),m,x,y,z);
 for(const [x,z,ry] of houseDefs){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;detail.add(g);
 for(let j=1;j<8;j++){box(g,0,j,5.025,13.6,.045,.07,dark);for(const s of [-1,1])box(g,s*7.02,j,0,.06,.045,9.8,dark)}
 for(const wx of [-3.6,3.6]){box(g,wx,4.6,5.42,.13,3.2,.15,dark);box(g,wx,4.6,5.42,3,.13,.15,dark);box(g,wx,2.35,5.65,3.8,.22,1.05,wood)}
-for(const s of [-1,1]){box(g,s*1.35,2.2,5.36,.16,4.4,.18,cream);ball(g,s*1.8,1,6.5,.7,snowM);ball(g,s*1.8,1.7,6.5,.48,snowM)}
+for(const s of [-1,1]){box(g,s*1.35,2.2,5.36,.16,4.4,.18,cream);const bank=ball(g,s*1.86,.29,6.50,.66,snowM);bank.scale.set(1.26,.44,.94);}
 box(g,0,.2,6,3.2,.3,1.8,wood);box(g,0,.4,6.3,2.2,.08,1.2,red);
 for(let j=0;j<9;j++){const xx=-6.4+j*1.6;ball(g,xx,8.3,5.85,.16,light);ball(g,xx,8.52,5.85,.22,green)}
 for(let j=0;j<4;j++)box(g,4,10.2+j*.8,-.37,2.15,.05,.06,dark);
@@ -1031,7 +1125,6 @@ horses.forEach((g,i)=>{const m=mat([0xfff0d8,0xf3b7c5,0xc0dce9][i%3]);ball(g,1.4
 tr.forEach((g,i)=>{for(const s of [-1,1]){box(g,0,.55,s*1.12,3.4,.14,.08,gold);for(let j=0;j<3;j++)box(g,-1.1+j*1.1,.95,s*1.14,.65,.5,.07,light)}if(i===0){ball(g,2.15,1.4,0,.35,light);box(g,2.15,.1,0,.25,.35,2.4,gold)}});
 for(const rad of [13.2,14.8]){const rail=add(detail,new T.TorusGeometry(rad,.08,6,96),dark,trC[0],.13,trC[1]);rail.rotation.x=PI/2}for(let i=0;i<64;i++){const a=i*PI/32;const tie=box(detail,trC[0]+Math.cos(a)*14,.06,trC[1]+Math.sin(a)*14,2.2,.12,.28,wood);tie.rotation.y=-a}
 for(let i=0;i<14;i++){const z=SL.top+8+i*(SL.run-16)/13,y=groundY(SL.x,z);for(const s of [-1,1]){const x=SL.x+s*(SL.hw-1.4);box(detail,x,y+1.05,z,.22,2.1,.22,red);box(detail,x,y+2,z,.7,.35,.08,cream)}}
-for(let i=0;i<16;i++){const a=i*PI/8,r=40+(i%3)*5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-SL.x)<SL.hw+5)continue;const g=new T.Group();g.position.set(x,groundY(x,z),z);detail.add(g);ball(g,0,.75,0,.75,snowM);ball(g,0,1.8,0,.55,snowM);ball(g,0,2.55,0,.4,snowM);for(const s of [-1,1])ball(g,s*.14,2.62,.35,.055,dark);const nose=add(g,new T.ConeGeometry(.1,.36,8),mat(0xe38c45),0,2.48,.48);nose.rotation.x=PI/2;box(g,0,2.1,0,.85,.15,.85,red)}
 // Soft aurora ribbons high above the village.
 for(let k=0;k<3;k++){const p=[],idx=[];for(let j=0;j<=48;j++){const x=-190+j*8,z=-185-k*12,y=112+k*8+Math.sin(j*.19+k)*9;p.push(x,y,z,x,y+12+Math.sin(j*.31)*5,z);if(j<48){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);detail.add(new T.Mesh(geo,new T.MeshBasicMaterial({color:[0x8ae6cb,0x9ac7ff,0xc5a4ed][k],transparent:true,opacity:.10,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})))}
 }
