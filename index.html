@@ -41,7 +41,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
-<div id="top"><div class="g" id="chip" style="cursor:pointer">🎅 <span id="nm">-</span> ✏️</div><div class="g" id="gc">🎁 0/6</div><div class="g" id="ad">🎄</div><div class="g" id="lnk" style="cursor:pointer">🔗 초대</div><div class="g" id="bgm" style="cursor:pointer" title="캐롤 배경음 켜기 / 끄기">🎵</div><div class="g" id="netStatus" style="font-size:11px">◌ 대기 중</div><div class="g" id="pc" style="margin-left:auto">👥 1</div></div>
+<div id="top"><div class="g" id="chip" style="cursor:pointer">🎅 <span id="nm">-</span> ✏️</div><div class="g" id="gc">🎁 0/6</div><div class="g" id="ad">🎄</div><div class="g" id="lnk" style="cursor:pointer">🔗 초대</div><div class="g" id="bgm" style="cursor:pointer" title="캐롤 배경음 켜기 / 끄기">🎵</div><div class="g" id="netStatus" style="font-size:11px">◌ 대기 중</div><div class="g" id="pc" role="button" tabindex="0" aria-label="접속자 목록 열기" style="margin-left:auto;cursor:pointer">👥 1</div></div>
 <div id="toast" class="g"></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
@@ -65,7 +65,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 <button class="go" id="wgo">트리에 달기</button>
 <div id="wl"></div><button class="sel" id="wx" style="margin-top:10px">닫기</button></div></div>
 
-<div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><div class="m" id="photo"><div class="g"><h2>📷 기념사진</h2><img id="ph" alt="사진"><div style="font-size:12px;opacity:.7;margin:6px 0">이미지를 길게 눌러 저장할 수 있어요</div><button class="sel" id="px">닫기</button></div></div>
+<div class="m" id="onlineList"><div class="g"><h2>👥 함께 있는 친구들</h2><div id="onlineSummary" style="margin:8px 0;color:#ffe0a0"></div><div id="onlineRows" style="max-height:45vh;overflow:auto;text-align:left"></div><button class="sel" id="onlineClose" style="margin-top:12px">닫기</button></div></div><div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><div class="m" id="photo"><div class="g"><h2>📷 기념사진</h2><img id="ph" alt="사진"><div style="font-size:12px;opacity:.7;margin:6px 0">이미지를 길게 눌러 저장할 수 있어요</div><button class="sel" id="px">닫기</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -449,18 +449,21 @@ let myKey='';try{myKey=sessionStorage.getItem('sv_pid')||''}catch(e){}
 if(!myKey){myKey='p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{sessionStorage.setItem('sv_pid',myKey)}catch(e){}}
 let wishes=[],localW=[];try{localW=JSON.parse(localStorage.getItem('sv_local_wishes')||'[]').slice(0,30);localW.forEach(ornament)}catch(e){}let lk={};try{lk=JSON.parse(localStorage.getItem('sv_like')||'{}')}catch(e){}
 let pvRef=null,joined=false,connected=false,seenEv={},lastSentS='',lastSentT=0;
+let onlinePeople=[];
+function renderOnline(){const list=$('onlineRows');list.textContent='';const people=[{n:me.n||'나',c:me.c,self:true},...onlinePeople];$('onlineSummary').textContent=connected?'현재 마을 '+people.length+'명':'서버 연결 확인 중 · 다른 접속자는 확인할 수 없어요';for(const p of people){const row=document.createElement('div');row.style.cssText='padding:12px 8px;border-bottom:1px solid #ffffff25;display:flex;align-items:center;gap:10px';const icon=document.createElement('span');icon.textContent=['🎅','🦌','⛄'][p.c]||'❄️';const name=document.createElement('span');name.textContent=p.n+(p.self?' (나)':'');row.append(icon,name);list.append(row)}}
+$('pc').onclick=()=>{renderOnline();$('onlineList').style.display='flex'};$('pc').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pc').click()}};$('onlineClose').onclick=()=>$('onlineList').style.display='none';
 function netStatus(t){const e=$('netStatus');if(e)e.textContent=t}
 function setSledOn(pl,on){try{if(pl.sl&&pl.slGear!==(pl.gear|0)){pl.g.remove(pl.sl);pl.sl=null}if(on&&!pl.sl){pl.slGear=pl.gear|0;pl.sl=buildGear(pl.cc|0,pl.slGear);pl.sl.position.y=0;pl.g.add(pl.sl)}else if(!on&&pl.sl){pl.g.remove(pl.sl);pl.sl=null}}catch(e){}}
 function join(){
  if(joined)return;if(!fdb){netStatus('⚠ 오프라인');return}joined=true;netStatus('◌ 연결 중');
  try{
-  pvRef=roomRef().child('players/'+myKey);fdb.ref('.info/connected').on('value',s=>{connected=s.val()===true;netStatus(connected?'● 서버 연결':'◌ 재연결 중');if(connected){pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'))}});
+  pvRef=roomRef().child('players/'+myKey);fdb.ref('.info/connected').on('value',s=>{connected=s.val()===true;if(!connected){onlinePeople=[];$('pc').textContent='👥 —'}if($('onlineList').style.display==='flex')renderOnline();netStatus(connected?'● 서버 연결':'◌ 재연결 중');if(connected){pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'))}});
   roomRef().child('players').on('value',snap=>{
-   const v=snap.val()||{},now=Date.now();let n=1;players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){if(p.g)scene.remove(p.g);players.delete(k)}});
+   const v=snap.val()||{},now=Date.now();let n=1;onlinePeople=[];players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){if(p.g)scene.remove(p.g);players.delete(k)}});
    Object.keys(v).forEach(k=>{
     const d=v[k]||{};if(k===myKey)return;
     if(!d.ts||now-d.ts>20000){if(players.has(k)){const dead=players.get(k);if(dead.g)scene.remove(dead.g);players.delete(k)}return}
-    n++;
+    n++;onlinePeople.push({n:String(d.n||'손님').slice(0,8),c:d.c|0});
     let pl=players.get(k);
     if(!pl){pl={x:+d.x||0,z:+d.z||0,y:+d.y||0,ry:+d.ry||0,e:-1,et:0,eT:0,sled:0,sayT:0};players.set(k,pl)}
     setChar(pl,d.c|0,d.n||'손님');
@@ -468,7 +471,7 @@ function join(){
     if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=now;if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
     pl.sit=d.sit|0;pl.gear=d.gear|0;pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
    });
-   $('pc').textContent='👥 '+Math.max(1,n)+'명';
+   $('pc').textContent='👥 '+Math.max(1,n)+'명';if($('onlineList').style.display==='flex')renderOnline();
   },()=>netStatus('⚠ 플레이어 읽기 실패'));
   roomRef().child('events').limitToLast(30).on('child_added',s=>{
    const d=s.val()||{};if(!d||seenEv[s.key])return;seenEv[s.key]=1;
