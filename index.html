@@ -705,6 +705,31 @@ const extraN=1800,extraPos=new Float32Array(extraN*3);for(let i=0;i<extraN;i++){
 let nextFire=0,nextFestivalCheck=0;
 function festivalStep(t,dt){if(t>nextFestivalCheck){nextFestivalCheck=t+5;watchFestival();$('gc').title='마을 공동 선물 '+festivalCount+'/100';const e=$('festivalProgress');if(e)e.textContent='🎆 '+Math.min(100,festivalCount)+'/100'}const day=koreaDay().slice(5),active=Date.now()<festivalUntil;heavySnow.visible=active||day==='12-24'||day==='12-25';if(heavySnow.visible){const a=extraGeo.attributes.position;for(let i=0;i<extraN;i++){let x=a.getX(i),y=a.getY(i)-dt*(5+i%6),z=a.getZ(i);if(y<me.y-5||Math.abs(x-me.x)>75||Math.abs(z-me.z)>75){x=me.x+rnd(-65,65);z=me.z+rnd(-65,65);y=me.y+rnd(55,95)}a.setXYZ(i,x+Math.sin(t+i)*dt*1.2,y,z)}a.needsUpdate=true}if(active&&t>nextFire){nextFire=t+1.35;const x=rnd(-48,48),z=rnd(-40,40),y=rnd(65,105),col=[0xffc85a,0xff77ad,0x8adfff,0xb6ffac,0xd6a0ff][Math.floor(rnd(0,5))];for(let i=0;i<54;i++){const a=i*2.39996,b=Math.acos(1-2*(i+.5)/54),v=rnd(8,18);puff(x,y,z,Math.cos(a)*Math.sin(b)*v,Math.cos(b)*v,Math.sin(a)*Math.sin(b)*v,2.2,1.7,col,1)}}}
 
+// V12 scenery pass: decorative meshes only, preserve gameplay coordinates.
+{
+const wood=mat(0x946345),dark=mat(0x674631),cream=mat(0xffe6bf),snowM=mat(0xf1f6ff),gold=mat(0xd9ae58),red=mat(0xb94b51),green=mat(0x32674f),light=mb(0xffc68a);
+const detail=new T.Group();scene.add(detail);
+const box=(g,x,y,z,w,h,d,m)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+const ball=(g,x,y,z,s,m)=>add(g,new T.SphereGeometry(s,10,8),m,x,y,z);
+for(const [x,z,ry] of houseDefs){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;detail.add(g);
+for(let j=1;j<8;j++){box(g,0,j,5.025,13.6,.045,.07,dark);for(const s of [-1,1])box(g,s*7.02,j,0,.06,.045,9.8,dark)}
+for(const wx of [-3.6,3.6]){box(g,wx,4.6,5.42,.13,3.2,.15,dark);box(g,wx,4.6,5.42,3,.13,.15,dark);box(g,wx,2.35,5.65,3.8,.22,1.05,wood)}
+for(const s of [-1,1]){box(g,s*1.35,2.2,5.36,.16,4.4,.18,cream);ball(g,s*1.8,1,6.5,.7,snowM);ball(g,s*1.8,1.7,6.5,.48,snowM)}
+box(g,0,.2,6,3.2,.3,1.8,wood);box(g,0,.4,6.3,2.2,.08,1.2,red);
+for(let j=0;j<9;j++){const xx=-6.4+j*1.6;ball(g,xx,8.3,5.85,.16,light);ball(g,xx,8.52,5.85,.22,green)}
+for(let j=0;j<4;j++)box(g,4,10.2+j*.8,-.37,2.15,.05,.06,dark);
+}
+for(let i=0;i<8;i++){const a=i*PI/4+.4,g=new T.Group();g.position.set(-42+Math.cos(a)*7.4,0,28+Math.sin(a)*7.4);g.rotation.y=PI/2-a;detail.add(g);box(g,0,1.1,-.65,2.1,.22,1.2,wood);box(g,0,1.85,-1.15,2.1,1.2,.22,wood);box(g,0,1.32,-.65,1.8,.23,1.1,i%2?red:green);box(g,.55,1.49,-.65,.65,.08,1.05,cream)}
+for(let i=0;i<6;i++){const a=i*PI/3;const g=new T.Group();g.position.set(-42+Math.cos(a)*2.1,.55,28+Math.sin(a)*2.1);g.rotation.y=-a;detail.add(g);const log=add(g,new T.CylinderGeometry(.32,.36,2.1,9),wood);log.rotation.z=PI/2;for(const s of [-1,1]){const end=add(g,new T.CylinderGeometry(.25,.25,.04,9),cream,s*1.06,0,0);end.rotation.z=PI/2}}
+for(let i=0;i<48;i++){const a=i*PI/24;ball(car,Math.cos(a)*8.6,9.8,Math.sin(a)*8.6,.19,light);if(i%4===0)ball(car,Math.cos(a)*8.25,1.05,Math.sin(a)*8.25,.22,gold)}
+horses.forEach((g,i)=>{const m=mat([0xfff0d8,0xf3b7c5,0xc0dce9][i%3]);ball(g,1.45,1.12,0,.47,m);for(const s of [-1,1]){ball(g,1.62,1.22,s*.32,.065,mb(0x302630));const ear=add(g,new T.ConeGeometry(.16,.48,8),m,1.35,1.65,s*.24);ear.rotation.z=-.2;for(const x of [-.85,.85])box(g,x,-.65,s*.29,.24,.85,.24,m)}box(g,-.15,.65,0,1.1,.24,1.03,red);box(g,-.15,.78,0,.75,.1,1.06,gold)});
+tr.forEach((g,i)=>{for(const s of [-1,1]){box(g,0,.55,s*1.12,3.4,.14,.08,gold);for(let j=0;j<3;j++)box(g,-1.1+j*1.1,.95,s*1.14,.65,.5,.07,light)}if(i===0){ball(g,2.15,1.4,0,.35,light);box(g,2.15,.1,0,.25,.35,2.4,gold)}});
+for(const rad of [13.2,14.8]){const rail=add(detail,new T.TorusGeometry(rad,.08,6,96),dark,trC[0],.13,trC[1]);rail.rotation.x=PI/2}for(let i=0;i<64;i++){const a=i*PI/32;const tie=box(detail,trC[0]+Math.cos(a)*14,.06,trC[1]+Math.sin(a)*14,2.2,.12,.28,wood);tie.rotation.y=-a}
+for(let i=0;i<14;i++){const z=SL.top+8+i*(SL.run-16)/13,y=groundY(SL.x,z);for(const s of [-1,1]){const x=SL.x+s*(SL.hw-1.4);box(detail,x,y+1.05,z,.22,2.1,.22,red);box(detail,x,y+2,z,.7,.35,.08,cream)}}
+for(let i=0;i<16;i++){const a=i*PI/8,r=40+(i%3)*5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-SL.x)<SL.hw+5)continue;const g=new T.Group();g.position.set(x,groundY(x,z),z);detail.add(g);ball(g,0,.75,0,.75,snowM);ball(g,0,1.8,0,.55,snowM);ball(g,0,2.55,0,.4,snowM);for(const s of [-1,1])ball(g,s*.14,2.62,.35,.055,dark);const nose=add(g,new T.ConeGeometry(.1,.36,8),mat(0xe38c45),0,2.48,.48);nose.rotation.x=PI/2;box(g,0,2.1,0,.85,.15,.85,red)}
+// Soft aurora ribbons high above the village.
+for(let k=0;k<3;k++){const p=[],idx=[];for(let j=0;j<=48;j++){const x=-190+j*8,z=-185-k*12,y=112+k*8+Math.sin(j*.19+k)*9;p.push(x,y,z,x,y+12+Math.sin(j*.31)*5,z);if(j<48){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);detail.add(new T.Mesh(geo,new T.MeshBasicMaterial({color:[0x8ae6cb,0x9ac7ff,0xc5a4ed][k],transparent:true,opacity:.10,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})))}
+}
 const spots=[{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{rw();$('wish').style.display='flex'}},{x:SL.x,z:SL.plat+10,r:18,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
 let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){me.ride.v+=3.5;me.ride.boost=1.1;return}if(near)near.f()};
 // 사진
