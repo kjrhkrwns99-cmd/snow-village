@@ -85,7 +85,7 @@ async function isVerifiedDeveloper(user){
 }
 function showWebGLFallback(){
  const overlay=$('err');overlay.style.display='flex';overlay.style.zIndex='100';
- const card=overlay.firstElementChild||overlay;
+ const card=document.createElement('div');while(overlay.firstChild)card.append(overlay.firstChild);overlay.append(card);
  const note=document.createElement('p');note.setAttribute('role','status');card.append(note);
  const btn=document.createElement('button');
  btn.className='g';btn.style.cssText='padding:8px 12px;font-size:15px';
