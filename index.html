@@ -37,6 +37,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%);z-index:7;padding:9px 16px;font-size:14px;display:none}
 #err{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#0b1233;text-align:center;padding:30px;line-height:1.6}
 #ph{max-width:100%;border-radius:12px}
+#snowThrow{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 166px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:25px;display:grid;place-content:center;line-height:1.1;background:rgba(34,65,104,.8);border:2px solid #b9e8ff}#snowThrow small{font-size:11px}#snowThrow.cool{opacity:.45}#snowHit{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;box-shadow:inset 0 0 65px 20px #d9f5ff}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
@@ -44,7 +45,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 <div id="toast" class="g"></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
-<button id="act"></button>
+<button id="act"></button><button class="g" id="snowThrow" aria-label="눈덩이 던지기">❄️<small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
 <div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
 <div class="p g" id="bellp"></div>
 <div class="p g" id="chat"><input id="ci" maxlength="30" placeholder="말풍선 입력" style="flex:1;min-width:0"><button id="cs" style="font-size:16px">보내기</button></div>
@@ -472,6 +473,7 @@ function join(){
    if(!d.ts||Date.now()-d.ts>6000||d.from===myKey)return;
    const pl=players.get(d.from);
    if(d.type==='chat'&&typeof d.t==='string'){if(pl)say(pl,d.t)}
+   else if(d.type==='snowball'){spawnSnow(d,true)}
    else if(d.type==='bell'){ring((d.n|0)||0);if(pl)floater('🎵',pl.x,6.5,pl.z)}
   });
   roomRef().child('wishes').limitToLast(60).on('value',s=>{
@@ -611,6 +613,16 @@ const liftCars=[];for(let i=0;i<4;i++){const g=new T.Group();scene.add(g);add(g,
 const liftSign=tsp('정상 리프트 · 무료',{w:512,h:90,sx:11,bg:'#70472e'});liftSign.position.set(liftBase.x,5,liftBase.z);scene.add(liftSign);
 let liftRide=null;
 function startLift(){if(liftRide||me.ride)return;me.sit=0;me.jh=0;liftRide={t:performance.now()};toast('🚡 정상으로 올라갑니다')}
+
+const snowballs=[],snowBallGeo=new T.SphereGeometry(.38,12,10),snowBallMat=new T.MeshPhongMaterial({color:0xf5faff,shininess:20});
+let lastThrow=-1000,hitUntil=0;
+function snowBurst(x,y,z,hit){for(let i=0;i<22;i++)puff(x,y,z,rnd(-5,5),rnd(1,7),rnd(-5,5),rnd(.35,.85),rnd(.5,1.5),0xf4fbff,0);if(hit){floater('❄️',x,y+2,z);hitUntil=performance.now()+350;try{navigator.vibrate?.([45,25,65])}catch(e){}toast('❄️ 눈덩이에 맞았어요!')}}
+function spawnSnow(d,remote){const v=[d.x,d.y,d.z,d.vx,d.vy,d.vz];if(!v.every(Number.isFinite)||Math.hypot(d.vx,d.vy,d.vz)>55||Math.abs(d.x)>260||Math.abs(d.z)>260||d.y<0||d.y>150||snowballs.length>=48)return;const m=new T.Mesh(snowBallGeo,snowBallMat);m.position.set(d.x,d.y,d.z);scene.add(m);snowballs.push({m,v:new T.Vector3(d.vx,d.vy,d.vz),age:0,trail:0,remote})}
+function throwSnow(){const now=performance.now();if(!started||me.ride||liftRide||now-lastThrow<650||['intro','wish','photo'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const dir=new T.Vector3(Math.sin(me.ry),0,Math.cos(me.ry));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
+function stepSnow(dt,now){for(let i=snowballs.length-1;i>=0;i--){const b=snowballs[i],p=b.m.position;b.age+=dt;b.v.y-=14*dt;p.addScaledVector(b.v,dt);b.trail+=dt;if(b.trail>.055){b.trail=0;puff(p.x,p.y,p.z,0,.2,0,.3,.65,0xe7f7ff,0)}let hit=b.remote&&b.age>.08&&Math.hypot(p.x-me.x,p.z-me.z)<1.65&&Math.abs(p.y-me.y-2)<1.9;let other=false;if(!b.remote)players.forEach(q=>{if(Math.hypot(p.x-q.x,p.z-q.z)<1.65&&Math.abs(p.y-q.y-2)<1.9)other=true});if(hit||other||p.y<=groundY(p.x,p.z)+.25||b.age>3){snowBurst(p.x,p.y,p.z,hit);scene.remove(b.m);snowballs.splice(i,1)}}$('snowHit').style.opacity=String(Math.max(0,(hitUntil-now)/350)*.65)}
+$('snowThrow').onclick=throwSnow;
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!['INPUT','TEXTAREA'].includes(e.target?.tagName)){e.preventDefault();throwSnow()}});
+
 const spots=[{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{rw();$('wish').style.display='flex'}},{x:SL.x,z:SL.plat+10,r:18,l:'🛷 썰매 타기',f:rideStart},{x:SL.x,z:SL.bot-3,r:13,l:'🛷 썰매 타기',f:rideStart},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
 let near=null;$('act').onclick=()=>{if(me.ride){me.ride.v+=3.5;me.ride.boost=1.1;return}if(near)near.f()};
 // 사진
@@ -650,7 +662,7 @@ me.ry+=ang(me.ry,Math.atan2(dx,dz))*Math.min(1,dt*12);me.moving=1}
 const rr=Math.hypot(me.x,me.z);if(rr>240){me.x*=240/rr;me.z*=240/rr}
 cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});if(me.jh>0){me.jv-=42*dt;me.jh+=me.jv*dt;if(me.jh<=0){me.jh=0;me.jv=0;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),(me.gy||0)+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=groundY(me.x,me.z);me.y=me.gy+(me.jh||0)}
-anim(me,t,Date.now());
+stepSnow(dt,now);anim(me,t,Date.now());
 players.forEach(p=>{if(p.tx!==undefined){p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*.2;p.z+=(p.tz-p.z)*.2;p.y+=(p.ty-p.y)*.2;p.ry+=ang(p.ry,p.try)*.2}anim(p,t,Date.now())});
 updateNpcs(t,dt,Date.now());
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
