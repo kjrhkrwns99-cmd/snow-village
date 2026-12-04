@@ -41,7 +41,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
-<div id="top"><div class="g" id="chip" style="cursor:pointer">🎅 <span id="nm">-</span> ✏️</div><div class="g" id="gc">🎁 0/6</div><div class="g" id="ad">🎄</div><div class="g" id="lnk" style="cursor:pointer">🔗 초대</div><div class="g" id="bgm" style="cursor:pointer" title="캐롤 배경음 켜기 / 끄기">🎵</div><div class="g" id="pc" style="margin-left:auto">👥 1</div></div>
+<div id="top"><div class="g" id="chip" style="cursor:pointer">🎅 <span id="nm">-</span> ✏️</div><div class="g" id="gc">🎁 0/6</div><div class="g" id="ad">🎄</div><div class="g" id="lnk" style="cursor:pointer">🔗 초대</div><div class="g" id="bgm" style="cursor:pointer" title="캐롤 배경음 켜기 / 끄기">🎵</div><div class="g" id="netStatus" style="font-size:11px">◌ 대기 중</div><div class="g" id="pc" style="margin-left:auto">👥 1</div></div>
 <div id="toast" class="g"></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
@@ -447,17 +447,18 @@ const roomRef=()=>fdb.ref('snow_village/rooms/'+roomId);
 let myKey='';try{myKey=sessionStorage.getItem('sv_pid')||''}catch(e){}
 if(!myKey){myKey='p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{sessionStorage.setItem('sv_pid',myKey)}catch(e){}}
 let wishes=[],localW=[];try{localW=JSON.parse(localStorage.getItem('sv_local_wishes')||'[]').slice(0,30);localW.forEach(ornament)}catch(e){}let lk={};try{lk=JSON.parse(localStorage.getItem('sv_like')||'{}')}catch(e){}
-let pvRef=null,joined=false,seenEv={},lastSentS='',lastSentT=0;
+let pvRef=null,joined=false,connected=false,seenEv={},lastSentS='',lastSentT=0;
+function netStatus(t){const e=$('netStatus');if(e)e.textContent=t}
 function setSledOn(pl,on){try{if(on&&!pl.sl){pl.sl=buildSled(pl.cc|0);pl.sl.position.y=0;pl.g.add(pl.sl)}else if(!on&&pl.sl){pl.g.remove(pl.sl);pl.sl=null}}catch(e){}}
 function join(){
- if(!fdb||joined)return;joined=true;
+ if(joined)return;if(!fdb){netStatus('⚠ 오프라인');return}joined=true;netStatus('◌ 연결 중');
  try{
-  pvRef=roomRef().child('players/'+myKey);pvRef.onDisconnect().remove();sync(true);
+  pvRef=roomRef().child('players/'+myKey);fdb.ref('.info/connected').on('value',s=>{connected=s.val()===true;netStatus(connected?'● 서버 연결':'◌ 재연결 중');if(connected){pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'))}});
   roomRef().child('players').on('value',snap=>{
-   const v=snap.val()||{},now=Date.now();let n=1;
+   const v=snap.val()||{},now=Date.now();let n=1;players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){if(p.g)scene.remove(p.g);players.delete(k)}});
    Object.keys(v).forEach(k=>{
     const d=v[k]||{};if(k===myKey)return;
-    if(!d.ts||now-d.ts>20000){if(players.has(k)){const dead=players.get(k);if(dead.g)scene.remove(dead.g);players.delete(k)}roomRef().child('players/'+k).remove().catch(()=>{});return}
+    if(!d.ts||now-d.ts>20000){if(players.has(k)){const dead=players.get(k);if(dead.g)scene.remove(dead.g);players.delete(k)}return}
     n++;
     let pl=players.get(k);
     if(!pl){pl={x:+d.x||0,z:+d.z||0,y:+d.y||0,ry:+d.ry||0,e:-1,et:0,eT:0,sled:0,sayT:0};players.set(k,pl)}
@@ -467,7 +468,7 @@ function join(){
     pl.sit=d.sit|0;pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
    });
    $('pc').textContent='👥 '+Math.max(1,n)+'명';
-  });
+  },()=>netStatus('⚠ 플레이어 읽기 실패'));
   roomRef().child('events').limitToLast(30).on('child_added',s=>{
    const d=s.val()||{};if(!d||seenEv[s.key])return;seenEv[s.key]=1;
    if(!d.ts||Date.now()-d.ts>6000||d.from===myKey)return;
@@ -485,16 +486,16 @@ function join(){
  }catch(e){}
 }
 function pushEvent(type,extra){
- if(!fdb||!joined)return;
+ if(!fdb||!joined||!connected)return;
  try{roomRef().child('events').push(Object.assign({type:type,from:myKey,name:me.n||'',ts:Date.now()},extra||{})).catch(()=>{})}catch(e){}
 }
 let lastP=0,lastS='';
 function sync(force){
- if(!fdb||!joined||!pvRef)return;
+ if(!fdb||!joined||!pvRef||!connected)return;
  const now=Date.now(),s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.ride?1:0].join('|');
  if(!force&&s===lastSentS&&now-lastSentT<4500)return;
  lastSentS=s;lastSentT=now;
- pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,sled:me.ride?1:0,ts:now}).catch(()=>{});
+ pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,sled:me.ride?1:0,ts:now}).catch(()=>{lastSentS='';netStatus('⚠ 위치 동기화 실패')});
 }
 // UI
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
@@ -663,7 +664,7 @@ const rr=Math.hypot(me.x,me.z);if(rr>240){me.x*=240/rr;me.z*=240/rr}
 cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});if(me.jh>0){me.jv-=42*dt;me.jh+=me.jv*dt;if(me.jh<=0){me.jh=0;me.jv=0;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),(me.gy||0)+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=groundY(me.x,me.z);me.y=me.gy+(me.jh||0)}
 stepSnow(dt,now);anim(me,t,Date.now());
-players.forEach(p=>{if(p.tx!==undefined){p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*.2;p.z+=(p.tz-p.z)*.2;p.y+=(p.ty-p.y)*.2;p.ry+=ang(p.ry,p.try)*.2}anim(p,t,Date.now())});
+players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now())});
 updateNpcs(t,dt,Date.now());
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 const ab=$('act');if(me.ride){ab.style.display='block';ab.textContent='🛷 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':near.l}else ab.style.display='none';
