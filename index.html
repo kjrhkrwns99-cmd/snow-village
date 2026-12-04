@@ -41,7 +41,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
-<div id="top"><div class="g" id="chip" style="cursor:pointer">🎅 <span id="nm">-</span> ✏️</div><div class="g" id="gc" style="cursor:pointer">🎁 0/10</div><div class="g" id="ad">🎄</div><div class="g" id="lnk" style="cursor:pointer">🔗 초대</div><div class="g" id="bgm" style="cursor:pointer" title="캐롤 배경음 켜기 / 끄기">🎵</div><div class="g" id="netStatus" style="font-size:11px">◌ 대기 중</div><div class="g" id="pc" role="button" tabindex="0" aria-label="접속자 목록 열기" style="margin-left:auto;cursor:pointer">👥 1</div></div>
+<div id="top"><div class="g" id="chip" style="cursor:pointer">🎅 <span id="nm">-</span> ✏️</div><div class="g" id="gc" style="cursor:pointer">🎁 0/10</div><div class="g" id="ad">🎄</div><div class="g" id="lnk" style="cursor:pointer">🔗 초대</div><div class="g" id="bgm" style="cursor:pointer" title="캐롤 배경음 켜기 / 끄기">🎵</div><button class="g" id="devLogin" style="font-size:12px">🔐 개발자 로그인</button><div class="g" id="netStatus" style="font-size:11px">◌ 대기 중</div><div class="g" id="pc" role="button" tabindex="0" aria-label="접속자 목록 열기" style="margin-left:auto;cursor:pointer">👥 1</div></div>
 <div id="toast" class="g"></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
@@ -70,6 +70,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
@@ -671,8 +672,9 @@ function exitHouse(){if(inside===null)return;const h=houseDefs[inside];inside=nu
 
 const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3}];
 let owned=[],equipped=-1;try{owned=JSON.parse(localStorage.getItem('sv_rewards')||'[]');equipped=+(localStorage.getItem('sv_equip')??-1)}catch(e){}
-function saveRewards(){try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip',String(equipped))}catch(e){}}
-function rewardUI(){ $('rewardStatus').textContent='선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||owned.length>=rewardCatalog.length;const list=$('rewardItems');list.textContent='';for(const i of owned){if(!rewardCatalog[i])continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;saveRewards();sync(true);rewardUI()};list.append(b)}}
+function saveRewards(){if(devMode)return;try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip',String(equipped))}catch(e){}}
+let devMode=false,devAuth=null,normalEquip=equipped;
+function rewardUI(){ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||owned.length>=rewardCatalog.length;const list=$('rewardItems');list.textContent='';for(const i of (devMode?rewardCatalog.map((_,i)=>i):owned)){if(!rewardCatalog[i])continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;if(!devMode)saveRewards();sync(true);rewardUI()};list.append(b)}}
 $('gc').onclick=()=>{rewardUI();$('rewards').style.display='flex'};$('rewardClose').onclick=()=>$('rewards').style.display='none';
 $('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r).length})).filter(v=>!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);equipped=pick.i;me.reward=equipped;localStorage.setItem(gday+'_claimed','1');saveRewards();sync(true);ring(7);toast('🎁 '+rewardCatalog[equipped].n+' 획득!');rewardUI()};
 function showReward(pl,t){const g=pl.g,k=pl.reward??-1;if(g.userData.rewardKey!==k){if(g.userData.rewardMesh)g.remove(g.userData.rewardMesh);g.userData.rewardKey=k;const a=new T.Group();g.userData.rewardMesh=a;g.add(a);if(k===0){add(a,new T.ConeGeometry(.85,1.2,12),mat(0xc83343),0,4.2,0);add(a,new T.SphereGeometry(.2,8,8),mat(0xffffff),0,4.85,0)}if(k===1)add(a,new T.TorusGeometry(.7,.18,8,16),mat(0xd75c80),0,2.8,0).rotation.x=PI/2;if(k===2||k===4){for(let i=0;i<7;i++){const th=i*PI*2/7;add(a,new T.ConeGeometry(.18,.65,6),mb(k===4?0xffcc45:0xa5eaff),Math.cos(th)*.7,4.2,Math.sin(th)*.7)}}if(k===3)add(a,new T.TorusGeometry(.95,.07,8,24),mb(0xffdf83),0,4.7,0).rotation.x=PI/2;if(k===5)for(const s of [-1,1]){const w=add(a,new T.SphereGeometry(1,12,10),new T.MeshBasicMaterial({color:s===1?0x9de8ff:0xc3a0ff,transparent:true,opacity:.7}),s*1.05,2.8,-.7);w.scale.set(.75,1.45,.15);w.rotation.z=s*.5}}if(k===3||k===5)g.userData.rewardMesh.position.y=Math.sin(t*2)*.12}
@@ -734,6 +736,24 @@ if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h
 gateBanners.forEach(g=>{const cd=cam.position.distanceTo(g.position);g.material.opacity=Math.max(0,Math.min(1,(cd-8)/14))});
 ren.render(scene,cam);if(started&&now-lastP>120){lastP=now;sync()}}
 requestAnimationFrame(frame);
+const devButton=$('devLogin');
+try{
+ if(window.firebase&&firebase.auth&&firebase.apps.length){
+ devAuth=firebase.auth();
+ devAuth.onAuthStateChanged(u=>{
+ const allowed=!!(u&&u.emailVerified&&u.email?.toLowerCase()==='kjrhkrwns99@gmail.com'&&u.providerData.some(p=>p.providerId==='google.com'));
+ if(allowed&&!devMode)normalEquip=equipped;
+ if(!allowed&&devMode){equipped=normalEquip;me.reward=equipped;sync(true)}
+ devMode=allowed;devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
+ if(u&&!allowed){toast('개발자 계정이 아닙니다');devAuth.signOut().catch(()=>{})}
+ });
+ }
+}catch(e){}
+devButton.onclick=async()=>{
+ if(devMode){if(confirm('개발자 모드를 종료하시겠어요?'))await devAuth.signOut();else{rewardUI();$('rewards').style.display='flex'}return}
+ if(!devAuth){toast('Firebase 구글 인증 설정이 필요합니다');return}
+ try{await devAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());if(devMode){rewardUI();$('rewards').style.display='flex'}}catch(e){toast('로그인 실패: '+(e.code||'인증 설정 확인'))}
+};
 window.__sv={get me(){return me},SL,SLOPE,groundY,inHill,rideStart,buildSled,get sled(){return rideSled},get bgm(){return Music.on},get room(){return roomId},get cam(){return cam},get npcs(){return npcs.map(n=>({t:n.t,x:+n.g.position.x.toFixed(2),y:+n.g.position.y.toFixed(2),z:+n.g.position.z.toFixed(2),ry:n.ry,say:n.sayT||0}))},get players(){return [...players.keys()]},peers(){const o={};players.forEach((p,k)=>{o[k]={x:p.x,z:p.z,y:p.y,say:p.sayT||0,sled:p.sled|0,c:p.cc,n:p.nn}});return o},setCam:(y,p,d)=>{cy=y;cp=p;dist=d}};
 })();
 </script>
