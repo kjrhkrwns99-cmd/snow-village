@@ -475,8 +475,10 @@ addEventListener('pointermove',e=>{if(e.pointerId===dp){cy-=(e.clientX-lx)*.006;
 addEventListener('pointerup',e=>{if(e.pointerId===dp)dp=null});cvEl.addEventListener('wheel',e=>{dist=Math.max(8,Math.min(70,dist+e.deltaY*.03))});
 // 방 / DB — Firebase Realtime Database (공개 RTDB, /snow_village/rooms/{room})
 const FB_URL='https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
+// Firebase public web configuration; authentication and database share the default app.
+const FB_CONFIG={apiKey:'AIzaSyAsj31YfzS-MixET_VtHIRY-EFnwxajG6E',authDomain:'healing-pet-ranking.firebaseapp.com',databaseURL:FB_URL,projectId:'healing-pet-ranking',appId:'1:786120340332:web:6a87d4c37ed9d5c32ef949'};
 let roomId='main';try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9_-]{1,24}$/.test(q))roomId=q}catch(e){}
-let fdb=null;try{if(window.firebase&&firebase.database){if(!firebase.apps||!firebase.apps.length)firebase.initializeApp({databaseURL:FB_URL});fdb=firebase.database()}}catch(e){fdb=null}
+let fdb=null;try{if(window.firebase&&firebase.database){if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CONFIG);fdb=firebase.database()}}catch(e){fdb=null}
 const roomRef=()=>fdb.ref('snow_village/rooms/'+roomId);
 let myKey='';try{myKey=sessionStorage.getItem('sv_pid')||''}catch(e){}
 if(!myKey){myKey='p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{sessionStorage.setItem('sv_pid',myKey)}catch(e){}}
@@ -683,6 +685,7 @@ function exitHouse(){if(inside===null)return;const h=houseDefs[inside];inside=nu
 const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true}];
 let owned=[],equipped=-1;try{owned=JSON.parse(localStorage.getItem('sv_rewards')||'[]');equipped=+(localStorage.getItem('sv_equip')??-1)}catch(e){}
 function saveRewards(){if(devMode)return;try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip',String(equipped))}catch(e){}}
+if(!Number.isInteger(equipped)||equipped < -1||equipped > 8)equipped=-1;
 let devMode=false,devAuth=null,normalEquip=equipped;
 function rewardUI(){ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||owned.includes(i));const list=$('rewardItems');list.textContent='';for(const i of (devMode?rewardCatalog.map((_,i)=>i):owned)){if(!rewardCatalog[i]||(!devMode&&rewardCatalog[i].dev))continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설','개발자 전용'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;if(!devMode)saveRewards();sync(true);rewardUI()};list.append(b)}}
 $('gc').onclick=()=>{rewardUI();$('rewards').style.display='flex'};$('rewardClose').onclick=()=>$('rewards').style.display='none';
@@ -763,23 +766,54 @@ gateBanners.forEach(g=>{const cd=cam.position.distanceTo(g.position);g.material.
 ren.render(scene,cam);if(started&&now-lastP>120){lastP=now;sync()}}
 requestAnimationFrame(frame);
 const devButton=$('devLogin');
+const DEV_EMAIL='kjrhkrwns99@gmail.com';
+function setDevMode(allowed){
+ if(allowed===devMode)return;
+ if(allowed)normalEquip=equipped;
+ else{equipped=normalEquip;me.reward=equipped}
+ devMode=allowed;
+ devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
+ signOutButton.hidden=!allowed;
+ if(!allowed)sync(true);
+ if($('rewards').style.display==='flex')rewardUI();
+}
+async function checkDevAccount(user){
+ if(!user){if(!devAuth.currentUser)setDevMode(false);return false}
+ let allowed=false;
+ try{
+  const {claims,signInProvider}=await user.getIdTokenResult();
+  allowed=claims.email===DEV_EMAIL&&claims.email_verified===true&&signInProvider==='google.com';
+ }catch(e){}
+ if(devAuth.currentUser!==user)return false;
+ setDevMode(allowed);
+ return allowed;
+}
 try{
  if(window.firebase&&firebase.auth&&firebase.apps.length){
- devAuth=firebase.auth();
- devAuth.onAuthStateChanged(u=>{
- const allowed=!!(u&&u.emailVerified&&u.email?.toLowerCase()==='kjrhkrwns99@gmail.com'&&u.providerData.some(p=>p.providerId==='google.com'));
- if(allowed&&!devMode)normalEquip=equipped;
- if(!allowed&&devMode){equipped=normalEquip;me.reward=equipped;sync(true)}
- devMode=allowed;devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
- if(u&&!allowed){toast('개발자 계정이 아닙니다');devAuth.signOut().catch(()=>{})}
- });
+  devAuth=firebase.auth();
+  devAuth.onIdTokenChanged(user=>{void checkDevAccount(user)});
  }
-}catch(e){}
+}catch(e){devAuth=null}
 devButton.onclick=async()=>{
- if(devMode){if(confirm('개발자 모드를 종료하시겠어요?'))await devAuth.signOut();else{rewardUI();$('rewards').style.display='flex'}return}
  if(!devAuth){toast('Firebase 구글 인증 설정이 필요합니다');return}
- try{await devAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());if(devMode){rewardUI();$('rewards').style.display='flex'}}catch(e){toast('로그인 실패: '+(e.code||'인증 설정 확인'))}
+ if(devMode){
+  rewardUI();$('rewards').style.display='flex';
+  return;
+ }
+ devButton.disabled=true;
+ try{
+  const {user}=await devAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  if(await checkDevAccount(user)){rewardUI();$('rewards').style.display='flex'}
+  else {if(devAuth.currentUser===user)await devAuth.signOut();toast('개발자 계정이 아닙니다')}
+ }catch(e){
+  const t={'auth/popup-blocked':'팝업 차단을 해제한 뒤 다시 시도해 주세요','auth/popup-closed-by-user':'로그인 창을 닫았습니다','auth/unauthorized-domain':'Firebase 승인 도메인 설정을 확인해 주세요','auth/operation-not-allowed':'Firebase에서 Google 로그인을 사용 설정해 주세요'};
+  toast(t[e.code]||'로그인 실패: '+(e.code||'인증 설정 확인'));
+ }finally{devButton.disabled=false}
 };
+const signOutButton=document.createElement('button');
+signOutButton.className='sel';signOutButton.textContent='개발자 로그아웃';signOutButton.hidden=true;
+$('rewardClose').after(signOutButton);
+signOutButton.onclick=async()=>{try{if(devAuth)await devAuth.signOut();setDevMode(false)}catch(e){toast('로그아웃하지 못했습니다. 다시 시도해 주세요.')}};
 window.__sv={get me(){return me},SL,SLOPE,groundY,inHill,rideStart,buildSled,get sled(){return rideSled},get bgm(){return Music.on},get room(){return roomId},get cam(){return cam},get npcs(){return npcs.map(n=>({t:n.t,x:+n.g.position.x.toFixed(2),y:+n.g.position.y.toFixed(2),z:+n.g.position.z.toFixed(2),ry:n.ry,say:n.sayT||0}))},get players(){return [...players.keys()]},peers(){const o={};players.forEach((p,k)=>{o[k]={x:p.x,z:p.z,y:p.y,say:p.sayT||0,sled:p.sled|0,c:p.cc,n:p.nn}});return o},setCam:(y,p,d)=>{cy=y;cp=p;dist=d}};
 })();
 </script>
