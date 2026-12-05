@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V22</title>
-<meta name="snow-village-build" content="shared-winter-world-v22">
+<title>스노우 빌리지 V23</title>
+<meta name="snow-village-build" content="sky-and-carving-v23">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -69,7 +69,7 @@ input::placeholder{color:rgba(255,255,255,.55)}
 <div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
 <div class="p g" id="bellp"></div>
 <div class="p g" id="chat"><input id="ci" maxlength="30" placeholder="말풍선 입력" style="flex:1;min-width:0"><button id="cs" style="font-size:16px">보내기</button></div>
-<div class="g" id="dock"><button id="bv">🔭</button><button id="be">😀</button><button id="bc">💬</button><button id="bb">🔔</button><button id="bp">📷</button><button id="bz">🌙</button></div>
+<div class="g" id="dock"><button id="bv" aria-label="트리 전체 보기" title="트리 전체 보기" aria-pressed="false">🔭</button><button id="be">😀</button><button id="bc">💬</button><button id="bb">🔔</button><button id="bp">📷</button><button id="bz">🌙</button></div>
 
 <div class="m" id="intro" style="display:flex"><div class="g">
 <h2>❄️ 스노우 빌리지 ❄️</h2>
@@ -781,7 +781,46 @@ function say(pl,t,y,sx){const bu=pl.g.userData.bu;bu.clear();const s=tsp(t.slice
 function setChar(o,c,n){if(o.g&&o.cc===c&&o.nn===n)return;o.cc=c;o.nn=n;if(o.g)scene.remove(o.g);o.g=mk(c,n)}
 setChar(me,0,'');
 let rideSled=null;
-function buildGear(c,k){if(!k)return buildSled(c);const g=new T.Group();const m=mat(k===1?0x45a9d6:0xd45b78);for(const x of (k===1?[-.55,.55]:[0])){add(g,new T.BoxGeometry(k===1?.36:1.25,.18,4.1),m,x,.15,0);add(g,new T.BoxGeometry(k===1?.36:1.25,.22,.65),m,x,.28,1.95).rotation.x=-.35}if(k===1)for(const x of [-1.1,1.1])add(g,new T.CylinderGeometry(.055,.055,2.5,6),mat(0x644c42),x,1.3,0).rotation.x=.2;return g}
+
+const snowGearStripe=ctex(128,256,(g,w,h)=>{
+ const p=g.createLinearGradient(0,0,w,h);p.addColorStop(0,'#62bdbb');p.addColorStop(.49,'#3a7994');p.addColorStop(1,'#754f86');g.fillStyle=p;g.fillRect(0,0,w,h);
+ for(let j=0;j<12;j++){const y=j*27;g.fillStyle=j%3?'rgba(255,231,193,.17)':'rgba(255,222,170,.49)';g.beginPath();g.moveTo(0,y);g.lineTo(w,y-35);g.lineTo(w,y-31);g.lineTo(0,y+5);g.fill();}
+ g.strokeStyle='#f3e0c1';g.lineWidth=4;g.strokeRect(7,6,w-14,h-12);
+});
+const deckPaint=new T.MeshPhongMaterial({map:snowGearStripe,color:0xffffff,specular:0x9abac4,shininess:66,side:T.DoubleSide});
+const deckEdge=new T.MeshPhongMaterial({color:0xd2a678,shininess:72,specular:0xd9c0a3,side:T.DoubleSide});
+const bindingMat=mat(0x333e55),bindPad=mat(0x6d7d92);
+function boardShape(length,width,tall){
+ const p=[],uv=[],index=[],edges=[],indices=[],N=30;
+ for(let j=0;j<=N;j++){
+  const v=j/N,q=v*2-1,z=q*length*.5, nose=Math.max(0,(Math.abs(q)-.54)/.46),lift=tall*nose*nose+.15;
+  const w=width*(.87+.17*Math.pow(Math.min(.92,Math.abs(q)),.86))*Math.sqrt(Math.max(.009,1-nose**4))*.5;
+  p.push(-w,lift,z,w,lift,z);uv.push(0,v,1,v);
+  edges.push(-w,lift-.105,z,-w,lift,z,w,lift,z,w,lift-.105,z);
+  if(j){const i=j*2;index.push(i-2,i,i+1,i-2,i+1,i-1);const k=j*4;for(let a=0;a<3;a++){const n=k+a;indices.push(n-4,n,n+1,n-4,n+1,n-3);}}
+ }
+ function G(p,ind,tex){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if(tex)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();return g;}
+ return [G(p,index,true),G(edges,indices,false)];
+}
+const rideBoards=[null,boardShape(4.92,.43,.46),boardShape(4.86,1.40,.39)];
+function buildGear(c,k){
+ if(k!==1&&k!==2){const g=buildSled(c);const pad=add(g,new T.SphereGeometry(1,14,8),new T.MeshPhongMaterial({color:0x9c434a,shininess:22}),0,1.34,-.10);pad.scale.set(1.19,.13,1.25);return g;}
+ const g=new T.Group(),[top,trims]=rideBoards[k];
+ for(const x of k===1?[-.55,.55]:[0]){
+  add(g,top,deckPaint,x,0,0);add(g,trims,deckEdge,x,0,0);
+  for(const z of k===1?[0]:[-.79,.82]){
+   const b=new T.Group();g.add(b);b.position.set(x,.24,z);b.rotation.y=k===2?(z<0?-.72:-.48):0;
+   add(b,new T.BoxGeometry(k===1?.29:.55,.17,.79),bindingMat);
+   add(b,new T.BoxGeometry(k===1?.26:.48,.075,.56),bindPad,0,.10,0);
+   const strap=add(b,new T.TorusGeometry(k===1?.14:.26,.039,7,17,PI),bindingMat,0,.12,.055);strap.rotation.z=.01;
+  }
+ }
+ if(k===1)for(const x of [-1.10,1.10]){
+  add(g,new T.CylinderGeometry(.043,.055,2.28,7),deckEdge,x,1.18,.26).rotation.x=.26;
+  add(g,new T.CylinderGeometry(.084,.098,.37,8),bindingMat,x,2.15,.52).rotation.x=.26;
+ }
+ return g;
+}
 function fitSled(){if(rideSled&&rideSled.parent)rideSled.parent.remove(rideSled);rideSled=buildGear(me.c,me.gear|0);rideSled.visible=!!me.ride;me.g.add(rideSled)}
 fitSled();
 // ===== 디테일 소품 / NPC / 놀이기구 =====
@@ -980,16 +1019,17 @@ function updateNpcs(t,dt,now){
  });
 }
 // 입력
-let jx=0,jz=0,cy=STORY_SPAWN.yaw,cp=STORY_SPAWN.pitch,dist=STORY_SPAWN.distance,skyV=0;const keys={};
+let jx=0,jz=0,cy=STORY_SPAWN.yaw,cp=STORY_SPAWN.pitch,dist=STORY_SPAWN.distance,skyV=0,treeView=false;const keys={};
+function clearTreeView(){if(treeView){treeView=false;$('bv').setAttribute('aria-pressed','false');$('bv').setAttribute('aria-label','트리 전체 보기');$('bv').title='트리 전체 보기';}}
 let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(me.ride||liftRide||$('intro').style.display!=='none'||$('worldMap').style.display==='flex')return;if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&!(e.target&&e.target.tagName==='INPUT')){e.preventDefault();if(!e.repeat)holdJump();return}keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{if(e.code==='Space')releaseJump();keys[e.key.toLowerCase()]=0});addEventListener('blur',releaseJump);
 const joy=$('joy'),knob=$('knob');let jp=null;
 function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-55,dy=e.clientY-r.top-55;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}knob.style.left=35+dx+'px';knob.style.top=35+dy+'px';jx=dx/m;jz=-dy/m}
 joy.addEventListener('pointerdown',e=>{if(jp!==null)return;e.preventDefault();jp=e.pointerId;joy.setPointerCapture(jp);jm(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)jm(e)});
 const ju=e=>{if(e.pointerId===jp){jp=null;jx=jz=0;knob.style.left=knob.style.top='35px'}};joy.addEventListener('pointerup',ju);joy.addEventListener('pointercancel',ju);
-let dp=null,lx=0,ly=0;const cvEl=$('cv');cvEl.addEventListener('pointerdown',e=>{dp=e.pointerId;lx=e.clientX;ly=e.clientY});
-addEventListener('pointermove',e=>{if(e.pointerId===dp){cy-=(e.clientX-lx)*.006;cp=Math.max(.05,Math.min(1.3,cp+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY}});
-addEventListener('pointerup',e=>{if(e.pointerId===dp)dp=null});cvEl.addEventListener('wheel',e=>{dist=Math.max(8,Math.min(70,dist+e.deltaY*.03))});
+let dp=null,lx=0,ly=0;const cvEl=$('cv');cvEl.addEventListener('pointerdown',e=>{if(dp!==null)return;clearTreeView();dp=e.pointerId;lx=e.clientX;ly=e.clientY;cvEl.setPointerCapture?.(dp)});
+addEventListener('pointermove',e=>{if(e.pointerId===dp){cy-=(e.clientX-lx)*.006;cp=Math.max(-1.01,Math.min(1.30,cp+(e.clientY-ly)*.0055));lx=e.clientX;ly=e.clientY}});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])addEventListener(event,e=>{if(e.pointerId===dp)dp=null});cvEl.addEventListener('wheel',e=>{dist=Math.max(8,Math.min(70,dist+e.deltaY*.03))});
 // 방 / DB — Firebase Realtime Database (공개 RTDB, /snow_village/rooms/{room})
 let roomId='main';try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9_-]{1,24}$/.test(q))roomId=q}catch(e){}
 let fdb=null;try{if(window.firebase&&firebase.database){if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CONFIG);fdb=firebase.database()}}catch(e){fdb=null}
@@ -1054,7 +1094,12 @@ function sync(force){
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
 const pan=id=>{['emo','bellp','chat'].forEach(k=>{const e=$(k);e.style.display=(k===id&&e.style.display!=='flex')?'flex':'none'})};
 $('be').onclick=()=>pan('emo');$('bb').onclick=()=>pan('bellp');$('bc').onclick=()=>{pan('chat');if($('chat').style.display==='flex')$('ci').focus()};
-$('bv').onclick=()=>{skyV=!skyV;dist=skyV?60:STORY_SPAWN.distance;cp=skyV?1.1:STORY_SPAWN.pitch};
+$('bv').onclick=()=>{
+ if(!started||inside!==null||me.ride||liftRide||attraction){toast('마을 밖에서 트리를 감상할 수 있어요');return;}
+ if(treeView){clearTreeView();return;}
+ skyV=0;zen=0;['joy','top','act'].forEach(id=>$(id).style.visibility='visible');
+ treeView=true;$('bv').setAttribute('aria-pressed','true');$('bv').setAttribute('aria-label','트리 전체 보기 닫기');$('bv').title='트리 전체 보기 닫기';
+};
 function emote(e){me.e=e;me.et=Date.now();me.eT=me.et;if(e===2)floater('❤️',me.x,me.y+6,me.z);if(e===4)imprint(me.x,me.z,me.ry,me.y);sync()}
 document.querySelectorAll('#emo button').forEach(b=>b.onclick=()=>{emote(+b.dataset.e);$('emo').style.display='none'});
 function sendChat(){const v=$('ci').value.trim();if(!v)return;say(me,v);pushEvent('chat',{t:v.slice(0,30)});$('ci').value='';$('chat').style.display='none'}
@@ -1157,16 +1202,82 @@ for(let i=0;i<12;i++){const a=i*PI/6,r=29,x=Math.cos(a)*r,z=Math.sin(a)*r;add(sc
 const campSign=tsp('🔥 모닥불 쉼터',{w:384,h:80,sx:9,bg:'#70472e'});campSign.position.set(-42,4.8,36);scene.add(campSign);
 
 cols.push([0,0,10]);
-function rideStart(){if(me.ride)return;me.ride={v:7,t0:performance.now(),boost:0};me.ridePitch=0;me.sit=0;me.x=SL.x;me.z=SL.top-11;me.jh=0;me.gy=SL.H;me.y=SL.H;me.ry=0;cy=PI;cp=.28;if(rideSled)rideSled.visible=true;toast('🛷 출발! 버튼을 눌러 부스트')}
+function rideStart(){if(me.ride)return;clearTreeView();me.ride={v:7,t0:performance.now(),boost:0,heading:0,bank:0,camHead:0};me.ridePitch=0;me.sit=0;me.x=SL.x;me.z=SL.top-11;me.jh=0;me.gy=SL.H;me.y=SL.H;me.ry=0;cy=PI;cp=.28;if(rideSled)rideSled.visible=true;toast('좌우로 방향 전환 · 뒤로 입력하면 감속')}
 // Scenic lift and resort facilities
 const liftBase={x:SL.x+SL.hw+8,z:SL.bot+8},liftTop={x:SL.x+SL.hw-5,z:SL.plat+12};
 const liftA=new T.Vector3(liftBase.x,8,liftBase.z),liftB=new T.Vector3(liftTop.x,SL.H+8,liftTop.z);
-const cable=new T.Mesh(new T.TubeGeometry(new T.LineCurve3(liftA,liftB),32,.12,6,false),mat(0x45434c));scene.add(cable);
-for(let i=0;i<=5;i++){const p=liftA.clone().lerp(liftB,i/5),y=groundY(p.x,p.z);add(scene,new T.CylinderGeometry(.35,.65,Math.max(2,p.y-y),8),mat(0x66564d),p.x,(p.y+y)/2,p.z);add(scene,new T.BoxGeometry(4,.45,.65),mat(0x66564d),p.x,p.y,p.z)}
-const liftCars=[];for(let i=0;i<4;i++){const g=new T.Group();scene.add(g);add(g,new T.BoxGeometry(3.8,.4,2.5),mat(0x8c4b37),0,-2.8,0);add(g,new T.BoxGeometry(3.8,1.6,.25),mat(0xb76c4c),0,-1.9,-1.15);add(g,new T.BoxGeometry(4,.35,2.8),mat(0xf3e8db),0,.1,0);add(g,new T.CylinderGeometry(.1,.1,1.8,6),mat(0x51443d),0,1,0);liftCars.push(g)}
+
+const skiMetal=new T.MeshPhongMaterial({color:0x526371,specular:0x94aeb3,shininess:52}), liftTrim=mat(0xc18e59);
+const liftShell=new T.MeshPhongMaterial({color:0x854753,shininess:54,specular:0xb18a8a});
+const liftGlass=new T.MeshPhongMaterial({color:0x83adbb,transparent:true,opacity:.29,depthWrite:false,shininess:110,side:T.DoubleSide});
+for(const offset of [-.96,.96]){
+ const a=liftA.clone().add(new T.Vector3(offset,0,0)),b=liftB.clone().add(new T.Vector3(offset,0,0));
+ scene.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(a,b),32,.085,8,false),skiMetal));
+}
+for(let i=0;i<=5;i++){
+ const p=liftA.clone().lerp(liftB,i/5),y=groundY(p.x,p.z),h=Math.max(2,p.y-y);
+ for(const side of [-1,1]){
+  const pole=add(scene,new T.CylinderGeometry(.23,.43,h,10),skiMetal,p.x+side*2.30,y+h*.5,p.z);pole.rotation.z=side*.060;
+  add(scene,new T.CylinderGeometry(.38,.58,.65,10),liftTrim,p.x+side*2.3,y+.35,p.z);
+ }
+ add(scene,new T.BoxGeometry(5.45,.44,.65),skiMetal,p.x,p.y-.18,p.z);
+ for(const off of [-.96,.96])add(scene,new T.CylinderGeometry(.31,.31,.21,12),liftTrim,p.x+off,p.y+.1,p.z).rotation.z=PI/2;
+}
+function liftCabin(){
+ const g=new T.Group(),B=(w,h,d,m,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+ B(4.4,.25,3.25,skiMetal,0,-3.24,0);B(4.52,.48,3.25,liftShell,0,-2.96,0);
+ B(4.48,.27,3.29,liftShell,0,.40,0);B(4.38,.12,3.20,liftTrim,0,-2.66,0);
+ const top=add(g,new T.SphereGeometry(1,20,10),mat(0xe5effe),0,.57,0);top.scale.set(2.29,.25,1.66);
+ for(const x of [-2.07,2.07])for(const z of [-1.45,1.45])B(.17,2.96,.17,skiMetal,x,-1.14,z);
+ for(const x of [-2.08,2.08])B(.07,2.64,2.86,liftGlass,x,-1.15,0);
+ for(const z of [-1.46,1.46]){
+  B(4.05,2.62,.067,liftGlass,0,-1.15,z);B(.1,2.7,.13,liftTrim,0,-1.14,z);
+ }
+ B(3.67,.22,.66,liftShell,0,-2.5,.91);B(3.67,.62,.18,liftShell,0,-2.22,1.24);
+ B(.14,.76,.11,skiMetal,0,.91,0);B(2.16,.22,.18,skiMetal,0,1.23,0);
+ for(const x of [-1.83,1.83]){
+  B(.35,.22,.12,mb(0xffd6a2),x,-2.72,-1.66);
+ }
+ scene.add(g);return g;
+}
+const liftCars=Array.from({length:4},()=>liftCabin()), occupiedLift=liftCabin();occupiedLift.visible=false;
+function liftModelAt(g,p,sway=0){g.position.copy(p);g.rotation.z=sway;}
+for(const q of [liftBase,liftTop]){
+ const y=groundY(q.x,q.z),d=q===liftBase?1:-1;
+ add(scene,new T.BoxGeometry(7.3,.35,7.3),skiMetal,q.x+5.6*d,y+.05,q.z);
+ for(const z of [-3.40,3.40]){
+  add(scene,new T.BoxGeometry(.22,1.29,.22),liftTrim,q.x+7*d,y+.64,q.z+z);
+  add(scene,new T.BoxGeometry(5.2,.13,.17),skiMetal,q.x+5.75*d,y+1.18,q.z+z);
+ }
+}
+{
+ const runSnow=new T.MeshLambertMaterial({color:0xd7e4f9,map:snowGrain});
+ const fleeceSnow=mat(0xe3edff);
+ const stoneM=mat(0x889bb7),railM=mat(0x684c42),amber=mb(0xffce89);
+ const dome=new T.SphereGeometry(1,13,8);
+ for(let k=0;k<17;k++)for(const s of [-1,1]){
+  const z=SL.top+2+k*11.8,x=SL.x+s*(SL.hw-1.0);
+  const y=groundY(x,z),roll=Math.sin(k*8.12+s);
+  const b=add(scene,dome,runSnow,x+s*roll*.38,y-.1,z);b.scale.set(1.22+roll*.38,.32+roll*.07,7.45+roll);b.rotation.x=SLOPE;
+  if(k%3===0){
+   const r=add(scene,new T.DodecahedronGeometry(1,0),stoneM,x+s*2.4,y-.53,z);r.scale.set(1.42,.86,1.93);
+   const c=add(scene,dome,fleeceSnow,x+s*2.31,y+.18,z-.21);c.scale.set(1.38,.40,1.69);c.rotation.x=SLOPE;
+  }
+ }
+ for(const d of [-1,1]){
+  const z=d===-1?SL.top-12:SL.bot+2,y=groundY(SL.x,z);
+  for(const x of [-13.2,13.2]){
+   add(scene,new T.CylinderGeometry(.19,.28,4.5,10),railM,SL.x+x,y+2.25,z);
+   add(scene,new T.BoxGeometry(.77,.58,.64),amber,SL.x+x,y+4.67,z);
+   const cap=add(scene,dome,fleeceSnow,SL.x+x,y+5.05,z);cap.scale.set(.63,.21,.55);
+   const haze=gl(0xffc282,5.7,.36);haze.position.set(SL.x+x,y+4.70,z);scene.add(haze);
+  }
+ }
+}
+
 const liftSign=tsp('정상 리프트 · 무료',{w:512,h:90,sx:11,bg:'#70472e'});liftSign.position.set(liftBase.x,5,liftBase.z);scene.add(liftSign);
 let liftRide=null;
-function startLift(){if(liftRide||me.ride)return;me.sit=0;me.jh=0;liftRide={t:performance.now()};toast('🚡 정상으로 올라갑니다')}
+function startLift(){if(liftRide||me.ride)return;clearTreeView();me.sit=0;me.jh=0;liftRide={t:performance.now()};occupiedLift.visible=true;cy=1.26;cp=.39;dist=17;toast('🚡 전망 리프트로 올라갑니다')}
 
 const snowballs=[],snowBallGeo=new T.SphereGeometry(.38,12,10),snowBallMat=new T.MeshPhongMaterial({color:0xf5faff,shininess:20});
 let lastThrow=-1000,hitUntil=0;
@@ -1460,7 +1571,7 @@ const villageWorld=(()=>{
  function travel(id){
   const d=districts.find(a=>a.id===id);if(!d)return;
   if(!travelAllowed()){toast('탑승이나 실내 이용을 마친 뒤 이동할 수 있어요');return;}
-  clearView();me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
+  clearView();clearTreeView();me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
   $('worldMap').style.display='none';toast(d.icon+' '+d.name+'에 도착했어요');sync(true);
  }
  const actions=[
@@ -1495,7 +1606,7 @@ const villageWorld=(()=>{
  return {range,actions,step,get view(){return view;},get takeSeat(){return takeSeat;}};
 })();
 
-const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{rw();$('wish').style.display='flex'}},{x:SL.x,z:SL.plat+10,r:18,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
+const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{rw();$('wish').style.display='flex'}},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
 let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){me.ride.v+=3.5;me.ride.boost=1.1;return}if(near)near.f()};
 // 사진
 $('bp').onclick=()=>{ren.render(scene,cam);const c=document.createElement('canvas'),s=$('cv');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);const b=c.width*.03;x.lineWidth=b;x.strokeStyle='#fff';x.strokeRect(b/2,b/2,c.width-b,c.height-b);x.fillStyle='rgba(10,16,50,.7)';x.fillRect(0,c.height-b*3.2,c.width,b*3.2);x.fillStyle='#fff';x.font='bold '+b*1.2+'px sans-serif';x.textAlign='center';x.fillText('❄️ 스노우 빌리지 · '+(me.n||'')+' · '+new Date().toLocaleDateString('ko-KR'),c.width/2,c.height-b*1.1);$('ph').src=c.toDataURL('image/png');$('photo').style.display='flex'};$('px').onclick=()=>$('photo').style.display='none';
@@ -1515,10 +1626,10 @@ const ang=(a,b)=>{let d=b-a;while(d>PI)d-=PI*2;while(d<-PI)d+=PI*2;return d};
 $('jb').style.touchAction='none';$('jb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(jumpPointer!==null)return;jumpPointer=e.pointerId;$('jb').setPointerCapture(e.pointerId);holdJump()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('jb').addEventListener(ev,e=>{if(e.pointerId===jumpPointer)releaseJump()});$('jb').addEventListener('click',e=>{if(e.detail===0&&e.pointerType==='')jump()});let zen=0;$('bz').onclick=()=>{zen=!zen;['joy','top','act'].forEach(i=>$(i).style.visibility=zen?'hidden':'visible');if(zen)toast('🌙 눈멍 모드 — 다시 누르면 돌아가요')};
 $('lnk').onclick=()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('🔗 링크를 복사했어요! 친구에게 보내 보세요'),()=>toast('주소창의 링크를 친구에게 공유해 주세요'))};
 let last=performance.now();
-function anim(pl,t,now){if(pl===me)pl.reward=equipped;showReward(pl,t);const g=pl.g,b=g.userData.b,arm=g.userData.arm;b.position.y=0;b.rotation.z=0;arm.rotation.z=0;let jy=0;const el=now-(pl.eT||0);
+function anim(pl,t,now){if(pl===me)pl.reward=equipped;showReward(pl,t);const g=pl.g,b=g.userData.b,arm=g.userData.arm;b.position.y=0;b.rotation.z=0;b.rotation.y=0;arm.rotation.z=0;let jy=0;const el=now-(pl.eT||0);
  const story=g.userData.story,walk=pl.moving&&!pl.ride&&!pl.sled&&!pl.sit&&!(pl.jh>.12),stride=walk?Math.sin(t*11.8):0;
  if(story){const [a,d]=story.arms;a.rotation.x=-stride*.44;d.rotation.x=stride*.44;
- story.legs.forEach((o,i)=>{o.rotation.x=pl.ride||pl.sled?-.77:pl.sit?-.88:stride*(i?-.59:.59);});
+ story.legs.forEach((o,i)=>{o.rotation.x=pl.ride||pl.sled?((pl.gear|0)===0?-.77:-.20):pl.sit?-.88:stride*(i?-.59:.59);});
  const blinkPhase=(t+(pl===me?0:1.7))%4.37;story.eyes.forEach(o=>{o.scale.y=blinkPhase>4.21?.14+.86*Math.abs(blinkPhase-4.29)/.08:1;});
  const y0=groundY(pl.x,pl.z),drop=(pl.y||0)-y0,canShade=inside===null&&y0<.04&&drop<2&&!(pl.ride||pl.sled);
  story.sh.visible=story.cast.visible=canShade;
@@ -1527,18 +1638,31 @@ function anim(pl,t,now){if(pl===me)pl.reward=equipped;showReward(pl,t);const g=p
  story.sh.position.y=.024-drop;
  }}
  if(pl.ride||pl.sled)b.position.y=pl.gear?.25:1.02;else if(pl.sit){b.position.y=(Math.abs(pl.x-137)<=9&&pl.z>=95&&pl.z<=112)?.63:-.55;b.rotation.z=Math.sin(t*1.4)*.025}else if(pl.moving)b.position.y=Math.abs(stride)*.135;
-b.rotation.x=0;if(pl.ride||pl.sled)b.rotation.x=-(pl.ridePitch||0)-.2;else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=1.2+Math.sin(t*16)*.5;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3)b.rotation.z=Math.sin(t*30)*.12}
-g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
+b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=1.2+Math.sin(t*16)*.5;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3)b.rotation.z=Math.sin(t*30)*.12}
+g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl.z>=SL.top&&pl.z<SL.bot?.33:0;g.rotation.z=pl.ride?(pl.ride.bank||0):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if(pvR&&$('intro').style.display!=='none'){pvR.render(pvS,pvC);if(pvG)pvG.rotation.y+=dt*1.2}
 let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if($('worldMap').style.display==='flex'){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
 me.moving=0;
-if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3;me.gy=me.y;me.ry=PI;if(f>=1){liftRide=null;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){const R=me.ride;R.v=Math.min([55,62,58][me.gear|0],R.v+[15,17,16][me.gear|0]*dt);me.z+=R.v*dt;me.x=Math.max(SL.x-SL.hw+2.5,Math.min(SL.x+SL.hw-2.5,me.x+ix*14*dt));me.y=groundY(me.x,me.z);me.gy=me.y;me.ry=0;me.moving=1;
-me.ridePitch=SLOPE*Math.min(1,Math.max(0,(me.z-(SL.top-4))/6));{const rp=me.ridePitch/SLOPE;me.y+=.4*rp;me.gy=me.y}
+if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3.10;me.gy=me.y;me.ry=PI;liftModelAt(occupiedLift,p,Math.sin(t*2.1)*.023);if(f>=1){liftRide=null;occupiedLift.visible=false;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){
+const R=me.ride,k=me.gear|0,steering=-ix,brake=Math.max(0,-iz);
+const maxAngle=[.52,.64,.72][k]||.55,side=me.x-SL.x,cushion=SL.hw-3.0;
+const requested=steering*maxAngle;
+const target=side*requested>0?requested*Math.max(0,Math.min(1,(cushion-Math.abs(side))/5)):requested;
+const follow=1-Math.exp(-dt*([4.9,6.8,5.5][k]||5.5));
+R.heading+=(target-R.heading)*follow;R.bank+=((k===2?-.31:-.21)*steering-R.bank)*(1-Math.exp(-dt*5.4));
+R.camHead+=(R.heading-R.camHead)*(1-Math.exp(-dt*3.1));
+const cap=([50,59,55][k]+(R.boost>0?9:0))*(1-.55*brake);
+const accel=([12.5,15,14][k]||13)*(me.z<SL.top?.72:1);
+R.v=Math.max(7,Math.min(cap,R.v+(accel-23*brake)*dt));
+const vx=R.v*Math.sin(R.heading),vz=R.v*Math.cos(R.heading);
+me.z+=vz*dt;me.x=Math.max(SL.x-cushion,Math.min(SL.x+cushion,me.x+vx*dt));
+me.y=groundY(me.x,me.z);me.gy=me.y;me.ry=R.heading;me.moving=1;
+me.ridePitch=Math.atan(Math.tan(SLOPE)*Math.cos(R.heading))*Math.min(1,Math.max(0,(me.z-(SL.top-4))/6));{const rp=me.ridePitch/SLOPE;me.y+=.4*rp;me.gy=me.y}
 for(let i=0;i<2;i++)puff(me.x+(i?1.5:-1.5)+rnd(-.3,.3),me.y+.8,me.z-2.8,rnd(-3,3),rnd(1,4),-R.v*.22,.55,rnd(1.2,2.6),0xffffff,0);
 if(R.boost>0){R.boost-=dt;for(let i=0;i<4;i++)puff(me.x+rnd(-1.8,1.8),me.y+.9,me.z-2.9,rnd(-4,4),rnd(1.5,5),-R.v*.18-rnd(1,3),.8,rnd(1.5,3.2),Math.random()<.5?0xffe9a0:0xcdefff,1)}
-if(me.z>=SL.bot){const s=((now-R.t0)/1000).toFixed(1);me.ride=null;me.ridePitch=0;me.y=me.gy=0;me.z=SL.bot+4;me.moving=0;if(rideSled)rideSled.visible=false;for(let i=0;i<12;i++)puff(me.x+rnd(-2.2,2.2),.5,me.z+rnd(-2.2,2.2),rnd(-3,3),rnd(1,3),rnd(-3,3),.9,rnd(2,3.4),0xffffff,0);toast('🛷 도착! 기록 '+s+'초')}}
-else{if(il>.08){me.sit=0;const fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy),dx=fx*iz+rx*ix,dz=fz*iz+rz*ix,spd=15*dt,nx=me.x+dx*spd,nz=me.z+dz*spd,g0=me.gy||0;
+if(me.z>=SL.bot){const s=((now-R.t0)/1000).toFixed(1);me.ride=null;me.ridePitch=0;dist=STORY_SPAWN.distance;me.y=me.gy=0;me.z=SL.bot+4;me.moving=0;if(rideSled)rideSled.visible=false;for(let i=0;i<12;i++)puff(me.x+rnd(-2.2,2.2),.5,me.z+rnd(-2.2,2.2),rnd(-3,3),rnd(1,3),rnd(-3,3),.9,rnd(2,3.4),0xffffff,0);toast('🛷 도착! 기록 '+s+'초')}}
+else{if(il>.08){clearTreeView();me.sit=0;const fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy),dx=fx*iz+rx*ix,dz=fz*iz+rz*ix,spd=15*dt,nx=me.x+dx*spd,nz=me.z+dz*spd,g0=me.gy||0;
 if(Math.abs(groundY(nx,nz)-g0)<=1.6){me.x=nx;me.z=nz}else if(Math.abs(groundY(nx,me.z)-g0)<=1.6){me.x=nx}else if(Math.abs(groundY(me.x,nz)-g0)<=1.6){me.z=nz}
 me.ry+=ang(me.ry,Math.atan2(dx,dz))*Math.min(1,dt*12);me.moving=1}
 if(inside!==null){const r=rooms[inside];me.x=Math.max(r.x-9,Math.min(r.x+9,me.x));me.z=Math.max(-8,Math.min(9,me.z))}const rr=Math.hypot(me.x,me.z);if(inside===null&&rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr}
@@ -1548,18 +1672,37 @@ if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festiva
 players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now())});
 updateNpcs(t,dt,Date.now());if(started)villageWorld.step(t);
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
-const ab=$('act');if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent='🛷 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
 const sa=snow.geometry.attributes.position;for(let i=0;i<NS;i++){let y=sa.getY(i)-dt*(3+(i%5)),x=sa.getX(i)+Math.sin(t+i)*dt*.8;if(y<groundY(x,sa.getZ(i))){y=me.y+95;x=me.x+rnd(-120,120);sa.setZ(i,me.z+rnd(-120,120))}sa.setXYZ(i,x,y,sa.getZ(i))}sa.needsUpdate=true;
 aur.forEach((m,k)=>{const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*.05+t*.4+k*2)*14);p.needsUpdate=true;m.material.opacity=.5+.2*Math.sin(t*.6+k)});
-liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;g.position.copy(liftA).lerp(liftB,f);g.position.y-=1.9});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));sm.rotation.y=t*.8;
+liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));sm.rotation.y=t*.8;
 fire.forEach((f,i)=>{f.scale.set(1,.8+.4*Math.sin(t*9+i*2),1);f.position.y=1.5+.2*Math.sin(t*7+i)});fl2.intensity=.49+.11*Math.sin(t*11);
 if(Math.random()<.5)puff(-42+rnd(-.5,.5),3.5,28+rnd(-.5,.5),rnd(-.5,.5),rnd(2,4),rnd(-.5,.5),1,.8,0xffa040,1);
 smokes.forEach(s=>{if(Math.random()<.06)puff(s.x,s.y,s.z,rnd(.4,1),rnd(1.5,2.5),rnd(-.3,.3),4,rnd(3,5),0xd8d8ec,0)});
 pool.forEach(p=>{if(!p.on)return;p.l-=dt;if(p.l<=0){p.on=0;p.m.visible=false;return}const k=p.l/p.L;p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.s*(p.m.material.blending===T.AdditiveBlending?k:2-k));p.m.material.opacity=.5*k});
 for(let i=flo.length-1;i>=0;i--){const f=flo[i];f.l-=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=Math.min(1,f.l);if(f.l<=0){scene.remove(f.s);flo.splice(i,1)}}
-if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h.getWorldPosition(new T.Vector3()),c=car.getWorldPosition(new T.Vector3());const dx=p.x-c.x,dz=p.z-c.z,len=Math.hypot(dx,dz)||1;cam.position.set(p.x+dx/len*11,4.3,p.z+dz/len*11);cam.lookAt(p.x,p.y+1.7,p.z)}else if(villageWorld.view){const v=villageWorld.view;cam.position.set(...v.p);cam.lookAt(...v.t)}else if(window.__svCam){const v=window.__svCam;cam.position.set(v.p[0],v.p[1],v.p[2]);cam.lookAt(v.t[0],v.t[1],v.t[2])}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0)}else if(me.ride){if(rideSled)rideSled.visible=true;const cd=Math.min(13,dist),cpp=Math.max(.14,Math.min(.42,cp));cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,me.y+Math.sin(cpp)*cd+1.9,me.z+Math.cos(cy)*Math.cos(cpp)*cd);cam.lookAt(me.x,me.y+2.2,me.z)}else{const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
- if(!skyV&&inside===null&&!attraction&&!liftRide){
+if(treeView&&(inside!==null||attraction||liftRide||me.ride))clearTreeView();
+if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h.getWorldPosition(new T.Vector3()),c=car.getWorldPosition(new T.Vector3());const dx=p.x-c.x,dz=p.z-c.z,len=Math.hypot(dx,dz)||1;cam.position.set(p.x+dx/len*11,4.3,p.z+dz/len*11);cam.lookAt(p.x,p.y+1.7,p.z)}else if(treeView){
+ const d=cam.aspect<.75?97:101,a=.37;
+ cam.position.set(Math.sin(a)*d,24,Math.cos(a)*d);cam.lookAt(0,39,0);
+}else if(villageWorld.view){const v=villageWorld.view;cam.position.set(...v.p);cam.lookAt(...v.t)}else if(window.__svCam){const v=window.__svCam;cam.position.set(v.p[0],v.p[1],v.p[2]);cam.lookAt(v.t[0],v.t[1],v.t[2])}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
+ const p=Math.max(-.61,Math.min(.82,cp)),d=Math.max(10,Math.min(20,dist));
+ cam.position.set(me.x+Math.sin(cy)*Math.cos(p)*d,me.y+3.8+Math.sin(p)*d,me.z+Math.cos(cy)*Math.cos(p)*d);
+ cam.lookAt(me.x,me.y+1.9+Math.max(0,-p)*14,me.z);
+ }else if(me.ride){if(rideSled)rideSled.visible=true;
+ const d=Math.max(9,Math.min(14,dist)),p=Math.max(-.45,Math.min(.62,cp)),yaw=cy+me.ride.camHead;
+ const x=me.x+Math.sin(yaw)*Math.cos(p)*d,z=me.z+Math.cos(yaw)*Math.cos(p)*d;
+ cam.position.set(x,Math.max(groundY(x,z)+1.1,me.y+Math.sin(p)*d+2.7),z);
+ cam.lookAt(me.x+Math.sin(me.ride.heading)*2.8,me.y+2.65+Math.max(0,-p)*11,me.z+Math.cos(me.ride.heading)*2.8);
+}else{const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
+ if(!skyV&&inside===null&&!attraction&&cpp<0){
+ const reach=Math.max(6,cd*Math.cos(cpp*.39)),x=me.x+Math.sin(cy)*reach,z=me.z+Math.cos(cy)*reach;
+ const h=Math.max(groundY(x,z)+1.18,viewY+2.4+Math.sin(cpp)*Math.min(cd,11));
+ cam.position.set(x,h,z);
+ const horiz=reach+4.4,up=Math.tan(-cpp)*horiz;
+ cam.lookAt(me.x-Math.sin(cy)*4.4,Math.max(h+.1,viewY+2.5)+up,me.z-Math.cos(cy)*4.4);
+ }else if(!skyV&&inside===null&&!attraction&&!liftRide){
  const wide=Math.max(0,Math.min(1,(cd-20)/10)),lead=4.8*(1-wide);
  cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,viewY+Math.sin(cpp)*cd+2.4+.6*wide,me.z+Math.cos(cy)*Math.cos(cpp)*cd);
  cam.lookAt(me.x-Math.sin(cy)*lead,viewY+2.5+wide*(4.5+cd*.25),me.z-Math.cos(cy)*lead);
