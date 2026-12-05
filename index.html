@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V24</title>
-<meta name="snow-village-build" content="readable-wayfinding-v24">
+<title>스노우 빌리지 V25</title>
+<meta name="snow-village-build" content="persistent-room-chat-v25">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -37,7 +37,28 @@ button{font-family:inherit;color:#fff;border:0;background:none;font-size:22px;cu
 #emo button{width:46px;height:46px}
 #bellp{bottom:calc(env(safe-area-inset-bottom,0px) + 70px);left:50%;transform:translateX(-50%);width:min(94vw,420px);flex-wrap:wrap;justify-content:center;gap:6px}
 #bellp button{width:46px;height:46px;border-radius:50%;font-size:20px}
-#chat{bottom:calc(env(safe-area-inset-bottom,0px) + 70px);left:10px;right:10px;gap:8px}
+
+body:has(#chat[style*="flex"]){touch-action:auto}canvas#cv{touch-action:none}
+#chat{bottom:calc(env(safe-area-inset-bottom,0px) + max(69px,var(--chat-keyboard,0px)));left:12px;width:min(460px,calc(100vw - 24px));flex-direction:column;gap:8px;max-height:calc(100dvh - 90px - var(--chat-keyboard,0px));padding:12px;background:#101c32f5;z-index:5;touch-action:pan-y;box-shadow:0 9px 35px #07101b85}
+#chatHead{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#chatHead h2{font-size:17px;margin:0;color:#fff0cf}#chatClose{font-size:15px;padding:5px 10px}
+#chatStatus{color:#c2d1e7;font-size:11px;margin:0;line-height:1.42}
+#chatScroll{height:min(35dvh,255px);min-height:48px;overflow:auto;position:relative;touch-action:pan-y;overscroll-behavior:contain;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;padding:7px 5px}
+#chatOlder{font-size:12px;padding:5px 8px;display:block;margin:1px auto 7px}#chatOlder[hidden]{display:none}
+#chatList{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+#chatList li{padding:7px 9px;border-radius:9px;background:#223451;color:#fff6e5;min-width:0}
+#chatList li.isOwn{background:#304a61}
+.chatMeta{display:flex;align-items:baseline;gap:6px;justify-content:space-between}
+.chatMeta strong{font-size:12px;color:#ffd99d;overflow-wrap:anywhere;min-width:0}
+.chatMeta time,.chatLocal{font-size:10px;color:#c4d1e4}
+.chatBody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.48;margin-top:3px;user-select:text;-webkit-user-select:text}
+#chatEmpty{font-size:13px;color:#cbdaed;text-align:center}
+#chatForm{display:flex;align-items:center;gap:8px;min-height:44px}#chatForm textarea{width:100%;min-width:0;resize:none;font:inherit;font-size:16px;padding:9px;border-radius:10px;background:#223752;color:#fff6e6;border:1px solid #5e748f;user-select:text;-webkit-user-select:text;touch-action:auto}
+#cs{flex:none;font-size:14px;font-weight:bold;background:#ffd186;color:#342619;border-radius:10px;padding:10px 13px}
+#cs:disabled{opacity:.55}
+#chatSendStatus{font-size:11px;color:#ffcca9;margin:0}#chatSendStatus:empty{display:none}
+#bc{position:relative}#chatBadge{position:absolute;right:2px;top:0;border-radius:12px;background:#ffd186;color:#291b13;font-size:9px;min-width:15px;padding:2px 3px;font-weight:800}
+
 input{font-family:inherit;font-size:16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;padding:10px 12px;outline:none;user-select:text;-webkit-user-select:text}
 input::placeholder{color:rgba(255,255,255,.55)}
 .m{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(5,8,28,.7);padding:16px}
@@ -68,8 +89,22 @@ input::placeholder{color:rgba(255,255,255,.55)}
 <button id="act"></button><button class="g" id="snowThrow" aria-label="눈덩이 던지기">❄️<small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
 <div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
 <div class="p g" id="bellp"></div>
-<div class="p g" id="chat"><input id="ci" maxlength="30" placeholder="말풍선 입력" style="flex:1;min-width:0"><button id="cs" style="font-size:16px">보내기</button></div>
-<div class="g" id="dock"><button id="bv" aria-label="트리 전체 보기" title="트리 전체 보기" aria-pressed="false">🔭</button><button id="be">😀</button><button id="bc">💬</button><button id="bb">🔔</button><button id="bp">📷</button><button id="bz">🌙</button></div>
+
+<section class="p g" id="chat" aria-label="방 채팅 기록">
+ <header id="chatHead"><h2>방 채팅</h2><button type="button" class="sel" id="chatClose">닫기</button></header>
+ <p id="chatStatus" aria-live="polite"></p>
+ <div id="chatScroll" tabindex="0" aria-label="이전 메시지">
+  <button type="button" class="sel" id="chatOlder" hidden>이전 채팅 더 보기</button>
+  <p id="chatEmpty">아직 메시지가 없어요.</p>
+  <ol id="chatList" role="log" aria-label="채팅 메시지"></ol>
+ </div>
+ <form id="chatForm" autocomplete="off">
+  <textarea id="ci" maxlength="480" rows="1" enterkeyhint="send" placeholder="메시지 입력 · 최대 120자" aria-label="채팅 메시지 입력"></textarea>
+  <button type="submit" id="cs">보내기</button>
+ </form>
+ <p id="chatSendStatus" role="status"></p>
+</section>
+<div class="g" id="dock"><button id="bv" aria-label="트리 전체 보기" title="트리 전체 보기" aria-pressed="false">🔭</button><button id="be">😀</button><button id="bc" aria-label="방 채팅" aria-expanded="false" aria-controls="chat">💬<span id="chatBadge" hidden></span></button><button id="bb">🔔</button><button id="bp">📷</button><button id="bz">🌙</button></div>
 
 <div class="m" id="intro" style="display:flex"><div class="g">
 <h2>❄️ 스노우 빌리지 ❄️</h2>
@@ -1063,8 +1098,8 @@ function updateNpcs(t,dt,now){
 // 입력
 let jx=0,jz=0,cy=STORY_SPAWN.yaw,cp=STORY_SPAWN.pitch,dist=STORY_SPAWN.distance,skyV=0,treeView=false;const keys={};
 function clearTreeView(){if(treeView){treeView=false;$('bv').setAttribute('aria-pressed','false');$('bv').setAttribute('aria-label','트리 전체 보기');$('bv').title='트리 전체 보기';}}
-let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(me.ride||liftRide||$('intro').style.display!=='none'||$('worldMap').style.display==='flex')return;if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
-addEventListener('keydown',e=>{if(e.code==='Space'&&!(e.target&&e.target.tagName==='INPUT')){e.preventDefault();if(!e.repeat)holdJump();return}keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{if(e.code==='Space')releaseJump();keys[e.key.toLowerCase()]=0});addEventListener('blur',releaseJump);
+let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(me.ride||liftRide||$('intro').style.display!=='none'||$('worldMap').style.display==='flex'||$('chat').style.display==='flex')return;if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
+addEventListener('keydown',e=>{if($('chat').style.display==='flex'||['INPUT','TEXTAREA'].includes(e.target?.tagName))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)holdJump();return}keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{if(e.code==='Space')releaseJump();keys[e.key.toLowerCase()]=0});addEventListener('blur',releaseJump);
 const joy=$('joy'),knob=$('knob');let jp=null;
 function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-55,dy=e.clientY-r.top-55;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}knob.style.left=35+dx+'px';knob.style.top=35+dy+'px';jx=dx/m;jz=-dy/m}
 joy.addEventListener('pointerdown',e=>{if(jp!==null)return;e.preventDefault();jp=e.pointerId;joy.setPointerCapture(jp);jm(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)jm(e)});
@@ -1088,7 +1123,7 @@ function setSledOn(pl,on){try{if(pl.sl&&pl.slGear!==(pl.gear|0)){pl.g.remove(pl.
 function join(){
  if(joined)return;if(!fdb){netStatus('⚠ 오프라인');return}joined=true;netStatus('◌ 연결 중');
  try{
-  pvRef=roomRef().child('players/'+myKey);fdb.ref('.info/connected').on('value',s=>{connected=s.val()===true;if(!connected){onlinePeople=[];$('pc').textContent='👥 —'}if($('onlineList').style.display==='flex')renderOnline();netStatus(connected?'● 서버 연결':'◌ 재연결 중');if(connected){pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'))}});
+  listenChat();pvRef=roomRef().child('players/'+myKey);fdb.ref('.info/connected').on('value',s=>{connected=s.val()===true;if(!connected){onlinePeople=[];$('pc').textContent='👥 —'}if($('onlineList').style.display==='flex')renderOnline();netStatus(connected?'● 서버 연결':'◌ 재연결 중');setChatStatus();if(connected){pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'))}});
   roomRef().child('players').on('value',snap=>{
    const v=snap.val()||{},now=Date.now();let n=1;onlinePeople=[];players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){if(p.g)scene.remove(p.g);players.delete(k)}});
    Object.keys(v).forEach(k=>{
@@ -1106,10 +1141,10 @@ function join(){
   },()=>netStatus('⚠ 플레이어 읽기 실패'));
   roomRef().child('events').limitToLast(30).on('child_added',s=>{
    const d=s.val()||{};if(!d||seenEv[s.key])return;seenEv[s.key]=1;
+   if(d.type==='chat'&&typeof d.t==='string'){if(!d.chatKey)addChatRecord('legacy-'+s.key,d,{legacy:true,live:Math.abs(Date.now()-Number(d.ts))<9000});return;}
    if(!d.ts||Date.now()-d.ts>6000||d.from===myKey)return;
    const pl=players.get(d.from);
-   if(d.type==='chat'&&typeof d.t==='string'){if(pl)say(pl,d.t)}
-   else if(d.type==='snowball'){spawnSnow(d,true)}
+   if(d.type==='snowball'){spawnSnow(d,true)}
    else if(d.type==='bell'){ring((d.n|0)||0);if(pl)floater('🎵',pl.x,6.5,pl.z)}
   });
   roomRef().child('wishes').limitToLast(60).on('value',s=>{
@@ -1134,8 +1169,8 @@ function sync(force){
 }
 // UI
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
-const pan=id=>{['emo','bellp','chat'].forEach(k=>{const e=$(k);e.style.display=(k===id&&e.style.display!=='flex')?'flex':'none'})};
-$('be').onclick=()=>pan('emo');$('bb').onclick=()=>pan('bellp');$('bc').onclick=()=>{pan('chat');if($('chat').style.display==='flex')$('ci').focus()};
+const pan=id=>{closeChat();['emo','bellp'].forEach(k=>{const e=$(k);e.style.display=(k===id&&e.style.display!=='flex')?'flex':'none'})};
+$('be').onclick=()=>pan('emo');$('bb').onclick=()=>pan('bellp');
 $('bv').onclick=()=>{
  if(!started||inside!==null||me.ride||liftRide||attraction){toast('마을 밖에서 트리를 감상할 수 있어요');return;}
  if(treeView){clearTreeView();return;}
@@ -1144,8 +1179,153 @@ $('bv').onclick=()=>{
 };
 function emote(e){me.e=e;me.et=Date.now();me.eT=me.et;if(e===2)floater('❤️',me.x,me.y+6,me.z);if(e===4)imprint(me.x,me.z,me.ry,me.y);sync()}
 document.querySelectorAll('#emo button').forEach(b=>b.onclick=()=>{emote(+b.dataset.e);$('emo').style.display='none'});
-function sendChat(){const v=$('ci').value.trim();if(!v)return;say(me,v);pushEvent('chat',{t:v.slice(0,30)});$('ci').value='';$('chat').style.display='none'}
-$('cs').onclick=sendChat;$('ci').onkeydown=e=>{if(e.key==='Enter')sendChat();e.stopPropagation()};
+// Persistent text is separate from temporary emotes and snowball events.
+const chatLog=new Map(),chatBubbles=new Set(),chatSeenLive=new Set(),chatPending=new Set();
+const CHAT_PAGE=40,CHAT_LIMIT=120,chatStart=Date.now(),chatIntl=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ko',{granularity:'grapheme'}):null;
+const chatChars=s=>chatIntl?Array.from(chatIntl.segment(s),x=>x.segment):Array.from(s);
+const chatCap=(s,n)=>chatChars(String(s).slice(0,1200)).slice(0,n).join('');
+const chatScroller=$('chatScroll'),chatList=$('chatList'),chatInput=$('ci');
+let chatRef=null,chatSince='',chatReady=false,chatOlder=false,chatPaging=false,chatDraftBusy=false,chatLast=0,chatUnread=0,chatFrame=0,chatLoadError=false;
+function popChat(pl,text){
+ if(!pl?.g)return;
+ const old=pl.g.userData.bu;for(const o of old.children){if(o.userData.svChat){o.material.map.dispose();o.material.dispose();chatBubbles.delete(o);}}
+ old.clear();
+ const text36=chatChars(text.replace(/\s+/g,' ').trim()).slice(0,52);
+ const rows=[];for(let j=0;j<text36.length;j+=18)rows.push(text36.slice(j,j+18).join(''));
+ if(chatChars(text.replace(/\s+/g,' ').trim()).length>text36.length)rows[rows.length-1]+='…';
+ const W=752,H=rows.length*43+36;
+ const map=ctex(W,H,g=>{
+  g.beginPath();g.roundRect(5,5,W-10,H-17,16);g.fillStyle='#fff5e4';g.fill();
+  g.fillStyle='#23304b';g.font='bold 36px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif';
+  g.textAlign='center';g.textBaseline='middle';rows.forEach((l,i)=>g.fillText(l,W/2,27+i*43,W-28));
+  g.beginPath();g.moveTo(W*.47,H-13);g.lineTo(W*.53,H-13);g.lineTo(W*.50,H-1);g.closePath();g.fillStyle='#fff5e4';g.fill();
+ });
+ const b=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));b.scale.set(11.1,11.1*H/W,1);b.position.y=6.4+.36*(rows.length-1);
+ b.userData.svChat=true;old.add(b);chatBubbles.add(b);pl.sayT=Date.now()+6400;
+}
+function clearExpiredChatBubbles(){
+ for(const b of chatBubbles)if(!b.parent||!b.parent.parent?.parent){b.material.map.dispose();b.material.dispose();chatBubbles.delete(b);}
+}
+function bubbleOnce(id,d){
+ if(chatSeenLive.has(id))return;
+ chatSeenLive.add(id);if(chatSeenLive.size>240)chatSeenLive.delete(chatSeenLive.values().next().value);
+ if(d.from!==myKey&&players.has(d.from))popChat(players.get(d.from),d.t);
+}
+function setChatStatus(){
+ const el=$('chatStatus');
+ if(!connected||!fdb)el.textContent='오프라인 · 새 메시지는 이 화면에만 보입니다.';
+ else if(chatLoadError)el.textContent='기록을 불러오지 못했어요.';
+ else if(!chatReady)el.textContent='이 방의 채팅을 불러오는 중…';
+ else el.textContent=roomId==='main'?'광장 채팅 · 누구나 이 방에 들어와 기록을 볼 수 있어요.':'같은 방에 들어온 사람은 이전 채팅도 볼 수 있어요.';
+}
+function chatButtonBadge(){
+ $('chatBadge').hidden=chatUnread===0;$('chatBadge').textContent=chatUnread>99?'99+':String(chatUnread);
+}
+function renderChatScroll(force=false,anchor=null){
+ if($('chat').style.display!=='flex')return;
+ const stick=force||(!anchor&&chatScroller.scrollHeight-chatScroller.clientHeight-chatScroller.scrollTop<53);
+ const frag=document.createDocumentFragment();
+ for(const m of [...chatLog.values()].sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1))){
+  const row=document.createElement('li');row.dataset.message=m.id;row.className=m.from===myKey?'isOwn':'';
+  const header=document.createElement('div');header.className='chatMeta';
+  const nick=document.createElement('strong');nick.textContent=m.name+(m.from===myKey?' (나)':'');
+  const when=document.createElement('time');const date=new Date(m.ts);
+  when.dateTime=date.toISOString();when.textContent=date.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  header.append(nick,when);row.append(header);
+  const body=document.createElement('div');body.className='chatBody';body.textContent=m.t;row.append(body);
+  if(m.local){const flag=document.createElement('span');flag.className='chatLocal';flag.textContent='이 화면에만 표시';row.append(flag);}
+  frag.append(row);
+ }
+ chatList.replaceChildren(frag);
+ $('chatEmpty').hidden=chatLog.size>0;
+ $('chatEmpty').textContent=!chatReady&&connected?'채팅 기록을 불러오는 중…':'아직 메시지가 없어요.';
+ $('chatOlder').hidden=!chatOlder;$('chatOlder').disabled=chatPaging;
+ const target=anchor&&Array.from(chatList.children).find(n=>n.dataset.message===anchor.id);
+ if(target)chatScroller.scrollTop=target.offsetTop-anchor.top;
+ else if(stick)chatScroller.scrollTop=chatScroller.scrollHeight;
+}
+function queueChatRender(){
+ if(chatFrame)return;
+ chatFrame=requestAnimationFrame(()=>{chatFrame=0;renderChatScroll();});
+}
+function addChatRecord(id,d,{live=false,local=false,legacy=false}={}){
+ if(!id||!d||typeof d.t!=='string'||!d.t.trim()||chatLog.has(id)||chatPending.has(id))return;
+ const t=chatCap(d.t.trim(),CHAT_LIMIT),stamp=Number(d.ts),ts=Number.isFinite(stamp)&&stamp>0&&stamp<4102444800000?stamp:Date.now();
+ const record={id,t,ts,from:typeof d.from==='string'?d.from.slice(0,64):'',name:typeof d.name==='string'&&d.name.trim()?chatCap(d.name.trim(),16):'눈송이',local};
+ chatLog.set(id,record);
+ if(live&&ts>=chatStart-900){
+  if($('chat').style.display!=='flex'&&record.from!==myKey){chatUnread++;chatButtonBadge();}
+  bubbleOnce(id,record);
+ }
+ if(!legacy&&!local&&(!chatSince||id<chatSince))chatSince=id;
+ queueChatRender();
+}
+function listenChat(){
+ if(chatRef||!fdb)return;
+ chatRef=roomRef().child('chatV1');
+ const tail=chatRef.orderByKey().limitToLast(CHAT_PAGE);
+ tail.on('child_added',s=>addChatRecord(s.key,s.val(),{live:chatReady||Number(s.val()?.ts)>=Date.now()-7000}),()=>{chatLoadError=true;setChatStatus();});
+ tail.once('value').then(s=>{chatReady=true;chatOlder=s.numChildren()===CHAT_PAGE;chatLoadError=false;setChatStatus();queueChatRender();}).catch(()=>{chatLoadError=true;setChatStatus();});
+}
+async function loadOlderChat(){
+ if(!chatRef||!chatSince||!chatOlder||chatPaging)return;
+ chatPaging=true;$('chatOlder').disabled=true;
+ const first=Array.from(chatList.children).find(x=>x.offsetTop+x.offsetHeight>=chatScroller.scrollTop);
+ const anchor=first&&{id:first.dataset.message,top:first.offsetTop-chatScroller.scrollTop};
+ try{
+  const s=await chatRef.orderByKey().endAt(chatSince).limitToLast(CHAT_PAGE+2).once('value');
+  const rows=[];s.forEach(v=>{rows.push(v);});chatOlder=rows.length>CHAT_PAGE+1;rows.slice(-(CHAT_PAGE+1)).forEach(v=>addChatRecord(v.key,v.val()));
+ }catch(e){toast('이전 채팅을 불러오지 못했어요');}
+ finally{chatPaging=false;renderChatScroll(false,anchor);}
+}
+function openChat(){
+ clearTreeView();if($('chat').style.display==='flex'){closeChat();return;}
+ $('emo').style.display=$('bellp').style.display='none';
+ Object.keys(keys).forEach(k=>keys[k]=0);releaseJump();jx=jz=0;
+ $('chat').style.display='flex';$('bc').setAttribute('aria-expanded','true');
+ chatUnread=0;chatButtonBadge();setChatStatus();renderChatScroll(true);
+}
+function closeChat(){
+ if($('chat').style.display==='flex'){chatInput.blur();$('chat').style.display='none';}
+ $('bc').setAttribute('aria-expanded','false');
+}
+async function sendChat(e){
+ e?.preventDefault();if(!started||chatDraftBusy)return;
+ const raw=chatInput.value.trim();if(!raw)return;
+ if(chatChars(raw).length>CHAT_LIMIT){$('chatSendStatus').textContent='한 번에 120자까지 보낼 수 있어요.';return;}
+ const t=raw;
+ if(Date.now()-chatLast<720){$('chatSendStatus').textContent='잠깐 뒤에 다시 보내 주세요.';return;}
+ chatLast=Date.now();$('chatSendStatus').textContent='';
+ const item={from:myKey,name:me.n||'눈송이',t,ts:Date.now()};
+ if(!chatRef||!connected){
+  addChatRecord('local-'+Date.now(),item,{local:true});chatInput.value='';setChatStatus();popChat(me,t);renderChatScroll(true);return;
+ }
+ chatDraftBusy=true;$('cs').disabled=true;
+ const ref=chatRef.push();chatPending.add(ref.key);
+ try{
+  await ref.set({...item,ts:firebase.database.ServerValue.TIMESTAMP});
+  chatPending.delete(ref.key);addChatRecord(ref.key,item);
+  // Older clients still receive an ephemeral version; modern clients use the persistent id to deduplicate.
+  pushEvent('chat',{t,chatKey:ref.key});
+  if(chatInput.value.trim()===raw)chatInput.value='';
+  popChat(me,t);renderChatScroll(true);
+ }catch(e){$('chatSendStatus').textContent='전송하지 못했어요. 내용은 그대로 남겨뒀습니다.';}
+ finally{chatPending.delete(ref.key);chatDraftBusy=false;$('cs').disabled=false;}
+}
+$('bc').onclick=openChat;$('chatClose').onclick=closeChat;$('chatOlder').onclick=loadOlderChat;$('chatForm').onsubmit=sendChat;
+chatInput.addEventListener('keydown',e=>{
+ if(e.isComposing||e.keyCode===229){e.stopPropagation();return;}
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void sendChat();}
+ if(e.key==='Escape'){e.preventDefault();closeChat();}
+ e.stopPropagation();
+});
+chatInput.addEventListener('keyup',e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('chat').style.display==='flex')closeChat();});
+if(window.visualViewport){
+ const vp=window.visualViewport, positionChat=()=>document.documentElement.style.setProperty('--chat-keyboard',Math.max(0,innerHeight-vp.height-vp.offsetTop)+'px');
+ vp.addEventListener('resize',positionChat);vp.addEventListener('scroll',positionChat);positionChat();
+}
+
 // 핸드벨
 let AC=null;const F=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5],BC=['#ff5a5a','#ff9a4a','#ffd84a','#6adb6a','#4ad8d8','#5a8aff','#a06aff','#ff6ac8'];
 function ring(n){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);g.connect(AC.destination);[[1,1],[2.76,.25],[5.4,.1]].forEach(([m,v])=>{const o=AC.createOscillator(),h=AC.createGain();o.type='sine';o.frequency.value=F[n]*m;h.gain.value=v;o.connect(h);h.connect(g);o.start(t);o.stop(t+1.9)})}catch(e){}}
@@ -1325,7 +1505,7 @@ const snowballs=[],snowBallGeo=new T.SphereGeometry(.38,12,10),snowBallMat=new T
 let lastThrow=-1000,hitUntil=0;
 function snowBurst(x,y,z,hit){for(let i=0;i<22;i++)puff(x,y,z,rnd(-5,5),rnd(1,7),rnd(-5,5),rnd(.35,.85),rnd(.5,1.5),0xf4fbff,0);if(hit){floater('❄️',x,y+2,z);hitUntil=performance.now()+350;try{navigator.vibrate?.([45,25,65])}catch(e){}toast('❄️ 눈덩이에 맞았어요!')}}
 function spawnSnow(d,remote){const v=[d.x,d.y,d.z,d.vx,d.vy,d.vz];if(!v.every(Number.isFinite)||Math.hypot(d.vx,d.vy,d.vz)>55||Math.abs(d.x)>260||Math.abs(d.z)>260||d.y<0||d.y>150||snowballs.length>=48)return;const m=new T.Mesh(snowBallGeo,snowBallMat);m.position.set(d.x,d.y,d.z);scene.add(m);snowballs.push({m,v:new T.Vector3(d.vx,d.vy,d.vz),age:0,trail:0,remote})}
-function throwSnow(){const now=performance.now();if(!started||me.ride||inside!==null||now-lastThrow<650||['intro','wish','photo','worldMap'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const aim=liftRide?cy+PI:me.ry;const dir=new T.Vector3(Math.sin(aim),0,Math.cos(aim));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();me.et=me.eT;sync();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
+function throwSnow(){const now=performance.now();if(!started||me.ride||inside!==null||now-lastThrow<650||['intro','wish','photo','worldMap','chat'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const aim=liftRide?cy+PI:me.ry;const dir=new T.Vector3(Math.sin(aim),0,Math.cos(aim));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();me.et=me.eT;sync();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
 function stepSnow(dt,now){for(let i=snowballs.length-1;i>=0;i--){const b=snowballs[i],p=b.m.position;b.age+=dt;b.v.y-=14*dt;p.addScaledVector(b.v,dt);b.trail+=dt;if(b.trail>.055){b.trail=0;puff(p.x,p.y,p.z,0,.2,0,.3,.65,0xe7f7ff,0)}let hit=b.remote&&b.age>.08&&Math.hypot(p.x-me.x,p.z-me.z)<1.65&&Math.abs(p.y-me.y-2)<1.9;let other=false;if(!b.remote)players.forEach(q=>{if(Math.hypot(p.x-q.x,p.z-q.z)<1.65&&Math.abs(p.y-q.y-2)<1.9)other=true});if(hit||other||p.y<=groundY(p.x,p.z)+.25||b.age>3){snowBurst(p.x,p.y,p.z,hit);scene.remove(b.m);snowballs.splice(i,1)}}$('snowHit').style.opacity=String(Math.max(0,(hitUntil-now)/350)*.65)}
 let throwPointer=null,throwHeld=false;
 const throwBtn=$('snowThrow');throwBtn.style.touchAction='none';$('joy').style.touchAction='none';
@@ -1684,7 +1864,7 @@ b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.g
 g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl.z>=SL.top&&pl.z<SL.bot?.33:0;g.rotation.z=pl.ride?(pl.ride.bank||0):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if(pvR&&$('intro').style.display!=='none'){pvR.render(pvS,pvC);if(pvG)pvG.rotation.y+=dt*1.2}
-let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if($('worldMap').style.display==='flex'){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if($('worldMap').style.display==='flex'||$('chat').style.display==='flex'){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
 me.moving=0;
 if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3.10;me.gy=me.y;me.ry=PI;liftModelAt(occupiedLift,p,Math.sin(t*2.1)*.023);if(f>=1){liftRide=null;occupiedLift.visible=false;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){
 const R=me.ride,k=me.gear|0,steering=-ix,brake=Math.max(0,-iz);
@@ -1712,7 +1892,7 @@ if(jumpHeld&&me.jh>0&&[5,8,9].includes(equipped)&&!me.ride&&!liftRide&&!attracti
 me.gy=groundY(me.x,me.z);me.y=me.gy+(me.jh||0)}
 if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide)winterLook.stepPrints(me);anim(me,t,Date.now());
 players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now())});
-updateNpcs(t,dt,Date.now());if(started)villageWorld.step(t);
+updateNpcs(t,dt,Date.now());if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
