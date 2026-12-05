@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V29</title>
-<meta name="snow-village-build" content="live-session-chat-v29">
+<title>스노우 빌리지 V30</title>
+<meta name="snow-village-build" content="knit-plaza-tree-v30">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -533,83 +533,131 @@ const pool=[];function puff(x,y,z,vx,vy,vz,life,s,col,ad){let p=pool.find(q=>!q.
 const flo=[];function floater(txt,x,y,z){const s=tsp(txt,{f:'44px sans-serif',w:64,h:64,sx:2.4});s.position.set(x,y,z);scene.add(s);flo.push({s,l:1.6})}
 // 소원 트리
 
-const tree=new T.Group();scene.add(tree);
-const twigY=3.9,twigTop=39.8;
-const treeRad=y=>.46+10.55*Math.pow(Math.max(0,1-(y-twigY)/(twigTop-twigY)),1.20);
+// V30: original 3D knit-tree model, inspired by a scalloped Christmas tree.
+const tree=new T.Group();tree.name='knitted-wish-tree';scene.add(tree);
 const beat=(n)=>{const t=Math.sin(n*67.27+1.53)*23283.661;return t-Math.floor(t);};
 const bc=[0xffe7ae,0xffbb8c,0xf1d49b,0xfdad81,0xffefbf];
-// Slot and likes logic are unchanged; ornaments now follow the canopy envelope.
-function onTree(k,f,a,off){const y=4.5+k*5.25+f*4.45,r=treeRad(y)+off;return [Math.cos(a)*r,y,Math.sin(a)*r]}
-add(tree,new T.CylinderGeometry(.84,1.57,12.5,14),mat(0x584338),0,6.25,0);
-const corePath=[new T.Vector2(0,3)];
-for(let j=0;j<=24;j++){const y=3+j*1.51;corePath.push(new T.Vector2(treeRad(y)*(.60+.037*Math.cos(j*1.47)),y));}
-corePath.push(new T.Vector2(0,40));add(tree,new T.LatheGeometry(corePath,22),mat(0x143c30,{side:T.DoubleSide}));
-{
- const layers=24,per=12,count=layers*per, o=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3();
- const needleSkin=ctex(128,128,(g,w,h)=>{
-  g.fillStyle='#d4e0d8';g.fillRect(0,0,w,h);g.lineCap='round';
-  for(let i=0;i<340;i++){
-    const x=beat(i*6)*w,y=beat(i*6+1)*h,t=beat(i*6+2),u=i%2?1:-1;
-    g.strokeStyle=i%4===0?'rgba(250,255,221,.32)':'rgba(50,94,72,.30)';g.lineWidth=.75+t*.54;
-    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+u*(2.4+t*3),y-3,x+u*(4+t*8),y-4-t*8);g.stroke();
-  }
- });needleSkin.wrapS=needleSkin.wrapT=T.RepeatWrapping;needleSkin.repeat.set(1.7,1.5);
- const branch=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshLambertMaterial({color:0xffffff,map:needleSkin}),count*5);
- const needles=new T.InstancedMesh(new T.ConeGeometry(.1,.91,3),mat(0xffffff),count*42);
- const snowBough=new T.InstancedMesh(new T.SphereGeometry(1,14,8),mat(0xe2edff),count*2);
- const leafy=[0x315d4b,0x234739,0x38634f,0x49715a,0x2e5948].map(x=>new T.Color(x));
- let bi=0,ni=0,si=0;
- function place(m,i,x,y,z,ax,ay,az,w,l,d){
-  o.position.set(x,y,z);dir.set(ax,ay,az).normalize();o.quaternion.setFromUnitVectors(up,dir);o.scale.set(w,l,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);
- }
- for(let j=0;j<count;j++){
-  const level=Math.floor(j/per), k=j%per,a=k*2*PI/per+level*.381+(beat(j*3)-.5)*.19;
-  const y=twigY+level*1.46+(beat(j+240)-.5)*1.08,r=treeRad(y)*(.90+beat(j*3+1)*.17),s=Math.cos(a),t=Math.sin(a);
-  const reach=Math.min(3.95,r*.60+.25),width=.22+reach*.23;
-  for(let u=0;u<5;u++){
-   const d=(u-2)*.252,l=reach*(u===2?.66:.42), aa=a+d;
-   const rr=r-reach*(u===2?.49:.63),shift=(u-2)*width*.30;
-   place(branch,bi,s*rr-t*shift,y-.14*Math.abs(u-2),t*rr+s*shift,Math.cos(aa),-.29,Math.sin(aa),width*(u===2?.78:.60),l,width*.58);
-   branch.setColorAt(bi++,leafy[(j+u*3)%leafy.length]);
-  }
-  for(let n=0;n<42;n++){
-   const q=j*31+n*5, along=beat(q)*1.01,spread=(beat(q+1)-.5)*width*(1.7-along), rr=r-reach+reach*along, yy=y+(.53-along)*.66+(beat(q+4)-.5)*.47;
-   const ang=a+(beat(q+3)-.5)*1.52, l=.49+beat(q+2)*(.65+reach*.13);
-   place(needles,ni,s*rr-t*spread,yy,t*rr+s*spread,Math.cos(ang),-.46+beat(q+1)*.68,Math.sin(ang),.63+beat(q+3)*.46,l,.85);
-   needles.setColorAt(ni++,leafy[(j+n+1)%leafy.length]);
-  }
-  if(beat(j*13+7)>.43)for(let p=0;p<2;p++){
-   const rr=r-reach*(.26+p*.32),shift=(beat(j+p*19)-.5)*width*.62;
-   o.position.set(s*rr-t*shift,y+.20+.12*p,t*rr+s*shift);
-   o.rotation.set(0,-a,-.20);o.scale.set(reach*(.36+.12*p),.16+reach*.038,width*(.51+p*.19));o.updateMatrix();
-   snowBough.setMatrixAt(si++,o.matrix);
-  }
- }
- snowBough.count=si;tree.add(branch,needles,snowBough);
+const tiers=[
+ {base:3.4,top:20.5,r:11.5,folds:9,phase:.08},
+ {base:12.3,top:27.5,r:9.55,folds:8,phase:.32},
+ {base:20.7,top:34.4,r:7.55,folds:7,phase:.06},
+ {base:28.1,top:40.0,r:5.3,folds:6,phase:.24}
+];
+// Radial profile, rounded hem with a shoulder instead of sharp cone edges.
+const hem=[
+ [0,.50],[.045,.79],[.12,.96],[.22,1],[.32,.96],[.44,.84],[.57,.66],[.70,.48],[.81,.33],[.91,.19],[1,0]
+];
+function knitProfile(v){
+ for(let i=1;i<hem.length;i++){const [b,rb]=hem[i];if(v<=b){const [a,ra]=hem[i-1];const p=(v-a)/(b-a);return ra+(rb-ra)*p}}
+ return 0;
 }
-const fairyCount=352,bp=new Float32Array(fairyCount*3),bcol=new Float32Array(fairyCount*3);
+function knitRing(t,v,a){
+ const fold=Math.cos(t.folds*(a+t.phase)), bottom=Math.pow(1-v,2);
+ return [t.r*knitProfile(v)*(1+(.047+.075*bottom)*fold),t.base+(t.top-t.base)*v-(.23+.74*t.r/11.5)*bottom*fold];
+}
+function treeSurface(y,a){
+ let r=0;
+ for(const t of tiers)if(y>=t.base-1&&y<t.top){let v=Math.max(0,(y-t.base)/(t.top-t.base));
+  for(let j=0;j<2;j++)v=T.MathUtils.clamp(v+(y-knitRing(t,v,a)[1])/(t.top-t.base),0,1);
+  r=Math.max(r,knitRing(t,v,a)[0]);
+ }
+ return r;
+}
+function onTree(k,f,a,off){const y=5.15+k*5.18+f*4.15,r=treeSurface(y,a)+off;return [Math.cos(a)*r,y,Math.sin(a)*r]}
+add(tree,new T.CylinderGeometry(.84,1.60,9.0,14),mat(0x674637),0,4.5,0);
+const yarn30=ctex(128,128,(c,w,h)=>{
+ c.fillStyle='#829c8f';c.fillRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+ for(let y=-16;y<h+16;y+=16)for(let x=-16;x<w+16;x+=16){
+  const xx=x+(y%32===0?0:8);
+  const stitch=()=>{c.beginPath();c.moveTo(xx-5,y-4);c.quadraticCurveTo(xx-4,y+1,xx,y+5);c.quadraticCurveTo(xx+4,y+1,xx+5,y-4)};
+  stitch();c.strokeStyle='#435d55';c.lineWidth=5;c.stroke();
+  stitch();c.strokeStyle='#a5b8ab';c.lineWidth=2.7;c.stroke();
+  c.beginPath();c.moveTo(xx-4,y-4);c.quadraticCurveTo(xx-3,y+1,xx,y+3);c.lineWidth=.9;c.strokeStyle='#d8e1d1';c.stroke();
+ }
+ for(let i=0;i<1900;i++){const j=i*7;c.fillStyle=i%2?'rgba(240,246,225,.12)':'rgba(34,70,56,.16)';c.fillRect(beat(j)*w,beat(j+1)*h,.8+beat(j+2)*1.3,.8);}
+});yarn30.wrapS=yarn30.wrapT=T.RepeatWrapping;yarn30.anisotropy=4;
+function tierMesh(t,index){
+ const ns=80,nv=36,verts=[],uvs=[],indices=[];
+ const rim=new T.Color(0xbcead6),needle=new T.Color(index%2?0x56a99b:0x4b9e8d),shade=new T.Color(0x2a6959),colors=[];
+ for(let j=0;j<=nv;j++)for(let i=0;i<=ns;i++){
+  const v=.999*j/nv,a=i/ns*PI*2,[r,y]=knitRing(t,v,a);
+  verts.push(Math.cos(a)*r,y,Math.sin(a)*r);uvs.push(i/ns*Math.round(t.r*1.49),v*5.3);
+  const crest=.5+.5*Math.cos(t.folds*(a+t.phase)),c=needle.clone().lerp(rim,Math.pow(1-v,5)*(.52+.38*crest)).lerp(shade,Math.pow(1-crest,2)*.18);
+  colors.push(c.r,c.g,c.b);
+  if(j<nv&&i<ns){const k=j*(ns+1)+i;indices.push(k,k+ns+1,k+1,k+1,k+ns+1,k+ns+2);}
+ }
+ const center=verts.length/3;verts.push(0,t.base+.15,0);uvs.push(0,0);colors.push(shade.r,shade.g,shade.b);
+ for(let i=0;i<ns;i++)indices.push(center,i,i+1);
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();
+ const normals=g.getAttribute('normal');for(let j=0;j<=nv;j++){const k=j*(ns+1),n=new T.Vector3().fromBufferAttribute(normals,k).add(new T.Vector3().fromBufferAttribute(normals,k+ns)).normalize();normals.setXYZ(k,n.x,n.y,n.z);normals.setXYZ(k+ns,n.x,n.y,n.z)}
+ return g;
+}
+const yarnMat30=new T.MeshPhongMaterial({vertexColors:true,map:yarn30,bumpMap:yarn30,bumpScale:.13,shininess:13,specular:0x234640,emissive:0x091b17,side:T.DoubleSide});
+tiers.forEach((t,i)=>{const m=add(tree,tierMesh(t,i),yarnMat30);m.name='knit-tier-'+(i+1)});
+const snowMat30=new T.MeshPhongMaterial({color:0xfff3ee,emissive:0x2d2532,shininess:22,specular:0x59484c});
+add(tree,new T.SphereGeometry(1,32,18),snowMat30,0,37.65,0).scale.set(2.35,2.30,2.35);
+for(let i=0;i<9;i++){
+ const a=i*2*PI/9,r=1.59+.18*beat(i+7);
+ add(tree,new T.SphereGeometry(1,16,12),snowMat30,Math.cos(a)*r,36.8+beat(i)*.46,Math.sin(a)*r).scale.set(.85,.78+beat(i+3)*.35,.86);
+}
+// The warm fairy lights trace the scalloped hems.
+const fairyCount=240,bp=new Float32Array(fairyCount*3),bcol=new Float32Array(fairyCount*3);
 for(let i=0;i<fairyCount;i++){
- const f=i/(fairyCount-1),y=4.13+f*33+.20*Math.sin(i*.38),r=treeRad(y)*(i%5===0?.96:1.04)+.12,a=f*PI*2*8.8;
- bp.set([Math.cos(a)*r,y,Math.sin(a)*r],i*3);const c=new T.Color(bc[i%bc.length]);bcol.set([c.r,c.g,c.b],i*3);
+ const t=tiers[Math.floor(i/60)],f=(i%60)/60,a=f*PI*2+t.phase,[r,y]=knitRing(t,.145+Math.sin(a*3)*.026,a), c=new T.Color(bc[i%bc.length]);
+ bp.set([Math.cos(a)*(r+.13),y+.04,Math.sin(a)*(r+.13)],i*3);bcol.set([c.r,c.g,c.b],i*3);
 }
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(bp,3));bg.setAttribute('color',new T.BufferAttribute(bcol,3));
-const bmat=new T.PointsMaterial({size:.96,map:glow,vertexColors:true,transparent:true,opacity:.80,depthWrite:false,blending:T.AdditiveBlending});tree.add(new T.Points(bg,bmat));
+const bmat=new T.PointsMaterial({size:.70,map:glow,vertexColors:true,transparent:true,opacity:.74,depthWrite:false,blending:T.AdditiveBlending});tree.add(new T.Points(bg,bmat));
 {
- const n=80,o=new T.Object3D();
- const balls=new T.InstancedMesh(new T.SphereGeometry(.35,12,10),new T.MeshPhongMaterial({color:0xffffff,shininess:58,specular:0xd8c6af}),n);
- const tops=new T.InstancedMesh(new T.CylinderGeometry(.079,.108,.115,7),mat(0xce9b61),n);
- const palette=[0xb25857,0xdcb473,0xefdbb4,0x81aba1,0xba7b85].map(c=>new T.Color(c));
- for(let i=0;i<n;i++){
-  const y=4.15+beat(i*9+2)*33,a=i*2.399963,r=treeRad(y)*1.05+.19;
-  o.position.set(Math.cos(a)*r,y,Math.sin(a)*r);o.scale.setScalar(.70+beat(i*9+1)*.62);o.updateMatrix();
-  balls.setMatrixAt(i,o.matrix);balls.setColorAt(i,palette[i%5]);o.position.y+=.34*o.scale.y;o.updateMatrix();tops.setMatrixAt(i,o.matrix);
+ const orb=new T.SphereGeometry(1,16,12), metal=new T.MeshPhongMaterial({color:0xf0bb74,emissive:0x311904,shininess:67,specular:0xfff4db});
+ const cream=new T.MeshPhongMaterial({color:0xfff1d7,emissive:0x211921,shininess:43});
+ const blush=new T.MeshPhongMaterial({color:0xff8a9d,emissive:0x361119,shininess:55,specular:0xffcede});
+ const sockMat=new T.MeshPhongMaterial({color:0xe94f68,emissive:0x2a0710,bumpMap:yarn30,bumpScale:.12,shininess:15});
+ const sock=new T.Shape();
+ sock.moveTo(-.33,.7);sock.lineTo(.34,.7);sock.quadraticCurveTo(.38,.2,.30,-.16);sock.quadraticCurveTo(.94,-.28,.65,-.64);sock.quadraticCurveTo(.43,-.86,-.15,-.65);sock.quadraticCurveTo(-.48,-.55,-.41,-.19);sock.closePath();
+ const sockGeo=new T.ExtrudeGeometry(sock,{depth:.13,steps:1,curveSegments:8,bevelEnabled:true,bevelThickness:.09,bevelSize:.10,bevelSegments:3});sockGeo.translate(0,0,-.065);
+ const cuff=new T.BoxGeometry(.86,.24,.35),cap=new T.CylinderGeometry(.12,.16,.18,10);
+ const loopGeo=new T.TorusGeometry(.105,.037,5,9),line=new T.CylinderGeometry(.014,.014,.46,5);
+ const batches=new Map(), at=new T.Matrix4();
+ function jewel(g,geo,material,x=0,y=0,z=0,s=1){
+  const key=geo.id+':'+material.id;let b=batches.get(key);
+  if(!b){b={geo,material,poses:[]};batches.set(key,b)}
+  at.makeScale(s,s,s);at.setPosition(x,y,z);
+  b.poses.push(new T.Matrix4().multiplyMatrices(g.matrix,at));
  }
- tree.add(balls,tops);
+ for(let j=0;j<tiers.length;j++){
+  const t=tiers[j], n=[13,11,9,7][j];
+  for(let i=0;i<n;i++){
+   const a=(i+j*.42)*PI*2/n,v=.34+.18*(i%2),[r,y]=knitRing(t,v,a),g=new T.Group(),s=(1.0-j*.06)*(.82+beat(i*8+j)*.31);
+   g.position.set(Math.cos(a)*(r+.40),y-.24,Math.sin(a)*(r+.40));g.rotation.y=PI/2-a;g.rotation.z=.11*(i%3-1);g.scale.setScalar(s);g.updateMatrix();
+   jewel(g,line,metal,0,.97,0);
+   if((i+j)%4===1){jewel(g,sockGeo,sockMat);jewel(g,cuff,cream,0,.65,0)}
+   else {jewel(g,orb,[blush,cream,metal][(i+j*2)%3],0,0,0,.45+.12*beat(i+j*17));jewel(g,cap,metal,0,.50,0);jewel(g,loopGeo,metal,0,.66,0);}
+  }
+ }
+ for(const {geo,material,poses} of batches.values()){const mesh=new T.InstancedMesh(geo,material,poses.length);poses.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.frustumCulled=false;tree.add(mesh);}
 }
-const star=new T.Shape();for(let i=0;i<10;i++){const r=i%2?1.6:3.4,a=PI/2+i*PI/5;i?star.lineTo(Math.cos(a)*r,Math.sin(a)*r):star.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
-const sm=add(tree,new T.ExtrudeGeometry(star,{depth:.34,bevelEnabled:true,bevelSize:.17,bevelThickness:.14,bevelSegments:2}),new T.MeshPhongMaterial({color:0xf6c074,emissive:0x653c19,shininess:56}),0,41.1,-.18);const reverseStar=new T.Mesh(sm.geometry,sm.material);reverseStar.rotation.y=PI/2;sm.add(reverseStar);const sgl=gl(0xffd78b,15,.54);sgl.position.set(0,41.2,0);tree.add(sgl);tree.scale.set(1.48,1.85,1.48);
+const star=new T.Shape(),points=[];
+for(let i=0;i<10;i++){const r=i%2?1.94:3.36,a=PI/2+i*PI/5;points.push(new T.Vector2(Math.cos(a)*r,Math.sin(a)*r));}
+for(let i=0;i<10;i++){
+ const v=points[i],before=points[(i+9)%10],after=points[(i+1)%10],p=v.clone().lerp(before,.22),q=v.clone().lerp(after,.22);
+ if(i)star.lineTo(p.x,p.y);else star.moveTo(p.x,p.y);star.quadraticCurveTo(v.x,v.y,q.x,q.y);
+}
+star.closePath();
+const sm=add(tree,new T.ExtrudeGeometry(star,{depth:.65,curveSegments:10,bevelEnabled:true,bevelSize:.32,bevelThickness:.29,bevelSegments:4}),new T.MeshPhongMaterial({color:0xffdc8d,emissive:0xa06427,shininess:52,specular:0xffe7b5}),0,41.05,-.33);
+sm.name='soft-gold-tree-star';
+
+const sgl=gl(0xffdf9c,15,.48);sgl.position.set(0,41.2,0);tree.add(sgl);tree.scale.set(1.48,1.85,1.48);
 const gcols=[0xd02a2a,0x1f8a4a,0xf0c040,0x3a6fd0];
-for(let i=0;i<18;i++){const a=i/18*PI*2+rnd(-.2,.2),r=rnd(7.5,12),s=rnd(1.1,1.95),g=new T.Group();g.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);g.rotation.y=rnd(0,3);tree.add(g);add(g,new T.BoxGeometry(s,s,s),mat(gcols[i%4]));add(g,new T.BoxGeometry(s*1.04,s*1.04,s*.18),mat(0xffd36a));add(g,new T.BoxGeometry(s*.18,s*1.04,s*1.04),mat(0xffd36a))}
+const treeGiftColors=[0xbf607b,0x548e83,0xe5b879,0x8b89aa,0xcf8794,0xd8c7af];
+for(let i=0;i<18;i++){
+ const a=i/18*PI*2+rnd(-.19,.19),r=rnd(7.5,12),s=rnd(1.1,1.95),g=new T.Group();
+ g.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);g.rotation.y=rnd(0,3);tree.add(g);
+ add(g,new T.BoxGeometry(s,s,s),mat(treeGiftColors[i%treeGiftColors.length]));
+ add(g,new T.BoxGeometry(s*1.04,s*.12,s*1.04),mat(0xffd8a5),0,s*.46,0);
+ add(g,new T.BoxGeometry(s*1.02,s*1.02,s*.17),mat(0xffd8a5));add(g,new T.BoxGeometry(s*.17,s*1.02,s*1.02),mat(0xffd8a5));
+}
 
 for(let i=0;i<6;i++){
  const a=i*PI/3,r=10.2,g=new T.Group();g.position.set(Math.cos(a)*r,.16,Math.sin(a)*r);tree.add(g);
@@ -2360,7 +2408,7 @@ near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s
 const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
 winterFlakes(t,dt);
-liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));sm.rotation.y=t*.8;
+liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
 fire.forEach((f,i)=>{f.scale.set(1,.8+.4*Math.sin(t*9+i*2),1);f.position.y=1.5+.2*Math.sin(t*7+i)});fl2.intensity=.49+.11*Math.sin(t*11);
 if(Math.random()<.5)puff(-42+rnd(-.5,.5),3.5,28+rnd(-.5,.5),rnd(-.5,.5),rnd(2,4),rnd(-.5,.5),1,.8,0xffa040,1);
 smokes.forEach(s=>{if(Math.random()<.06)puff(s.x,s.y,s.z,rnd(.4,1),rnd(1.5,2.5),rnd(-.3,.3),4,rnd(3,5),0xd8d8ec,0)});
@@ -2368,7 +2416,7 @@ pool.forEach(p=>{if(!p.on)return;p.l-=dt;if(p.l<=0){p.on=0;p.m.visible=false;ret
 for(let i=flo.length-1;i>=0;i--){const f=flo[i];f.l-=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=Math.min(1,f.l);if(f.l<=0){scene.remove(f.s);flo.splice(i,1)}}
 if(treeView&&(inside!==null||attraction||liftRide||me.ride))clearTreeView();
 if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h.getWorldPosition(new T.Vector3()),c=car.getWorldPosition(new T.Vector3());const dx=p.x-c.x,dz=p.z-c.z,len=Math.hypot(dx,dz)||1;cam.position.set(p.x+dx/len*11,4.3,p.z+dz/len*11);cam.lookAt(p.x,p.y+1.7,p.z)}else if(treeView){
- const d=cam.aspect<.75?97:101,a=.37;
+ const d=cam.aspect<.75?101:104,a=.37;
  cam.position.set(Math.sin(a)*d,24,Math.cos(a)*d);cam.lookAt(0,39,0);
 }else if(villageWorld.view){const v=villageWorld.view;cam.position.set(...v.p);cam.lookAt(...v.t)}else if(window.__svCam){const v=window.__svCam;cam.position.set(v.p[0],v.p[1],v.p[2]);cam.lookAt(v.t[0],v.t[1],v.t[2])}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
  const p=Math.max(-.61,Math.min(.82,cp)),d=Math.max(10,Math.min(20,dist));
@@ -2395,6 +2443,7 @@ if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h
  }}
 updateSignTags();
 nightAir.step(t,inside!==null);
+sm.rotation.y=Math.atan2(cam.position.x,cam.position.z)+.075*Math.sin(t*.85);
 ren.render(scene,cam);if(started&&now-lastP>120){lastP=now;sync()}}
 requestAnimationFrame(frame);
 const devButton=$('devLogin');
