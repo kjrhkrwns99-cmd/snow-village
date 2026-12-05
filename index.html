@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V28</title>
-<meta name="snow-village-build" content="chat-typing-v28">
+<title>스노우 빌리지 V29</title>
+<meta name="snow-village-build" content="live-session-chat-v29">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -44,7 +44,6 @@ body:has(#chat[style*="flex"]){touch-action:auto}canvas#cv{touch-action:none}
 #chatHead h2{font-size:17px;margin:0;color:#fff0cf}#chatClose{font-size:15px;padding:5px 10px}
 #chatStatus{color:#c2d1e7;font-size:11px;margin:0;line-height:1.42}
 #chatScroll{height:min(35dvh,255px);min-height:48px;overflow:auto;position:relative;touch-action:pan-y;overscroll-behavior:contain;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;padding:7px 5px}
-#chatOlder{font-size:12px;padding:5px 8px;display:block;margin:1px auto 7px}#chatOlder[hidden]{display:none}
 #chatList{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 #chatList li{padding:7px 9px;border-radius:9px;background:#223451;color:#fff6e5;min-width:0}
 #chatList li.isOwn{background:#304a61}
@@ -146,11 +145,10 @@ body:has(#onlineList[style*="flex"],#vMenu[style*="flex"]){touch-action:auto}
 <div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
 <div class="p g" id="bellp"></div>
 
-<section class="p g" id="chat" aria-label="방 채팅 기록">
+<section class="p g" id="chat" aria-label="이번 접속의 방 채팅">
  <header id="chatHead"><h2>방 채팅</h2><button type="button" class="sel" id="chatClose">닫기</button></header>
  <p id="chatStatus" aria-live="polite"></p>
- <div id="chatScroll" tabindex="0" aria-label="이전 메시지">
-  <button type="button" class="sel" id="chatOlder" hidden>이전 채팅 더 보기</button>
+ <div id="chatScroll" tabindex="0" aria-label="이번 접속의 메시지">
   <p id="chatEmpty">아직 메시지가 없어요.</p>
   <ol id="chatList" role="log" aria-label="채팅 메시지"></ol>
  </div>
@@ -1521,9 +1519,15 @@ function setSledOn(pl,on){try{if(pl.sl&&pl.slGear!==(pl.gear|0)){pl.g.remove(pl.
 function join(){
  if(joined)return;if(!fdb){netStatus('⚠ 오프라인');return}joined=true;netStatus('◌ 연결 중');
  try{
-  ensureFriends();listenChat();pvRef=roomRef().child('players/'+myKey);
+  ensureFriends();pvRef=roomRef().child('players/'+myKey);
   fdb.ref('.info/serverTimeOffset').on('value',s=>{const offset=s.val();if(Number.isFinite(offset))chatServerOffset=offset;});
-  fdb.ref('.info/connected').on('value',s=>{connected=s.val()===true;if(!connected){clearChatTyping(false);onlinePeople=[];$('pc').textContent='👥 —'}if($('onlineList').style.display==='flex')renderOnline();netStatus(connected?'● 서버 연결':'◌ 재연결 중');setChatStatus();friendRefresh();if(connected){pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'))}});
+  fdb.ref('.info/connected').on('value',s=>{
+   const before=connected;connected=s.val()===true;
+   if(!connected){clearChatTyping(false);if(before)stopSessionChat();onlinePeople=[];$('pc').textContent='👥 —';}
+   else if(!before){beginSessionChat();sweepRoomEvents();pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'));}
+   if($('onlineList').style.display==='flex')renderOnline();
+   netStatus(connected?'● 서버 연결':'◌ 재연결 중');setChatStatus();friendRefresh();
+  });
   roomRef().child('players').on('value',snap=>{
    const v=snap.val()||{},now=Date.now();let n=1;onlinePeople=[];players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){if(p.g)scene.remove(p.g);players.delete(k)}});
    Object.keys(v).forEach(k=>{
@@ -1542,8 +1546,7 @@ function join(){
    $('pc').textContent='👥 '+Math.max(1,n)+'명';if($('onlineList').style.display==='flex')renderOnline();
   },()=>netStatus('⚠ 플레이어 읽기 실패'));
   roomRef().child('events').limitToLast(30).on('child_added',s=>{
-   const d=s.val()||{};if(!d||seenEv[s.key])return;seenEv[s.key]=1;
-   if(d.type==='chat'&&typeof d.t==='string'){if(!d.chatKey)addChatRecord('legacy-'+s.key,d,{legacy:true,live:Math.abs(Date.now()-Number(d.ts))<9000});return;}
+   const d=s.val()||{};if(d.type==='chat'||seenEv[s.key])return;seenEv[s.key]=1;
    if(!d.ts||Date.now()-d.ts>6000||d.from===myKey)return;
    const pl=players.get(d.from);
    if(d.type==='snowball'){spawnSnow(d,true)}
@@ -1554,8 +1557,18 @@ function join(){
    wishes=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{})).filter(w=>w&&w.t).sort((a,b)=>(b.ts|0)-(a.ts|0));
    wishes.forEach(w=>{try{ornament(w)}catch(e){}});rw();
   });
-  setInterval(()=>{if(!fdb||!joined)return;roomRef().child('events').once('value').then(s=>{const v=s.val()||{},now=Date.now();Object.keys(v).forEach(k=>{if(!v[k]||now-(v[k].ts||0)>90000)roomRef().child('events/'+k).remove().catch(()=>{})})}).catch(()=>{})},45000);
+  setInterval(sweepRoomEvents,45000);
  }catch(e){}
+}
+function sweepRoomEvents(){
+ if(!fdb||!joined||!connected)return;
+ const events=roomRef().child('events');
+ events.once('value').then(s=>{
+  if(!connected)return;
+  const old={},now=chatServerNow();
+  s.forEach(x=>{const v=x.val();if(!v||now-Number(v.ts||0)>90000)old[x.key]=null;});
+  if(Object.keys(old).length)events.update(old).catch(()=>{});
+ }).catch(()=>{});
 }
 function pushEvent(type,extra){
  if(!fdb||!joined||!connected)return;
@@ -1581,13 +1594,13 @@ $('bv').onclick=()=>{
 };
 function emote(e){me.e=e;me.et=Date.now();me.eT=me.et;if(e===2)floater('❤️',me.x,me.y+6,me.z);if(e===4)imprint(me.x,me.z,me.ry,me.y);sync()}
 document.querySelectorAll('#emo button').forEach(b=>b.onclick=()=>{emote(+b.dataset.e);$('emo').style.display='none'});
-// Persistent text is separate from temporary emotes and snowball events.
+// The UI holds only this connection’s chat. No reads or writes to the old chat archive.
 const chatLog=new Map(),chatBubbles=new Set(),chatSeenLive=new Set(),chatPending=new Set();
-const CHAT_PAGE=40,CHAT_LIMIT=120,chatStart=Date.now(),chatIntl=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ko',{granularity:'grapheme'}):null;
+const CHAT_LIMIT=120,CHAT_MAX_VISIBLE=60,CHAT_MAX_AGE=10*60000,chatIntl=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ko',{granularity:'grapheme'}):null;
 const chatChars=s=>chatIntl?Array.from(chatIntl.segment(s),x=>x.segment):Array.from(s);
 const chatCap=(s,n)=>chatChars(String(s).slice(0,1200)).slice(0,n).join('');
 const chatScroller=$('chatScroll'),chatList=$('chatList'),chatInput=$('ci');
-let chatRef=null,chatSince='',chatReady=false,chatOlder=false,chatPaging=false,chatDraftBusy=false,chatLast=0,chatUnread=0,chatFrame=0,chatLoadError=false;
+let chatRef=null,chatTrail=null,chatJoinedLocal=Infinity,chatEpoch=0,chatReady=false,chatDraftBusy=false,chatLast=0,chatUnread=0,chatFrame=0,chatLoadError=false;
 // Ephemeral presence only: draft and composition text never leave the client.
 const CHAT_TYPING_IDLE=2800,CHAT_TYPING_REFRESH=850,CHAT_TYPING_TTL=4500;
 let chatTypingUntil=0,chatTypingTimer=0,chatTypingLast=-Infinity,chatServerOffset=0,chatTypingUIAt=0,typingMaterial=null;
@@ -1660,9 +1673,9 @@ function bubbleOnce(id,d){
 function setChatStatus(){
  const el=$('chatStatus');
  if(!connected||!fdb)el.textContent='오프라인 · 새 메시지는 이 화면에만 보입니다.';
- else if(chatLoadError)el.textContent='기록을 불러오지 못했어요.';
- else if(!chatReady)el.textContent='이 방의 채팅을 불러오는 중…';
- else el.textContent=roomId==='main'?'광장 채팅 · 누구나 이 방에 들어와 기록을 볼 수 있어요.':'같은 방에 들어온 사람은 이전 채팅도 볼 수 있어요.';
+ else if(chatLoadError)el.textContent='실시간 채팅에 연결하지 못했어요.';
+ else if(!chatReady)el.textContent='실시간 채팅에 연결 중…';
+ else el.textContent='이번에 접속한 뒤 올라온 메시지만 보여요.';
 }
 function chatButtonBadge(){
  $('chatBadge').hidden=chatUnread===0;$('chatBadge').textContent=chatUnread>99?'99+':String(chatUnread);
@@ -1684,8 +1697,7 @@ function renderChatScroll(force=false,anchor=null){
  }
  chatList.replaceChildren(frag);
  $('chatEmpty').hidden=chatLog.size>0;
- $('chatEmpty').textContent=!chatReady&&connected?'채팅 기록을 불러오는 중…':'아직 메시지가 없어요.';
- $('chatOlder').hidden=!chatOlder;$('chatOlder').disabled=chatPaging;
+ $('chatEmpty').textContent=!chatReady&&connected&&!chatLoadError?'채팅에 연결 중…':'이번 접속에 받은 메시지가 없어요.';
  const target=anchor&&Array.from(chatList.children).find(n=>n.dataset.message===anchor.id);
  if(target)chatScroller.scrollTop=target.offsetTop-anchor.top;
  else if(stick)chatScroller.scrollTop=chatScroller.scrollHeight;
@@ -1694,36 +1706,55 @@ function queueChatRender(){
  if(chatFrame)return;
  chatFrame=requestAnimationFrame(()=>{chatFrame=0;renderChatScroll();});
 }
-function addChatRecord(id,d,{live=false,local=false,legacy=false}={}){
- if(!id||!d||typeof d.t!=='string'||!d.t.trim()||chatLog.has(id)||chatPending.has(id))return;
- const t=chatCap(d.t.trim(),CHAT_LIMIT),stamp=Number(d.ts),ts=Number.isFinite(stamp)&&stamp>0&&stamp<4102444800000?stamp:Date.now();
- const record={id,t,ts,from:typeof d.from==='string'?d.from.slice(0,64):'',name:typeof d.name==='string'&&d.name.trim()?chatCap(d.name.trim(),16):'눈송이',local};
- chatLog.set(id,record);
- if(live&&ts>=chatStart-900){
-  if($('chat').style.display!=='flex'&&record.from!==myKey){chatUnread++;chatButtonBadge();}
-  bubbleOnce(id,record);
+function pruneSessionChat(now=chatServerNow()){
+ let changed=false;
+ for(const [id,m] of chatLog){if(now-m.ts>CHAT_MAX_AGE){chatLog.delete(id);changed=true;}}
+ if(chatLog.size>CHAT_MAX_VISIBLE){
+  const ordered=[...chatLog.values()].sort((a,b)=>a.ts-b.ts);
+  for(const m of ordered.slice(0,chatLog.size-CHAT_MAX_VISIBLE))chatLog.delete(m.id);
+  changed=true;
  }
- if(!legacy&&!local&&(!chatSince||id<chatSince))chatSince=id;
+ if(changed){
+  if(chatUnread){chatUnread=Math.min(chatUnread,[...chatLog.values()].filter(m=>m.from!==myKey).length);chatButtonBadge();}
+  queueChatRender();
+ }
+}
+function addChatRecord(id,d,{live=false,local=false}={}){
+ if(!id||!d||typeof d.t!=='string'||!d.t.trim()||chatLog.has(id)||chatPending.has(id))return;
+ const t=chatCap(d.t.trim(),CHAT_LIMIT),ts=Number(d.ts);
+ const record={id,t,ts,from:typeof d.from==='string'?d.from.slice(0,64):'',name:typeof d.name==='string'&&d.name.trim()?chatCap(d.name.trim(),16):'눈송이',local};
+ chatLog.set(id,record);pruneSessionChat();
+ if(live&&record.from!==myKey){
+  if($('chat').style.display!=='flex'){chatUnread++;chatButtonBadge();}
+  if(chatServerNow()-ts<9000)bubbleOnce(id,record);
+ }
  queueChatRender();
 }
-function listenChat(){
- if(chatRef||!fdb)return;
- chatRef=roomRef().child('chatV1');
- const tail=chatRef.orderByKey().limitToLast(CHAT_PAGE);
- tail.on('child_added',s=>addChatRecord(s.key,s.val(),{live:chatReady||Number(s.val()?.ts)>=Date.now()-7000}),()=>{chatLoadError=true;setChatStatus();});
- tail.once('value').then(s=>{chatReady=true;chatOlder=s.numChildren()===CHAT_PAGE;chatLoadError=false;setChatStatus();queueChatRender();}).catch(()=>{chatLoadError=true;setChatStatus();});
+function stopSessionChat(){
+ if(chatTrail){chatTrail.off();chatTrail=null;}
+ chatRef=null;chatJoinedLocal=Infinity;chatEpoch++;
+ chatReady=false;chatLoadError=false;chatDraftBusy=false;chatPending.clear();
+ $('cs').disabled=false;
 }
-async function loadOlderChat(){
- if(!chatRef||!chatSince||!chatOlder||chatPaging)return;
- chatPaging=true;$('chatOlder').disabled=true;
- const first=Array.from(chatList.children).find(x=>x.offsetTop+x.offsetHeight>=chatScroller.scrollTop);
- const anchor=first&&{id:first.dataset.message,top:first.offsetTop-chatScroller.scrollTop};
- try{
-  const s=await chatRef.orderByKey().endAt(chatSince).limitToLast(CHAT_PAGE+2).once('value');
-  const rows=[];s.forEach(v=>{rows.push(v);});chatOlder=rows.length>CHAT_PAGE+1;rows.slice(-(CHAT_PAGE+1)).forEach(v=>addChatRecord(v.key,v.val()));
- }catch(e){toast('이전 채팅을 불러오지 못했어요');}
- finally{chatPaging=false;renderChatScroll(false,anchor);}
+function beginSessionChat(){
+ stopSessionChat();
+ chatJoinedLocal=Date.now();chatLog.clear();chatSeenLive.clear();chatUnread=0;chatLast=0;
+ $('chatSendStatus').textContent='';$('chatTyping').textContent='';
+ for(const b of chatBubbles){b.parent?.remove(b);b.material.map.dispose();b.material.dispose();}
+ chatBubbles.clear();chatButtonBadge();renderChatScroll(true);
+ const epoch=chatEpoch;
+ chatRef=roomRef().child('events');
+ chatTrail=chatRef.limitToLast(100);
+ const fail=()=>{if(epoch===chatEpoch){chatLoadError=true;setChatStatus();queueChatRender();}};
+ chatTrail.on('child_added',s=>{
+  const d=s.val(),ts=Number(d?.ts),now=chatServerNow();
+  if(!connected||epoch!==chatEpoch||d?.type!=='chat'||!Number.isFinite(ts)||
+   ts<chatJoinedLocal+chatServerOffset||ts>now+5000||now-ts>90000)return;
+  addChatRecord(s.key,d,{live:true});
+ },fail);
+ chatTrail.once('value').then(()=>{if(epoch===chatEpoch){chatReady=true;setChatStatus();queueChatRender();}}).catch(fail);
 }
+setInterval(()=>{if(chatLog.size)pruneSessionChat();},5000);
 function openChat(){
  clearTreeView();if($('chat').style.display==='flex'){closeChat();return;}
  $('emo').style.display=$('bellp').style.display='none';
@@ -1744,23 +1775,26 @@ async function sendChat(e){
  if(Date.now()-chatLast<720){$('chatSendStatus').textContent='잠깐 뒤에 다시 보내 주세요.';return;}
  clearChatTyping();
  chatLast=Date.now();$('chatSendStatus').textContent='';
- const item={from:myKey,name:me.n||'눈송이',t,ts:Date.now()};
+ const item={type:'chat',from:myKey,name:me.n||'눈송이',t,ts:Math.round(chatServerNow())};
  if(!chatRef||!connected){
   addChatRecord('local-'+Date.now(),item,{local:true});chatInput.value='';setChatStatus();popChat(me,t);renderChatScroll(true);return;
  }
  chatDraftBusy=true;$('cs').disabled=true;
- const ref=chatRef.push();chatPending.add(ref.key);
+ const ref=chatRef.push(),epoch=chatEpoch,cleanup=ref.onDisconnect();chatPending.add(ref.key);
  try{
-  await ref.set({...item,ts:firebase.database.ServerValue.TIMESTAMP});
+  // Remove transient deliveries when the author disconnects, or soon after send.
+  await cleanup.remove();
+  if(epoch!==chatEpoch||!connected)return;
+  await ref.set(item);
+  if(epoch!==chatEpoch){ref.remove().catch(()=>{});return;}
+  setTimeout(()=>{ref.remove().then(()=>cleanup.cancel()).catch(()=>{});},90000);
   chatPending.delete(ref.key);addChatRecord(ref.key,item);
-  // Older clients still receive an ephemeral version; modern clients use the persistent id to deduplicate.
-  pushEvent('chat',{t,chatKey:ref.key});
   if(chatInput.value.trim()===raw)chatInput.value='';
   popChat(me,t);renderChatScroll(true);
- }catch(e){$('chatSendStatus').textContent='전송하지 못했어요. 내용은 그대로 남겨뒀습니다.';}
- finally{chatPending.delete(ref.key);chatDraftBusy=false;$('cs').disabled=false;}
+ }catch(e){if(epoch===chatEpoch)$('chatSendStatus').textContent='전송하지 못했어요. 내용은 그대로 남겨뒀습니다.';}
+ finally{if(epoch===chatEpoch){chatPending.delete(ref.key);chatDraftBusy=false;$('cs').disabled=false;}}
 }
-$('bc').onclick=openChat;$('chatClose').onclick=closeChat;$('chatOlder').onclick=loadOlderChat;$('chatForm').onsubmit=sendChat;
+$('bc').onclick=openChat;$('chatClose').onclick=closeChat;$('chatForm').onsubmit=sendChat;
 for(const ev of ['input','compositionupdate','compositionend'])chatInput.addEventListener(ev,noteChatTyping);
 chatInput.addEventListener('blur',()=>clearChatTyping());
 addEventListener('pagehide',()=>clearChatTyping());
