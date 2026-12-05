@@ -793,6 +793,7 @@ const wildHat=new T.SphereGeometry(1,9,6);
 }
 function pine(x,z,s,y=0){
  if(Math.hypot(x+42,z-28)<28)return;
+ if(x>-65&&x<-25&&z>70&&z<135)return;
  if([[137,98,37],[177,-93,23],[-187,114,26],[113,-254,24]].some(p=>Math.hypot(x-p[0],z-p[1])<p[2]))return;
  if([[-22,-32],[26,-38],[-24,48],[60,12],[8,50],[-12,14],[42,22],[-48,48],[76,60],[-43,-54]].some(p=>Math.hypot(x-p[0],z-p[1])<9))return;
  const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.y=.35*Math.sin(x*12.8+z*14.5);scene.add(g);
