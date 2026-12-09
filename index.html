@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V46</title>
-<meta name="snow-village-build" content="spiral-wish-v46">
+<title>스노우 빌리지 V47</title>
+<meta name="snow-village-build" content="compact-chat-v47">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2102,7 +2102,13 @@ function drawPeerTyping(pl,t,now){
   }
   mark=new T.Sprite(typingMaterial);mark.name='chat-typing-indicator';mark.scale.set(2.9,1.45,1);root.add(mark);root.userData.typingMark=mark;
  }
- if(mark){mark.visible=visible;if(visible)mark.position.y=(pl.sayT>Date.now()?8.85:5.85)+Math.sin(t*2.7)*.06;}
+ if(mark){
+  mark.visible=visible;
+  if(visible){
+   const bubble=pl.sayT>Date.now()&&root.userData.bu.children.find(o=>o.userData.svChat);
+   mark.position.y=(bubble?bubble.position.y+bubble.scale.y/2+.82:5.85)+Math.sin(t*2.7)*.06;
+  }
+ }
 }
 function renderTypingList(now,frameTime){
  if(frameTime-chatTypingUIAt<150)return;chatTypingUIAt=frameTime;
@@ -2111,21 +2117,40 @@ function renderTypingList(now,frameTime){
  const line=names.length>2?names[0]+'님 외 '+(names.length-1)+'명 입력 중…':names.length?names.join('님, ')+'님 입력 중…':'';
  const el=$('chatTyping');if(el.textContent!==line)el.textContent=line;
 }
+const chatBubbleFont='bold 36px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif';
+const chatBubbleMeasure=document.createElement('canvas').getContext('2d');
+chatBubbleMeasure.font=chatBubbleFont;
+function fitChatBubble(text){
+ const chars=chatChars(text.replace(/\s+/g,' ').trim());
+ if(!chars.length)return null;
+ const visible=chars.slice(0,52);
+ if(chars.length>visible.length)visible.push('…');
+ const rows=[];let row='';
+ const width=t=>chatBubbleMeasure.measureText(t).width;
+ for(const c of visible){
+  if(!row&&c===' ')continue;
+  if(row&&width(row+c)>720){
+   rows.push(row.trimEnd());
+   row=c===' '?'':c;
+  }else row+=c;
+ }
+ if(row)rows.push(row.trimEnd());
+ return {rows,W:Math.ceil(Math.max(...rows.map(width)))+24,H:rows.length*42+22};
+}
 function popChat(pl,text){
- if(!pl?.g)return;
- const old=pl.g.userData.bu;for(const o of old.children){if(o.userData.svChat){o.material.map.dispose();o.material.dispose();chatBubbles.delete(o);}}
+ const old=pl?.g?.userData.bu, layout=old&&fitChatBubble(text);
+ if(!layout)return;
+ for(const o of old.children)if(o.userData.svChat){o.material.map.dispose();o.material.dispose();chatBubbles.delete(o);}
  old.clear();
- const text36=chatChars(text.replace(/\s+/g,' ').trim()).slice(0,52);
- const rows=[];for(let j=0;j<text36.length;j+=18)rows.push(text36.slice(j,j+18).join(''));
- if(chatChars(text.replace(/\s+/g,' ').trim()).length>text36.length)rows[rows.length-1]+='…';
- const W=752,H=rows.length*43+36;
+ const {rows,W,H}=layout;
  const map=ctex(W,H,g=>{
-  g.beginPath();g.roundRect(5,5,W-10,H-17,16);g.fillStyle='#fff5e4';g.fill();
-  g.fillStyle='#23304b';g.font='bold 36px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif';
-  g.textAlign='center';g.textBaseline='middle';rows.forEach((l,i)=>g.fillText(l,W/2,27+i*43,W-28));
-  g.beginPath();g.moveTo(W*.47,H-13);g.lineTo(W*.53,H-13);g.lineTo(W*.50,H-1);g.closePath();g.fillStyle='#fff5e4';g.fill();
+  g.fillStyle='#fff5e4';g.beginPath();g.roundRect(1,1,W-2,H-9,13);g.fill();
+  g.beginPath();g.moveTo(W/2-7,H-9);g.lineTo(W/2+7,H-9);g.lineTo(W/2,H-1);g.closePath();g.fill();
+  g.fillStyle='#23304b';g.font=chatBubbleFont;g.textAlign='center';g.textBaseline='middle';
+  rows.forEach((line,i)=>g.fillText(line,W/2,28+i*42));
  });
- const b=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));b.scale.set(11.1,11.1*H/W,1);b.position.y=6.4+.36*(rows.length-1);
+ const b=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));
+ const unit=11.1/752;b.scale.set(W*unit,H*unit,1);b.position.y=5.82+b.scale.y/2;
  b.userData.svChat=true;old.add(b);chatBubbles.add(b);pl.sayT=Date.now()+6400;
 }
 function clearExpiredChatBubbles(){
