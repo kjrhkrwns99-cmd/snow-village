@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V43</title>
-<meta name="snow-village-build" content="noel-check-call-v43">
+<title>스노우 빌리지 V44</title>
+<meta name="snow-village-build" content="noel-snow-wins-v44">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -224,6 +224,20 @@ body:has(#svSut[open]){touch-action:auto}
 
 #svNoelWallet[hidden]{display:none}
 
+#svSut .svNoelNote{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;border:1px solid #e6faff;border-radius:9px;background:linear-gradient(145deg,#edfaff,#80bdd5 58%,#477c9f);color:#f7fdff;box-shadow:0 2px 4px #122323aa,inset 0 0 0 1px #eafaff65;font-size:20px;line-height:1;text-shadow:0 1px 2px #275471}
+#svSut .svNoelNote:before{border:1px solid #d9f4ff89;border-radius:6px}
+#svSut .svNoelNote:nth-child(3n){background:linear-gradient(140deg,#f7f8ff,#b8aee7 57%,#727bb6);color:#fffcfa}
+#svSut #svNoelBoard #svSutSeats article.svNoelWin{border-color:#ffe59d;background:linear-gradient(155deg,#345c51,#233b33);box-shadow:inset 0 0 0 1px #ffed9c6b,0 0 12px #e7cb6c6e}
+#svSut #svNoelBoard #svSutSeats article.svNoelLose{border-color:#738c7d}
+#svSutSeats .svNoelPayout{display:block;color:#ffe098;font-size:11px;line-height:1.2;font-weight:850;margin:2px 0 0}
+#svSutStatus[data-result="win"],#svSutStatus[data-result="lose"],#svSutStatus[data-result="tie"],#svSutStatus[data-result="reveal"]{padding:7px 9px;border-radius:9px;border:1px solid #bfa27660}
+#svSutStatus[data-result="win"]{background:linear-gradient(100deg,#654d27,#3f3934);color:#ffecaa;font-weight:850}
+#svSutStatus[data-result="lose"]{background:#2c3537;color:#d8ebea}
+#svSutStatus[data-result="tie"]{background:#353653;color:#e2e6ff}
+#svSutStatus[data-result="reveal"]{background:#493335;color:#ffe8cd;font-weight:750}
+.svNoelSpark{position:absolute;display:grid;place-items:center;width:12px;height:12px;margin:-6px 0 0 -6px;pointer-events:none;font-size:12px;font-weight:800;text-shadow:0 0 5px currentColor}
+#svSutSeats article.svNoelWin .svNoelAvatar{filter:drop-shadow(0 0 5px #ffe49a)}
+
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
@@ -292,10 +306,10 @@ body:has(#svSut[open]){touch-action:auto}
  <div id="svNoelHud" hidden><span id="svNoelRound">1라운드</span><span id="svNoelTimer">20초</span></div>
  <div id="svNoelBoard">
   <div id="svSutSeats"></div>
-  <div id="svNoelPotZone"><small>가운데 판돈</small><strong id="svNoelPot">0</strong><div id="svNoelStackArt" aria-hidden="true"></div><small>무료 코인</small></div>
+  <div id="svNoelPotZone"><small id="svNoelPotTitle">가운데 판돈</small><strong id="svNoelPot">0</strong><div id="svNoelStackArt" aria-hidden="true"></div><small>눈꽃 ❄</small></div>
   <div id="svNoelFx" aria-hidden="true"></div>
  </div>
- <p id="svNoelWallet">내 코인 <strong id="svNoelStack">1,000 코인</strong> <small>이 테이블에서만 사용</small></p>
+ <p id="svNoelWallet">내 눈꽃 <strong id="svNoelStack">1,000</strong> <small>이 테이블에서만 사용</small></p>
  <div id="svNoelMoves" hidden><button type="button" id="svNoelMatch" data-noel-move="check">체크</button><button type="button" data-noel-move="half">하프</button><button type="button" data-noel-move="double">따당</button><button type="button" data-noel-move="fold">다이</button></div>
  <button id="svSutAction" type="button" hidden></button>
  <button id="svSutPractice" type="button" hidden>개발자 · 컴퓨터와 연습</button>
@@ -309,7 +323,7 @@ body:has(#svSut[open]){touch-action:auto}
  <p>38광땡 › 13·18광땡 › 장땡~삥땡 › 알리 › 독사 › 구삥 › 장삥 › 장사 › 세륙 › 갑오~망통</p>
  <p>땡잡이는 1~9땡, 암행어사는 13·18광땡을 잡아요. 장땡·38광땡은 해당되지 않아요. 구사 재경기 룰은 이번 버전에선 꺼져 있어요.</p>
  <p>한 장씩 두 라운드, 차례당 20초예요. 체크는 걸린 금액이 없을 때 추가 베팅 없이 넘기기, 콜은 상대가 건 금액 맞추기예요. 하프·따당은 올리기, 다이는 포기예요. 동점이면 판돈을 유지하고 새 패를 받아요.</p>
- <p>무료 연습 코인만 사용해요. 결제·환전·아이템 교환은 없어요.</p></details>
+ <p>섯다방 안에서만 쓰는 무료 눈꽃이에요. 결제·환전·아이템 교환은 없어요.</p></details>
 </dialog>
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
  <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
@@ -2712,10 +2726,11 @@ function portrait(kind){
  const visualPaid={game:'',order:[],total:0,paid:{},piles:-1};
  const tableBoard=$('svNoelBoard'),fxLayer=$('svNoelFx'),pile=$('svNoelStackArt');
  function note(){const e=document.createElement('span');e.className='svNoelNote';e.textContent='❄';return e;}
- function renderPile(d,meHere,ready,origin){
+ function renderPile(d,meHere,ready,origin,paidOut){
   const amount=meHere&&ready?Number(d?.pot)||0:0;
   set(pot,amount?fmt(amount):'0');
-  const count=amount>0?Math.min(9,Math.max(1,Math.ceil(amount/70))):0;
+  set($('svNoelPotTitle'),paidOut?'정산 완료':'가운데 판돈');
+  const count=amount>0&&!paidOut?Math.min(9,Math.max(1,Math.ceil(amount/70))):0;
   if(count!==visualPaid.piles){
    visualPaid.piles=count;pile.replaceChildren(...Array.from({length:count},(_,i)=>{
     const el=note();el.style.setProperty('--dx',((i*7)%11-5)+'px');el.style.setProperty('--dy',(10-i*1.7)+'px');el.style.setProperty('--angle',((i*13)%39-19)+'deg');return el;
@@ -2749,22 +2764,91 @@ function portrait(kind){
   if(arrivals&&pile.animate)pile.animate([{transform:'scale(.92)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:220,delay:320});
  }
 
+ const winsSeen=new Set(),resultTimers=new Set();
+ let resultEffect=null;
+ const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function clearResult(){
+  for(const timer of resultTimers)clearTimeout(timer);
+  resultTimers.clear();resultEffect=null;
+ }
+ function afterBeat(effect,fn,ms){
+  const timer=setTimeout(()=>{resultTimers.delete(timer);if(resultEffect===effect&&dialog.open)fn();},ms);
+  resultTimers.add(timer);
+ }
+ function resultBeat(d,meHere,local,deck){
+  if(!meHere||d?.phase!=='result'||!d.result)return null;
+  const result=d.result,key=(local?'p:':'m:')+d.game+':'+d.hand+':'+result.at+':'+result.type;
+  if(resultEffect?.key===key)return resultEffect;
+  if(winsSeen.has(key)||!['show','tie','fold','timeout'].includes(result.type)||lowMotion())return null;
+  if(['show','tie'].includes(result.type)&&!deck)return null;
+  // A reconnected spectator does not replay yesterday's winner effects.
+  if((local?performanceNow():now())-result.at>2600)return null;
+  winsSeen.add(key);if(winsSeen.size>48)winsSeen.delete(winsSeen.values().next().value);
+  const reveal=result.type==='show'||result.type==='tie';
+  const effect={key,start:performance.now(),reveal,award:reveal?650:180,done:reveal?1230:750,fired:false};
+  resultEffect=effect;
+  for(const t of (reveal?[160,460,650,1230]:[185,750]))afterBeat(effect,render,t+12);
+  return effect;
+ }
+ function payoutFx(effect,d){
+  if(effect.fired||!d.result?.winner)return;
+  effect.fired=true;
+  if(lowMotion())return;
+  const winner=view.querySelector(d.result.winner===id?'article:first-child':'article:nth-child(2)');
+  const wallet=winner?.querySelector('.svNoelBalance'),portrait=winner?.querySelector('.svNoelAvatar');
+  if(!wallet||!portrait)return;
+  const board=tableBoard.getBoundingClientRect(),source=pile.getBoundingClientRect(),target=wallet.getBoundingClientRect();
+  if(!board.width||!board.height||!fxLayer.animate)return;
+  const sx=source.x+source.width/2-board.x,sy=source.y+source.height/2-board.y;
+  const tx=target.x+target.width/2-board.x,ty=target.y+target.height/2-board.y,dx=tx-sx,dy=ty-sy;
+  const count=Math.min(10,Math.max(3,Math.ceil((Number(d.result.amount)||0)/70)));
+  for(let i=0;i<count;i++){
+   const n=note();n.classList.add('svNoelFly','svNoelWinFly');n.style.left=sx+'px';n.style.top=sy+'px';fxLayer.append(n);
+   const a=n.animate([{transform:'rotate('+((i*19)%57-28)+'deg) scale(.90)',opacity:1},
+    {transform:'translate('+dx*.52+'px,'+(dy*.47-25-(i%3)*6)+'px) rotate('+(i*9%70-36)+'deg) scale(1.10)',opacity:1,offset:.54},
+    {transform:'translate('+dx+'px,'+dy+'px) rotate(14deg) scale(.48)',opacity:.18}],{duration:490,delay:i*35,easing:'cubic-bezier(.16,.8,.31,1)',fill:'both'});
+   a.finished.then(()=>n.remove(),()=>n.remove());
+  }
+  const big=Number(d.result.points?.[d.result.winner])>=900;
+  function burst(x,y,count,k){
+   const palette=big?['#fff5b5','#ffc676','#a5e7ff','#e8cbff']:['#fff0b4','#b9eeff','#e2f9ff'];
+   for(let i=0;i<count;i++){
+    const angle=(i/count)*2*Math.PI+k,reach=22+(i*19)%43,ox=Math.cos(angle)*reach,oy=Math.sin(angle)*reach;
+    const n=document.createElement('i');n.className='svNoelSpark';n.textContent=i%3?'✦':'❄';n.style.left=x+'px';n.style.top=y+'px';n.style.color=palette[i%palette.length];fxLayer.append(n);
+    const a=n.animate([{transform:'scale(.35)',opacity:0},{transform:'translate('+ox*.5+'px,'+oy*.5+'px) scale(1.07)',opacity:1,offset:.32},
+      {transform:'translate('+ox+'px,'+oy+'px) rotate(48deg) scale(.26)',opacity:0}],{duration:570+i%5*45,delay:i%4*20,easing:'cubic-bezier(.2,.75,.4,1)',fill:'both'});
+    a.finished.then(()=>n.remove(),()=>n.remove());
+   }
+  }
+  afterBeat(effect,()=>{
+   burst(tx,ty-24,big?17:11,.23);
+   winner.querySelector('.svNoelAvatar')?.animate([{transform:'scale(1)'},{transform:'translateY(-5px) scale(1.18)'},{transform:'scale(1)'}],{duration:435});
+  },305);
+  afterBeat(effect,()=>burst(sx+5,Math.max(22,sy-59),big?13:7,.87),big?435:365);
+ }
+
  function drawSeats(rows){
   const signature=JSON.stringify(rows);
   if(signature===view.dataset.sig)return;view.dataset.sig=signature;
   view.replaceChildren(...rows.map(r=>{
-   const a=document.createElement('article');a.classList.toggle('svNoelTurn',r.turn);
+   const a=document.createElement('article');a.classList.toggle('svNoelTurn',!!r.turn);a.classList.toggle('svNoelWin',!!r.win);a.classList.toggle('svNoelLose',!!r.lose);
    const balance=text('b',r.wallet);balance.className='svNoelBalance';
    const wager=text('small',r.wager);wager.className='svNoelWager';
    a.append(portrait(r.actor),text('strong',r.name),balance,wager);
    const hand=document.createElement('div');hand.className='svSutCards';
-   r.cards.forEach(v=>hand.append(noelArt.card(v,r.empty)));a.append(hand,text('small',r.line));return a;
+   r.cards.forEach(v=>hand.append(noelArt.card(v,r.empty)));a.append(hand,text('small',r.line));if(r.win){const w=text('b',r.award);w.className='svNoelPayout';a.append(w);}return a;
   }));
  }
  function render(){
   if(!dialog.open)return;
   const local=practice,online=!!local||connected,ready=!!local||loaded;
   const d=local?local.table:state,deck=local?local.deal:deal,keys=R.ids(d),meHere=keys.includes(id),phase=d?.phase,type=d?.result?.type,playing=R.playing(d);
+  if(phase!=='result'&&resultEffect){clearResult();fxLayer.querySelectorAll('.svNoelWinFly,.svNoelSpark').forEach(n=>n.remove());}
+  const beat=resultBeat(d,meHere,local,deck),elapsed=beat?performance.now()-beat.start:1e9;
+  const readyResult=phase==='result'&&elapsed>=(beat?.award||0),showCardCount=beat?.reveal?(elapsed<160?0:elapsed<460?1:2):2;
+  const winner=readyResult&&meHere?d.result?.winner:'';
+  const outcome=phase!=='result'||!meHere?'':!readyResult?'reveal':type==='tie'?'tie':winner===id?'win':winner?'lose':'';
+  if(status.dataset.result!==outcome)status.dataset.result=outcome;
   practiceButton.hidden=!devMode;
   practiceButton.disabled=!local&&(meHere||busy);
   set(practiceButton,local?'친구 대전으로 돌아가기':'개발자 · 컴퓨터와 연습');
@@ -2781,19 +2865,20 @@ function portrait(kind){
   }
   else if(keys.length===1)msg='1 / 2명 · 상대를 기다리는 중';
   else if(phase==='result'){
-   if(type==='tie')msg='무승부 · 판돈을 유지하고 재경기합니다.';
+   if(!readyResult)msg=type==='show'||type==='tie'?'두 사람의 패를 공개합니다…':'판돈을 정산합니다…';
+   else if(type==='tie')msg='무승부 · 판돈을 유지하고 재경기합니다.';
    else if(type==='void')msg='이번 판은 무효예요. 낸 코인을 돌려받았어요.';
    else {
     const why=type==='fold'?' · 다이':type==='timeout'?' · 시간 초과':'';
-    msg=(d.result.winner===id?'내가 이겼어요! +'+fmt(d.result.amount)+' 코인':'상대가 이겼어요.')+why;
+    msg=(d.result.winner===id?'내가 이겼어요! +'+fmt(d.result.amount)+ ' 눈꽃':('상대가 이겼어요. · '+fmt(d.result.amount)+' 눈꽃 정산'))+why;
    }
-   if(type!=='tie'){if(d.ready?.[id])msg+=' · 상대 대기 중';else btn='다시 한 판';}
+   if(type!=='tie'&&elapsed>=(beat?.done||0)){if(d.ready?.[id])msg+=' · 상대 대기 중';else btn='다시 한 판';}
   }
   else if(paused||d?.pausedAt)msg='상대와 다시 연결하는 중 · 최대 30초';
   else if(phase==='shuffle'||phase==='showdown')msg=phase==='shuffle'?'패를 섞는 중…':'두 사람의 족보를 비교하는 중…';
   else if(playing)msg=d.turn===id?(round===1?'내 차례 · 첫 번째 패':'내 차례 · 두 번째 패'):'상대 차례';
   if(notice)msg=notice;
-  set(status,(local?'컴퓨터 연습 · ':'')+msg);set(balance,fmt(meHere?d.stack?.[id]??(local?1000:coins()):coins())+' 코인');
+  set(status,(local?'컴퓨터 연습 · ':'')+msg);set(balance,fmt(meHere?d.stack?.[id]??(local?1000:coins()):coins()));
   hud.hidden=!meHere||(!playing&&!d?.result&&!d?.round);
   set($('svNoelRound'),playing?round+'라운드':type==='tie'?'재경기':'결과');
   meter.hidden=!playing||paused||!!d?.pausedAt;
@@ -2810,18 +2895,20 @@ function portrait(kind){
   const open=phase==='result'&&['show','tie'].includes(type);
   drawSeats(order.map(k=>{
    let own=k===id,kHand=k?deck?.hands[k]:null;
-   const cards=[0,1].map(i=>kHand&&(open||(own&&playing&&i<round))?kHand[i]:null);
+   const cards=[0,1].map(i=>kHand&&((open&&i<showCardCount)||(own&&playing&&i<round))?kHand[i]:null);
    const label=k?((own?'나 · ':'')+String(d.seats[k].name||'눈송이').slice(0,8)):'빈 자리';
    const visibleRank=playing&&own&&round===2&&kHand?R.rank(kHand):null;
    const special=visibleRank?.[2]==='t'?'땡잡이 후보':visibleRank?.[2]==='a'?'암행어사 후보':visibleRank?.[1];
-   const line=(open&&k&&d.result.names?.[k])||(k&&labels[d.bets?.[k]?.last])||special||(!k?'대기 중':playing?(own?'첫 번째 패':'패 비공개'):'패 대기');
+   const line=(open&&!readyResult&&k?'공개 중':open&&k&&d.result.names?.[k])||(k&&labels[d.bets?.[k]?.last])||special||(!k?'대기 중':playing?(own?'첫 번째 패':'패 비공개'):'패 대기');
    const look=k?d.seats[k].actor:null;
    const actor=own?(me.cc|0):Number.isInteger(look)&&look>=0&&look<=(local?3:2)?look:4;
    return {name:label,cards,empty:!k,turn:k&&k===d?.turn,actor,
-    wallet:k?fmt(d.stack?.[k]??0)+' 코인':'—',wager:k?'베팅 '+fmt(d.bets?.[k]?.total||0):' ',line};
+    wallet:k?fmt((d.stack?.[k]??0)-(!readyResult&&phase==='result'&&d.result?.winner===k?(d.result.amount||0):0))+' 눈꽃':'—',
+    wager:k?'건 눈꽃 '+fmt(d.bets?.[k]?.total||0):' ',line,win:k&&k===winner,lose:k&&winner&&k!==winner,award:winner&&k===winner?'✦ +'+fmt(d.result.amount)+' 눈꽃':''};
   }));
   $('svNoelWallet').hidden=meHere;
-  renderPile(d,meHere,ready,local?'practice':'friends');
+  renderPile(d,meHere,ready,local?'practice':'friends',!!winner);
+  if(beat&&winner)payoutFx(beat,d);
  }
  function tx(r,apply){return r.transaction(current=>apply(current?copy(current):null),undefined,false);}
  function compareState(a,b){return a&&b&&a.game===b.game&&a.hand===b.hand;}
@@ -2954,7 +3041,7 @@ function portrait(kind){
    first:carry?previous.first:previous?.result?.winner||((crypto.getRandomValues(new Uint8Array(1))[0]&1)?id:bot),
    stack:previous?.stack||{[id]:1000,[bot]:1000},seats:{[id]:{name:String(me.n||'눈송이').slice(0,8),until:Number.MAX_SAFE_INTEGER},[bot]:{name:'컴퓨터',actor:3,until:Number.MAX_SAFE_INTEGER}},
    pot:carry?previous.pot:0,paid:carry?previous.paid:{},seeds:{[id]:friendToken(32),[bot]:friendToken(32)}};
-  p.table=d;p.deal=null;notice='';render();
+  clearResult();fxLayer.replaceChildren();p.table=d;p.deal=null;notice='';render();
   try{
    const pair=await Promise.all([digest(d.seeds[id]),digest(d.seeds[bot])]);
    if(practice!==p||!devMode||!dialog.open)return;
@@ -2995,7 +3082,7 @@ function portrait(kind){
  }
  practiceButton.onclick=()=>{
   if(!devMode||!dialog.open||busy)return;
-  if(practice){practice=null;notice='';openNoelLobby();return;}
+  if(practice){clearResult();fxLayer.replaceChildren();practice=null;notice='';openNoelLobby();return;}
   if(R.ids(state).includes(id))return;
   if(ref){ref.off('value',onValue);ref=null;}
   state=null;loaded=false;deal=null;dealStamp='';
@@ -3017,7 +3104,7 @@ function portrait(kind){
    }else if(p&&connected)p.cancel().catch(()=>{});
    r.off('value',onValue);
   }
-  fxLayer.replaceChildren();visualPaid.game='';visualPaid.total=0;visualPaid.paid={};
+  clearResult();fxLayer.replaceChildren();visualPaid.game='';visualPaid.total=0;visualPaid.paid={};
   if(dialog.open)dialog.close();
  }
  hint.onclick=()=>{
