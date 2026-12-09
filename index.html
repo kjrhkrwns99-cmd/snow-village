@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V39</title>
-<meta name="snow-village-build" content="noel-practice-v39">
+<title>스노우 빌리지 V40</title>
+<meta name="snow-village-build" content="noel-hwatu-v40">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -169,10 +169,24 @@ body:has(#svSut[open]){touch-action:auto}
 #svSutSeats article{min-width:0;text-align:center;background:#283c32;border:1px solid #b7a06660;border-radius:12px;padding:9px 3px}
 #svSutSeats strong,#svSutSeats small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .svSutCards{display:flex;gap:4px;justify-content:center;margin:7px 0}
-.svSutCards span{width:clamp(32px,10vw,47px);height:54px;display:grid;place-items:center;white-space:pre-line;background:#fbecd4;color:#982f33;border:2px solid #e3b876;border-radius:6px;font-weight:900;line-height:1.05}
-.svSutCards span.back{background:repeating-linear-gradient(135deg,#694238 0 4px,#78493e 4px 8px);color:#ffdd9c}
-#svSut #svSutPractice{display:block;width:100%;margin-top:8px;background:#332b3f;border-color:#b6a5d36b;color:#eee1ff}
-#svSut #svSutPractice[hidden]{display:none}
+#svSut button{min-height:44px}
+#svSut #svNoelHud{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;text-align:center;gap:4px;margin:8px 0 9px;padding:7px 2px;color:#f1d5a3;background:#221c1b;border:1px solid #c7985266;border-radius:10px;font-size:12px}
+#svNoelPot{color:#ffe4a5;font-size:16px}
+#svNoelTimer{font-variant-numeric:tabular-nums;color:#ffd2b0}
+#svSutSeats article.svNoelTurn{border-color:#ffd382;box-shadow:inset 0 0 0 1px #ffdf9240}
+#svSutSeats .svSutCards{gap:5px}
+#svSutSeats .svNoelCard{width:clamp(43px,13vw,65px);height:auto;aspect-ratio:76/110;object-fit:contain;border-radius:6px;filter:drop-shadow(0 2px 3px #080f0d82)}
+#svSutSeats .svNoelCard.is-empty{visibility:hidden}
+#svSutSeats .svNoelCard.is-face{animation:svNoelFlip .23s ease-out both}
+@keyframes svNoelFlip{from{transform:rotateY(48deg);opacity:.45}to{transform:rotateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#svSutSeats .svNoelCard.is-face{animation:none}}
+#svNoelWallet{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:13px;color:#e7cfa6}
+#svNoelWallet small{margin-left:auto;font-size:10px}
+#svNoelMoves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#svSut #svNoelMoves button{padding:6px 1px;font-size:clamp(11px,3.3vw,14px);white-space:nowrap}
+#svSut #svNoelMoves button:not([disabled]){background:#886037}
+#svSut #svNoelMoves button[data-noel-move="fold"]:not([disabled]){background:#81414c}
+#svSut #svNoelHud[hidden],#svNoelMoves[hidden]{display:none}
 #svSut details{margin-top:12px;color:#e8cfa9;line-height:1.45}
 
 </style></head><body>
@@ -240,10 +254,16 @@ body:has(#svSut[open]){touch-action:auto}
 <dialog id="svSut" aria-labelledby="svSutTitle">
  <header><div><small>NOEL · HIDDEN TABLE</small><h2 id="svSutTitle">🎴 노엘의 비밀 섯다방</h2></div><button id="svSutClose" type="button" autofocus>닫기</button></header>
  <p id="svSutStatus" role="status">패 상자를 여는 중…</p>
+ <div id="svNoelHud" hidden><span id="svNoelRound">1라운드</span><strong id="svNoelPot">판돈 100</strong><span id="svNoelTimer">20초</span></div>
  <div id="svSutSeats"></div>
+ <p id="svNoelWallet">내 코인 <strong id="svNoelStack">1,000 코인</strong> <small>이 테이블에서만 사용</small></p>
+ <div id="svNoelMoves" hidden><button type="button" data-noel-move="call">콜</button><button type="button" data-noel-move="half">하프</button><button type="button" data-noel-move="double">따당</button><button type="button" data-noel-move="fold">다이</button></div>
  <button id="svSutAction" type="button" hidden></button>
- <button id="svSutPractice" type="button" hidden>개발자 · 컴퓨터와 연습</button>
- <details><summary>간단한 족보 보기</summary><p>38광땡 › 13·18광땡 › 장땡~삥땡 › 알리 › 독사 › 구삥 › 장삥 › 장사 › 세륙 › 갑오~망통</p><p>두 사람이 모두 패를 열면 2장씩 공개돼요. 같은 족보면 무승부예요. 특수패·판돈·보상 없이 즐기는 간단 버전이에요.</p></details>
+ <details><summary>족보·규칙 보기</summary>
+ <p>38광땡 › 13·18광땡 › 장땡~삥땡 › 알리 › 독사 › 구삥 › 장삥 › 장사 › 세륙 › 갑오~망통</p>
+ <p>땡잡이는 1~9땡, 암행어사는 13·18광땡을 잡아요. 장땡·38광땡은 해당되지 않아요. 구사 재경기 룰은 이번 버전에선 꺼져 있어요.</p>
+ <p>한 장씩 두 라운드, 차례당 20초예요. 콜은 상대 금액 맞추기, 하프·따당은 올리기, 다이는 포기예요. 동점이면 판돈을 유지하고 새 패를 받아요.</p>
+ <p>무료 연습 코인만 사용해요. 결제·환전·아이템 교환은 없어요.</p></details>
 </dialog>
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
  <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
@@ -2435,206 +2455,436 @@ function exitHouse(){if(inside===null)return;sutda.close();const h=houseDefs[ins
 
 
 // A recreational, no-stakes showdown. The existing room database is a relay, not an arbiter.
-const sutda=(()=>{
- const cabin=4, px=5.7,pz=1.0,ttl=95000,limit=300000;
- const dialog=$('svSut'),hint=$('svSutHint'),status=$('svSutStatus'),view=$('svSutSeats'),action=$('svSutAction'),practiceButton=$('svSutPractice');
- const text=(tag,val)=>{const e=document.createElement(tag);e.textContent=val;return e;};
- const hex=/^[0-9a-f]{64}$/, seatRx=/^[0-9a-f]{24}$/;
- const names={'1,2':'알리','1,4':'독사','1,9':'구삥','1,10':'장삥','4,10':'장사','4,6':'세륙'};
- const codes=Object.keys(names);
- let ref=null,token='',state=null,fresh=false,busy=false,issue='',secret=null,next=null,showdown=null,verified='';
- let practice=null;
- const clock=()=>Math.round(chatServerNow());
- const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
- async function freshKey(){const seed=friendToken(32);return {seed,hash:await digest(seed)};}
- function seats(d,now){
-  if(!d||!Number.isFinite(d.at)||now-d.at>limit||d.at>now+60000)return [];
-  return Object.keys(d.seats||{}).filter(k=>seatRx.test(k)&&hex.test(d.seats[k]?.hash||'')&&Number.isFinite(d.seats[k]?.until)&&d.seats[k].until>now).sort().slice(0,3);
+// Client-side rules for friendly play. Public commitments fix each seed, but a modified
+// client can inspect public seeds and the relay does not enforce game rules. No money value.
+const noelRules=(()=>{
+ const UNIT=50,ANTE=50,MAX=500,TIME=20000,GRACE=30000,LEASE=90000,USE_GUSA=false;
+ const DECK=Array.from({length:20},(_,id)=>{
+  const month=(id>>1)+1,kind=id%2?'일반':[1,3,8].includes(month)?'광':[4,7,9].includes(month)?'열끗':'일반';
+  return {id,month,kind};
+ });
+ const hashRx=/^[0-9a-f]{64}$/,idRx=/^[0-9a-f]{24}$/;
+ const known={'1,2':[600,'알리'],'1,4':[590,'독사'],'1,9':[580,'구삥'],'1,10':[570,'장삥'],'4,10':[560,'장사'],'4,6':[550,'세륙']};
+ function rank(hand){
+  const [x,y]=[...hand].sort((a,b)=>a.month-b.month),a=x.month,b=y.month;
+  const m=[a,b].join(',');
+  if(x.kind==='광'&&y.kind==='광')return m==='3,8'?[1000,'38광땡']:[900,m==='1,3'?'13광땡':'18광땡'];
+  if(a===b)return a===10?[800,'장땡']:[700+10*a,a===1?'삥땡':a+'땡'];
+  if(m==='3,7'&&x.kind==='광'&&y.kind==='열끗')return [500,'망통','t'];
+  if(m==='4,7'&&x.kind==='열끗'&&y.kind==='열끗')return [501,'1끗','a'];
+  if(m==='4,9')return [503,'3끗',x.kind==='열끗'&&y.kind==='열끗'?'g9':'g'];
+  if(known[m])return known[m];
+  const k=(a+b)%10;return [500+k,k===9?'갑오':k===0?'망통':k+'끗'];
  }
- function card(i){return {month:(i>>1)+1,light:(i%2===0&&[0,4,14].includes(i))};}
- function score(hand){
-  const [a,b]=hand.slice().sort((x,y)=>x.month-y.month),k=[a.month,b.month].join(',');
-  if(a.light&&b.light)return k==='3,8'?[100,'38광땡']:[90,k==='1,3'?'13광땡':'18광땡'];
-  if(a.month===b.month)return [60+a.month,a.month===10?'장땡':a.month===1?'삥땡':a.month+'땡'];
-  if(names[k])return [40-codes.indexOf(k),names[k]];
-  const n=(a.month+b.month)%10;return [n,n===0?'망통':n===9?'갑오':n+'끗'];
- }
- async function verify(d,ids,stamp){
-  const found=await Promise.all(ids.map(k=>digest(d.reveals[k])));
-  if(!ids.every((k,i)=>found[i]===d.seats[k].hash)){
-   if(verified===stamp){issue='패 확인에 실패했어요. 닫았다가 새로 앉아 주세요.';render();}return;
-  }
-  const hands=await dealHands('sv-sutda-1|'+ids.map(k=>k+'='+d.reveals[k]).join('|'));
-  if(verified!==stamp||!dialog.open)return;
-  showdown={};
-  ids.forEach((k,i)=>{showdown[k]=hands[i];});
-  render();
- }
- async function dealHands(seed){
-  const deck=Array.from({length:20},(_,i)=>i);
-  for(let i=deck.length-1;i>deck.length-5;i--){
-   const range=i+1,cap=4294967296-(4294967296%range);let n,j=0;
-   do{n=parseInt((await digest(seed+'|'+i+'|'+j++)).slice(0,8),16);}while(n>=cap);
-   [deck[i],deck[n%range]]=[deck[n%range],deck[i]];
-  }
-  return [deck.slice(-4,-2),deck.slice(-2)].map(pair=>{const hand=pair.map(card);return {hand,rank:score(hand)};});
- }
- function drawCards(rows){
-  const cards=rows.map(({name,result,caption})=>{
-   const a=document.createElement('article');a.append(text('strong',name));
-   const hand=document.createElement('div');hand.className='svSutCards';
-   for(let j=0;j<2;j++){
-    const c=result?.hand[j],e=text('span',c?(c.month+'월'+(c.light?'\n光':'')):'✧');
-    if(!c)e.className='back';hand.append(e);
-   }
-   a.append(hand,text('small',result?.rank[1]||caption));return a;
+ function compare(hands){
+  const raw=hands.map(rank);
+  const out=raw.map(([n,name,key],i)=>{
+   const [other]=raw[1-i];
+   if(key==='t'&&other>=710&&other<=790)return [795,'땡잡이'];
+   if(key==='a'&&other===900)return [950,'암행어사'];
+   if(USE_GUSA&&(key==='g'||key==='g9')&&other<=(key==='g'?600:790))return [n,key==='g'?'구사':'멍텅구리 구사',true];
+   return [n,name];
   });
-  const signature=cards.map(c=>c.textContent).join('|');
-  if(signature!==view.dataset.sig){view.dataset.sig=signature;view.replaceChildren(...cards);}
+  const cmp=out.some(x=>x[2])?0:Math.sign(out[0][0]-out[1][0]);
+  return {ranks:out,winner:cmp===0?-1:cmp>0?0:1};
  }
- function handOutcome(self,other){
-  const cmp=self.rank[0]-other.rank[0];
-  return cmp===0?'무승부!':cmp>0?'이번 판은 내가 이겼어요!':'이번 판은 상대가 이겼어요!';
+ function ids(d){return Object.keys(d?.seats||{}).filter(k=>idRx.test(k)&&hashRx.test(d.seats[k]?.hash||'')).sort();}
+ const playing=d=>['bet1','bet2'].includes(d?.phase);
+ const missing=(seat,now)=>!seat||Boolean(seat.off)||!(seat.until>now);
+ const overGrace=(seat,now)=>!seat||(seat.off?now-seat.off>=GRACE:!(seat.until>now));
+ function limits(d,k){
+  const keys=ids(d),other=keys.find(x=>x!==k);
+  if(keys.length!==2||!d?.bets?.[k]||!d.bets[other])return null;
+  const own=d.bets[k],opp=d.bets[other],call=Math.max(0,opp.round-own.round);
+  const left=Math.min(MAX-own.total,d.stack[k]),theirLeft=Math.min(MAX-opp.total,d.stack[other]);
+  const spare=Math.max(0,Math.min(left-call,theirLeft)),roundUnit=n=>Math.floor(n/UNIT)*UNIT;
+  if(left<call)return null;
+  const canRaise=!d.called?.[k]&&d.raises<3&&spare>=UNIT;
+  const half=canRaise?call+Math.min(spare,Math.max(UNIT,roundUnit((d.pot+call)/2))):null;
+  const double=canRaise&&d.last?.key===other&&d.last?.amount>0
+   ? Math.min(call+spare,Math.max(call+UNIT,2*d.last.amount)):null;
+  return {other,call,half,double};
  }
- function renderPractice(){
-  const p=practice;
-  if(!devMode||!p)return;
-  const hands=p.hands;
-  status.textContent=hands?'컴퓨터 연습 · '+handOutcome(...hands):p.error?'패를 열지 못했어요. 다시 눌러 주세요.':p.busy?'컴퓨터가 준비 중…':'컴퓨터 연습 · 친구를 기다리지 않고 한 판을 열 수 있어요.';
-  action.hidden=false;action.disabled=p.busy;action.textContent=hands?'컴퓨터와 다시 한 판':'패 열기';
-  practiceButton.hidden=false;practiceButton.disabled=false;practiceButton.textContent='친구 대전으로 돌아가기';
-  drawCards([{name:'나 · '+String(me.n||'눈송이').slice(0,12),result:hands?.[0],caption:'패 뒷면'},{name:'컴퓨터',result:hands?.[1],caption:'연습 상대'}]);
+ function settle(d,winner,type,now,names,points){
+  if(winner){d.stack[winner]+=d.pot;}
+  d.phase='result';d.turn='';d.due=0;d.result={type,winner:winner||'',amount:winner?d.pot:0,at:now};
+  if(names)d.result.names=names;if(points)d.result.points=points;
+  if(winner){d.paid={};}
+  return d;
  }
- async function playPractice(){
-  const p=practice;
-  if(!devMode||!dialog.open||!p||p.busy)return;
-  if(p.hands){practice={};renderPractice();return;}
-  p.busy=true;p.error=false;renderPractice();
-  try{
-   const [hands]=await Promise.all([dealHands('sv-noel-practice|'+friendToken(32)),new Promise(ok=>setTimeout(ok,375))]);
-   if(practice===p&&devMode&&dialog.open)p.hands=hands;
-  }catch(e){p.error=true;}
-  finally{
-   p.busy=false;if(practice===p&&devMode&&dialog.open)renderPractice();
+ function voidHand(d,now){
+  for(const k of ids(d))d.stack[k]+=d.paid?.[k]||0;
+  d.paid={};d=settle(d,null,'void',now);d.pot=0;return d;
+ }
+ function start(d,now,carry=false){
+  const keys=ids(d);
+  if(!carry){d.pot=0;d.paid={};}
+  d.bets={};
+  for(const k of keys){
+   if(!carry&&d.stack[k]<ANTE)d.stack[k]+=500;
+   const ante=carry?0:ANTE;
+   d.stack[k]-=ante;d.pot+=ante;d.paid[k]=(d.paid[k]||0)+ante;
+   d.bets[k]={total:ante,round:0,last:''};
   }
+  d.round=1;d.phase='bet1';d.turn=d.first;d.due=now+TIME;d.raises=0;d.called={};d.acted={};d.last={};d.tickFrom=now;d.step=(d.step||0)+1;return d;
+ }
+ function move(d,k,type,now){
+  if(!playing(d)||d.turn!==k||d.pausedAt||d.due<=now||ids(d).some(x=>missing(d.seats[x],now)))return;
+  const q=limits(d,k);if(!q)return;
+  if(type==='fold')return settle(d,q.other,'fold',now);
+  const cash={call:q.call,half:q.half,double:q.double}[type];
+  if(cash==null)return;
+  const own=d.bets[k],opp=d.bets[q.other];
+  own.total+=cash;own.round+=cash;own.last=type;
+  d.stack[k]-=cash;d.paid[k]=(d.paid[k]||0)+cash;d.pot+=cash;d.step=(d.step||0)+1;
+  if(type==='call'){d.acted={...d.acted,[k]:true};d.called={...d.called,[k]:true};}
+  else{d.acted={[k]:true};d.last={key:k,amount:cash};d.raises++;}
+  if(own.round===opp.round&&d.acted?.[k]&&d.acted?.[q.other]){
+   if(d.phase==='bet1'){
+    d.phase='bet2';d.round=2;d.turn=d.first;d.due=now+TIME;d.raises=0;d.acted={};d.called={};d.last={};
+    for(const x of ids(d)){d.bets[x].round=0;d.bets[x].last='';}
+   }else{d.phase='showdown';d.turn='';d.due=0;}
+  }else{d.turn=q.other;d.due=now+TIME;}
+  return d;
+ }
+ function tick(d,now){
+  const keys=ids(d);
+  if(keys.length!==2||!['shuffle','bet1','bet2','showdown'].includes(d?.phase))return;
+  const lost=keys.filter(k=>missing(d.seats[k],now));
+  if(lost.some(k=>overGrace(d.seats[k],now)))return voidHand(d,now);
+  if(lost.length){
+   if(playing(d)&&!d.pausedAt&&d.due<=now&&lost.every(k=>(d.seats[k].off||now)>=d.due))return settle(d,keys.find(k=>k!==d.turn),'timeout',now);
+   if(!d.pausedAt){d.pausedAt=Math.min(now,...lost.map(k=>d.seats[k].off||now));return d;}
+   return;
+  }
+  if(d.pausedAt){if(d.due)d.due+=Math.max(0,now-d.pausedAt);d.pausedAt=0;return d;}
+  if(d.phase==='shuffle'&&now-d.at>45000)return voidHand(d,now);
+  if(playing(d)&&d.due<=now)return settle(d,keys.find(k=>k!==d.turn),'timeout',now);
+ }
+ return {UNIT,ANTE,MAX,TIME,GRACE,LEASE,DECK,hashRx,idRx,ids,playing,missing,overGrace,rank,compare,limits,start,move,tick,settle,voidHand};
+})();
+
+// Original vector art: ten winter-postcard compositions, two different faces per month.
+const noelArt=(()=>{
+ const circ=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const line=(d,c,w=3)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+ const palette=['#46766c','#a86c85','#bf6579','#655788','#4d658b','#89729b','#8c795e','#535d91','#99723c','#a15755'];
+ const monthName=['소나무','매화','벚꽃','등나무','붓꽃','모란','싸리','억새','국화','단풍'];
+ const snow=(x,y)=>line(`M${x-5} ${y}h10m-5 -5v10m-3-8 6 6m0-6-6 6`,'#fff9e2',1);
+ const flower=(x,y,r,c,core='#e5b856',petals=5)=>{
+  let a='';for(let i=0;i<petals;i++){const t=i*2*Math.PI/petals;a+=circ(x+Math.cos(t)*r*.7,y+Math.sin(t)*r*.7,r*.65,c);}return a+circ(x,y,r*.38,core);
+ };
+ const bird=(x,y,c)=>'<g transform="translate('+x+' '+y+')">'+path('M-15 4q10-10 22-3l11-5-6 10q-8 8-19 1l-10 6z',c)+circ(9,1,4,c)+path('M13 1l6 2-6 2z','#d6a953')+circ(10,0,1,'#fff2c4')+'</g>';
+ const ribbon=(x,y,color)=>'<g transform="translate('+x+' '+y+') rotate(-14)">'+path('M-13-5H16L11 0l5 6h-29z',color)+line('M-8 0h13','#ffe8b3',.8)+'</g>';
+ const pine=(x,y,k=1)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'+line('M0 23Q-4 1 4-15m-2 20 13-10m-13 3-14-9','#574031',3)+path('M-19-5Q-13-18-7-14Q4-27 12-15Q23-17 25-5Q12 1 1-3Q-8 2-19-5z','#28564c')+path('M-16-10l10-5 7 1 11-4 10 6-7 2-9-2-6 3-8-2z','#e6f3e6')+'</g>';
+ const leaf=(x,y,r,c)=>'<g transform="translate('+x+' '+y+') scale('+r+')">'+path('M0-17l4 11 9-5-4 9 9 5-12 4L2 15l-3-9-12 3 5-8-8-5 11-1z',c)+line('M0 5l-3 12','#693b3a',1.5)+'</g>';
+ const build=(id)=>{
+  const m=(id>>1)+1,b=id%2,sky=palette[m-1],land=b?'#ead8c0':'#eff1df';
+  let a='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 110"><title>'+monthName[m-1]+'</title><defs><linearGradient id="d" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="#efd9bb"/></linearGradient><clipPath id="c"><rect x="7" y="7" width="62" height="91" rx="3"/></clipPath></defs><rect x="1" y="1" width="74" height="108" rx="8" fill="#8f303b"/><rect x="5" y="5" width="66" height="95" rx="5" fill="#f8eacc"/><g clip-path="url(#c)"><rect x="7" y="7" width="62" height="91" fill="url(#d)"/>';
+  a+=circ(b?20:54,b?27:22,m===8&&!b?11:8,[1,3,8].includes(m)&&!b?'#ffe2a0':'#faf0d3');
+  a+=path(b?'M0 71Q12 65 30 74T76 70V110H0z':'M0 75Q24 62 44 77T76 73V110H0z',land);
+  a+=path('M8 90Q23 84 44 91T70 86V99H7z','#c4cfd0');
+  if(m===1){a+=pine(b?52:32,61,b?.87:1.02);a+=pine(b?23:60,b?77:85,.57);a+=b?ribbon(26,43,'#aa344a'):bird(51,39,'#633648');}
+  if(m===2||m===3){a+=line(b?'M69 78Q45 48 10 33M48 55L58 24':'M9 79Q18 56 57 36M32 55L39 24','#5b3939',4);
+   const x=b?56:26,y=m===2?34:43,c=m===2?'#edb4cc':'#f5c4c0';a+=flower(x,y,7,c)+flower(38,55,5,c)+flower(b?20:52,35,6,c)+flower(b?47:21,71,4,c);
+   a+=b?ribbon(43,68,'#a73957'):(m===2?bird(44,66,'#3b5d61'):path('M47 86q7-25 15-7l-5 17h-11z','#c4454c'));}
+  if(m===4){a+=line('M7 23Q37 12 67 18','#40304e',4);for(let i=0;i<5;i++){const x=13+i*10;a+=line(`M${x} 22q4 16 0 ${b?17:24}`,'#515d54',1);for(let j=0;j<4;j++)a+=circ(x+(j%2?2:-2),27+j*5+(i%2)*3,3.5-j*.4,j%2?'#cfb5e5':'#a985cf');}
+   a+=b?ribbon(45,67,'#8557a4'):bird(35,63,'#432f58');}
+  if(m===5){for(let i=0;i<5;i++){const x=15+i*11,y=48+(i%3)*9;a+=line(`M${x} 94q-4-21 0-${94-y}`,'#34635d',2)+path(`M${x} 90q-14-6-11-18 8 5 12 16z`,'#4b7970')+flower(x,y,4.4,b?'#a49ae0':'#6667a4','#f3d99c',4);}a+=b?ribbon(42,60,'#538c83'):snow(23,25);}
+  if(m===6){a+=line('M29 96q-2-22 21-43M48 93l-12-18','#477764',3)+flower(b?49:38,49,12,b?'#eb95a2':'#cc6488','#f4d88e',8)+flower(b?22:56,68,7,'#e49caf','#efce86',6);
+   if(b)a+=ribbon(34,72,'#9c4b70');else a+=path('M17 33q-10-12-11 0l11 10 10-10q0-12-10 0z','#f2d4a7');}
+  if(m===7){for(let i=0;i<5;i++){let x=13+8*i;a+=line(`M${x} 92q3-31 17-42`,'#6b7759',1.8);a+=flower(x+10,57+i%2*5,3,'#e78ca4','#f0ca94',4);}
+   a+=b?ribbon(47,67,'#95605d'):path('M32 81q8-13 21-9l3-9 10 2 1 6-6 6-1 12h-4v-9l-12 4-2 9h-4v-9l-7 2z','#875144');}
+  if(m===8){a+=path('M7 79q23-19 38-2 10-11 25-4v27H7z','#626992');
+   for(let i=0;i<6;i++){const x=12+i*9;a+=line(`M${x} 97q-2-20-7-33`,'#e4c696',1.3)+line(`M${x-7} 64l-3-5m3 5 1-6`,'#ebd5aa',2);}
+   if(b){a+=bird(27,40,'#ece4be')+bird(52,54,'#f3e4bf');}else a+=snow(30,17);}
+  if(m===9){a+=line('M36 98q2-23-12-38M50 97q-6-23 1-40','#4a765f',3)+flower(b?51:26,58,10,'#f5cd67','#df9846',9)+flower(b?24:50,69,7,'#f1bd68','#db8c49',8);
+   a+=b?ribbon(40,51,'#ad5676'):path('M49 79h15l-2 11H51z','#ba4d49')+line('M50 79h13','#f8d7a2',2);}
+  if(m===10){a+=line(b?'M70 22q-24 44-55 49':'M9 20q29 17 49 70','#784536',4)+leaf(b?32:29,42,.62,'#d95e49')+leaf(b?18:49,64,.66,'#df8753')+leaf(b?52:59,38,.55,'#b9484d');
+   a+=b?ribbon(38,81,'#a54c51'):path('M13 88q0-19 14-20l5-7 4 1-4 8 6 4-5 3-5-1-2 13-4-1-1-7-3 8z','#74464a');}
+  const kind=noelRules.DECK[id].kind;
+  if(kind!=='일반'){a+=circ(18,87,8.2,kind==='광'?'#7c3039':'#35595e')+'<text x="18" y="90" fill="#fff2bd" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700">'+(kind==='광'?'光':'十')+'</text>';}
+  return a+'</g><text x="38" y="106.5" fill="#ffdfb0" text-anchor="middle" font-family="sans-serif" font-size="7" font-weight="700">'+m+'월 · '+monthName[m-1]+'</text></svg>';
+ };
+ const back='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 110"><defs><pattern id="p" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="11" height="11" fill="#344e49"/><path d="M0 0v11m5.5-11v11" stroke="#83a199" opacity=".4"/></pattern></defs><rect x="1" y="1" width="74" height="108" rx="8" fill="#713540"/><rect x="5" y="5" width="66" height="100" rx="5" fill="url(#p)" stroke="#ddbb82"/><path d="M38 31L61 55 38 79 15 55z" fill="#723749" stroke="#f4d294"/>'+snow(38,55)+'</svg>';
+ const url=x=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(x),faces=noelRules.DECK.map(d=>url(build(d.id))),reverse=url(back);
+ function card(face,empty=false){
+  const img=document.createElement('img');img.className='svNoelCard'+(face?' is-face':'');img.draggable=false;
+  img.alt=face?face.month+'월 '+monthName[face.month-1]+' '+face.kind:empty?'빈 자리':'패 뒷면';
+  if(!empty)img.src=face?faces[face.id]:reverse;else img.classList.add('is-empty');
+  return img;
+ }
+ return {card};
+})();
+
+const sutda=(()=>{
+ const R=noelRules,cabin=4,px=5.7,pz=1;
+ const dialog=$('svSut'),hint=$('svSutHint'),status=$('svSutStatus'),view=$('svSutSeats'),action=$('svSutAction'),hud=$('svNoelHud'),meter=$('svNoelTimer'),balance=$('svNoelStack'),pot=$('svNoelPot');
+ const controls=[...document.querySelectorAll('[data-noel-move]')],moves=$('svNoelMoves');
+ const keyName='sv_noel_seat_v2:'+roomId,coinName='sv_sutda_coins';
+ let saved={};
+ try{saved=JSON.parse(sessionStorage.getItem(keyName)||'{}')||{};}catch(e){}
+ const id=R.idRx.test(saved.id||'')?saved.id:friendToken();
+ let secrets=Object.fromEntries(Object.entries(saved.secrets||{}).filter(([h,s])=>R.hashRx.test(h)&&R.hashRx.test(s)).slice(-6));
+ function remember(){try{sessionStorage.setItem(keyName,JSON.stringify({id,secrets}));}catch(e){}}
+ remember();
+ const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+ async function makeSecret(){const seed=friendToken(32),hash=await digest(seed);secrets={...Object.fromEntries(Object.entries(secrets).slice(-5)),[hash]:seed};remember();return hash;}
+ const now=()=>Math.round(chatServerNow()),copy=d=>JSON.parse(JSON.stringify(d));
+ const fmt=n=>(Number(n)||0).toLocaleString('ko-KR');
+ const labels={call:'콜',half:'하프',double:'따당',fold:'다이'};
+ const text=(tag,val)=>{const n=document.createElement(tag);n.textContent=val;return n;};
+ const set=(e,v)=>{if(e.textContent!==v)e.textContent=v;};
+ let ref=null,state=null,loaded=false,busy=false,working=false,notice='',deal=null,dealStamp='',presence=null,leaseSent=0;
+ function coins(){
+  try{const c=localStorage.getItem(coinName);if(c!==null&&/^\d+$/.test(c))return Math.max(0,Math.min(1000000,Number(c)));}catch(e){}
+  return 1000;
+ }
+ function saveResult(d){
+  if(d?.phase!=='result'||!d.seats?.[id]||d.result?.type==='tie'||!Number.isSafeInteger(d.stack?.[id]))return;
+  const receipt=d.game+':'+d.hand;
+  try{
+   if(localStorage.getItem(coinName+'_receipt')!==receipt){
+    localStorage.setItem(coinName,String(d.stack[id]||500));localStorage.setItem(coinName+'_receipt',receipt);
+   }
+  }catch(e){}
+ }
+ function seedStamp(d){
+  const keys=R.ids(d);
+  return keys.length===2&&keys.every(k=>R.hashRx.test(d.seeds?.[k]||''))?[d.game,d.hand,...keys.map(k=>k+':'+d.seats[k].hash+':'+d.seeds[k])].join('|'):'';
+ }
+ async function getDeal(d,stamp){
+  const keys=R.ids(d);
+  if(!(await Promise.all(keys.map(async k=>(await digest(d.seeds[k]))===d.seats[k].hash))).every(Boolean))throw Error('Invalid commitment');
+  // Each browser uses the same deck. Revealed inputs are public, so a modified browser
+  // may inspect hands early; the normal UI only renders its own hand before showdown.
+  const tag='noel-sutda-v2|'+d.game+'|'+d.hand+'|'+keys.map(k=>d.seeds[k]).join('|');
+  const deck=R.DECK.slice();
+  for(let i=19;i>=16;i--){
+   const n=i+1,cap=4294967296-(4294967296%n);let draw,j=0;
+   do{draw=parseInt((await digest(tag+'|'+i+'|'+j++)).slice(0,8),16);}while(draw>=cap);
+   [deck[i],deck[draw%n]]=[deck[draw%n],deck[i]];
+  }
+  const hands={};keys.forEach((k,i)=>hands[k]=[deck[19-i],deck[17-i]]);
+  const result=R.compare(keys.map(k=>hands[k]));
+  return {stamp,keys,hands,result};
+ }
+ function updateDeal(d){
+  const stamp=seedStamp(d);if(stamp===dealStamp)return;
+  dealStamp=stamp;deal=null;if(!stamp)return;
+  getDeal(d,stamp).then(v=>{if(dealStamp===stamp){deal=v;render();drive();}}).catch(()=>{
+   if(dealStamp===stamp){notice='패 확인에 실패했어요.';render();}
+  });
+ }
+ function drawSeats(rows){
+  const signature=JSON.stringify(rows);
+  if(signature===view.dataset.sig)return;view.dataset.sig=signature;
+  view.replaceChildren(...rows.map(r=>{
+   const a=document.createElement('article');a.classList.toggle('svNoelTurn',r.turn);
+   a.append(text('strong',r.name),text('small',r.meta));
+   const hand=document.createElement('div');hand.className='svSutCards';
+   r.cards.forEach(v=>hand.append(noelArt.card(v,r.empty)));a.append(hand,text('small',r.line));return a;
+  }));
  }
  function render(){
   if(!dialog.open)return;
-  if(practice){if(devMode)renderPractice();else close();return;}
-  const ids=seats(state,clock()), my=ids.includes(token), two=ids.length===2;
-  practiceButton.hidden=!devMode;practiceButton.disabled=my||busy;
-  practiceButton.textContent='개발자 · 컴퓨터와 연습';
-  practiceButton.title=my?'친구 대전에서 일어난 뒤 연습할 수 있어요.':'';
-  const complete=two&&ids.every(k=>hex.test(state.reveals?.[k]||''));
-  const stamp=complete?ids.map(k=>[k,state.seats[k].hash,state.reveals[k]].join(':')).join('|'):'';
-  if(stamp!==verified){verified=stamp;showdown=null;if(stamp)verify(state,ids,stamp).catch(()=>{issue='패를 확인하지 못했어요.';render();});}
-  let msg='',btn='',disabled=busy;
-  if(issue)msg=issue;
-  else if(!connected)msg='서버에 연결되면 친구 대전을 열 수 있어요.';
-  else if(!fresh)msg='패 상자를 여는 중…';
-  else if(!my){msg=ids.length>=2?'이미 두 분이 한 판 중이에요.':'같은 마을 방에서 친구와 두 자리를 채워 주세요.';if(ids.length<2)btn='자리에 앉기';}
-  else if(!two){msg='1 / 2명 · 친구가 앉기를 기다리는 중';}
-  else if(complete&&showdown){
-   const other=ids.find(k=>k!==token);
-   msg=handOutcome(showdown[token],showdown[other]);
-   if(state.next?.[token])msg+=' · 상대의 다시 한 판을 기다리는 중';
-   else btn='다시 한 판';
-  } else if(complete){msg='두 패를 확인하는 중…';}
-  else if(state.reveals?.[token]){msg='상대가 패를 열기를 기다리는 중';}
-  else{msg='2 / 2명 · 두 사람이 눌러야 패가 열려요.';btn='패 열기';}
-  status.textContent=msg;action.hidden=!btn;action.textContent=btn;action.disabled=disabled;
-  const display=my?[token,ids.find(k=>k!==token)]:ids;
-  drawCards([0,1].map(i=>{
-   const k=display[i];
-   return {name:k?((k===token?'나 · ':'')+String(state.seats[k].name||'눈송이').slice(0,12)):'빈 자리',result:showdown?.[k],caption:k?'패 뒷면':'대기 중'};
+  const d=state,keys=R.ids(d),meHere=keys.includes(id),phase=d?.phase,type=d?.result?.type,playing=R.playing(d);
+  const clock=now(),paused=keys.length===2&&keys.some(k=>R.missing(d.seats[k],clock));
+  const round=d?.round||1,q=playing&&meHere?R.limits(d,id):null;
+  let msg='같은 마을 방에서 두 사람이 앉으면 시작해요.',btn='';
+  if(!connected)msg='서버에 다시 연결하는 중…';
+  else if(!loaded)msg='패 상자를 여는 중…';
+  else if(!meHere||(['result','seats'].includes(phase)&&R.overGrace(d?.seats?.[id],clock))){
+   if(!meHere&&keys.length===2&&!keys.every(k=>R.overGrace(d.seats[k],clock)))msg='이미 두 분이 한 판 중이에요.';
+   else btn='자리에 앉기';
+  }
+  else if(keys.length===1)msg='1 / 2명 · 상대를 기다리는 중';
+  else if(phase==='result'){
+   if(type==='tie')msg='무승부 · 판돈을 유지하고 재경기합니다.';
+   else if(type==='void')msg='이번 판은 무효예요. 낸 코인을 돌려받았어요.';
+   else {
+    const why=type==='fold'?' · 다이':type==='timeout'?' · 시간 초과':'';
+    msg=(d.result.winner===id?'내가 이겼어요! +'+fmt(d.result.amount)+' 코인':'상대가 이겼어요.')+why;
+   }
+   if(type!=='tie'){if(d.ready?.[id])msg+=' · 상대 대기 중';else btn='다시 한 판';}
+  }
+  else if(paused||d?.pausedAt)msg='상대와 다시 연결하는 중 · 최대 30초';
+  else if(phase==='shuffle'||phase==='showdown')msg=phase==='shuffle'?'패를 섞는 중…':'두 사람의 족보를 비교하는 중…';
+  else if(playing)msg=d.turn===id?(round===1?'내 차례 · 첫 번째 패':'내 차례 · 두 번째 패'):'상대 차례';
+  if(notice)msg=notice;
+  set(status,msg);set(balance,fmt(meHere?d.stack?.[id]??coins():coins())+' 코인');
+  hud.hidden=!meHere||(!playing&&!d?.result&&!d?.round);
+  set(pot,'판돈 '+fmt(d?.pot));set($('svNoelRound'),playing?round+'라운드':type==='tie'?'재경기':'결과');
+  meter.hidden=!playing||paused||!!d?.pausedAt;
+  set(meter,Math.ceil(Math.max(0,(d?.due||0)-clock)/1000)+'초');
+  action.hidden=!btn;action.disabled=busy||!connected;set(action,btn);
+  moves.hidden=!playing||!meHere;
+  const can=connected&&!paused&&!d?.pausedAt&&!busy&&!!deal&&d?.turn===id&&d?.due>clock;
+  for(const el of controls){
+   const key=el.dataset.noelMove,cost=q?.[key],allow=key==='fold'||cost!=null;
+   el.disabled=!can||!allow;set(el,labels[key]+(cost>0?' '+fmt(cost):''));
+  }
+  const order=meHere?[id,keys.find(k=>k!==id)]:[null,null];
+  const open=phase==='result'&&['show','tie'].includes(type);
+  drawSeats(order.map(k=>{
+   let own=k===id,kHand=k?deal?.hands[k]:null;
+   const cards=[0,1].map(i=>kHand&&(open||(own&&playing&&i<round))?kHand[i]:null);
+   const label=k?((own?'나 · ':'')+String(d.seats[k].name||'눈송이').slice(0,8)):'빈 자리';
+   const visibleRank=playing&&own&&round===2&&kHand?R.rank(kHand):null;
+   const special=visibleRank?.[2]==='t'?'땡잡이 후보':visibleRank?.[2]==='a'?'암행어사 후보':visibleRank?.[1];
+   const line=(open&&k&&d.result.names?.[k])||(k&&labels[d.bets?.[k]?.last])||special||(!k?'대기 중':playing?(own?'첫 번째 패':'패 비공개'):'패 대기');
+   return {name:label,cards,empty:!k,turn:k&&k===d?.turn,meta:k?fmt(d.stack?.[k]??0)+' 코인 · 베팅 '+fmt(d.bets?.[k]?.total||0):'—',line};
   }));
  }
- function tx(r,fn){return r.transaction(fn,undefined,false);}
- function release(r,key){
-  if(!key||!r||!connected)return;
-  tx(r,d=>d?.seats?.[key]?null:undefined).catch(()=>{});
+ function tx(r,apply){return r.transaction(current=>apply(current?copy(current):null),undefined,false);}
+ function compareState(a,b){return a&&b&&a.game===b.game&&a.hand===b.hand;}
+ function setPresence(r){
+  if(presence||!r||!connected)return;
+  const p=r.child('seats/'+id+'/off').onDisconnect();presence=p;
+  p.set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{if(presence===p)presence=null;});
  }
- async function act(){
-  if(practice){await playPractice();return;}
-  if(!ref||!dialog.open||!fresh||busy||!connected)return;
-  const r=ref,k=token,now=clock(),ids=seats(state,now);busy=true;issue='';
+ async function drive(){
+  if(!ref||!loaded||!connected||working||busy||!state)return;
+  const r=ref,d=state,keys=R.ids(d),seat=d.seats?.[id],time=now();
+  if(!keys.includes(id))return;
+  working=true;
   try{
-   if(!ids.includes(k)&&ids.length<2){
-    const key=await freshKey();if(ref!==r||token!==k)return;secret=key;next=null;
-    const nm=String(me.n||'눈송이').slice(0,12);
-    await tx(r,d=>{
-     const t=clock(),live=seats(d,t);
-     if(live.includes(k)||live.length>=2)return;
-     // An expired active duel must not carry old commitments into a new pair.
-     const current=live.length===1&&Object.keys(d.seats||{}).length===1;
-     const out=current?{[live[0]]:d.seats[live[0]]}:{};
-     out[k]={name:nm,hash:key.hash,until:t+ttl};return {at:t,seats:out};
+   setPresence(r);
+   if(seat.off&&time-seat.off<R.GRACE||!seat.off&&time-leaseSent>16000){
+    leaseSent=time;
+    await tx(r,x=>{
+     if(!x?.seats?.[id]||!compareState(d,x))return;
+     if(x.seats[id].off&&now()-x.seats[id].off>=R.GRACE)return;
+     const off=x.seats[id].off,t=now();
+     if(R.playing(x)&&!x.pausedAt&&off&&off<x.due)x.due+=Math.max(0,t-off);
+     x.seats[id].off=0;x.seats[id].until=t+R.LEASE;return x;
     });
-   }else if(ids.length===2 && ids.includes(k)){
-    const other=ids.find(x=>x!==k);
-    const expected=ids.map(x=>state.seats[x].hash);
-    function matches(d){
-     const live=seats(d,clock());
-     return live.length===2&&live.every((id,i)=>id===ids[i]&&d.seats[id].hash===expected[i]);
-    }
-    if(showdown&&!state.next?.[k]){
-     next=await freshKey();if(ref!==r||token!==k)return;const key=next;
-     await tx(r,d=>{
-      if(!matches(d)||d.next?.[k]||!ids.every(i=>hex.test(d.reveals?.[i]||'')))return;
-      if(hex.test(d.next?.[other]||'')){
-       const t=clock();
-       return {at:t,seats:{[k]:{...d.seats[k],hash:key.hash,until:t+ttl},[other]:{...d.seats[other],hash:d.next[other],until:t+ttl}}};
-      }
-      return {...d,next:{[k]:key.hash}};
-     });
-    }else if(!state.reveals?.[k]){
-     const key=[secret,next].find(x=>x?.hash===state.seats[k].hash);
-     if(!key)throw Error('Missing round key');secret=key;next=null;
-     await tx(r,d=>matches(d)&&!d.reveals?.[k]?{...d,reveals:{...d.reveals,[k]:key.seed}}:undefined);
-    }
    }
-  }catch(e){if(ref===r&&token===k)issue='테이블을 갱신하지 못했어요. 닫고 다시 열어 주세요.';}
-  finally{if(token!==k)release(r,k);else {busy=false;render();}}
+   if(keys.length!==2)return;
+   const actionDue=d.phase==='shuffle'&&time-d.at>45000||R.playing(d)&&time>=d.due||d.pausedAt||keys.some(k=>R.missing(d.seats[k],time));
+   if(actionDue&&['shuffle','bet1','bet2','showdown'].includes(d.phase)){
+    await tx(r,x=>compareState(d,x)?R.tick(x,now()):undefined);
+    if(keys.some(k=>R.missing(d.seats[k],time))||d.pausedAt)return;
+   }
+   if(d.phase==='shuffle'){
+    if(!d.seeds?.[id]&&secrets[seat.hash]){
+     const seed=secrets[seat.hash];
+     await tx(r,x=>{
+      if(!compareState(d,x)||x.phase!=='shuffle'||x.seats[id]?.hash!==seat.hash||x.seeds?.[id])return;
+      x.seeds={...x.seeds,[id]:seed};return x;
+     });
+    }else if(deal?.stamp&&deal.stamp===seedStamp(d)){
+     await tx(r,x=>{
+      if(!compareState(d,x)||x.phase!=='shuffle'||x.pausedAt||keys.some(k=>R.missing(x.seats[k],now()))||seedStamp(x)!==deal?.stamp)return;
+      if(!keys.includes(x.first))x.first=keys[parseInt(x.seeds[keys[0]].slice(0,2),16)%2^parseInt(x.seeds[keys[1]].slice(0,2),16)%2];
+      return R.start(x,now(),!!x.carry);
+     });
+    }
+   }else if(d.phase==='showdown'&&deal?.stamp&&deal.stamp===seedStamp(d)){
+    const {winner,ranks}=deal.result;
+    await tx(r,x=>{
+     if(!compareState(d,x)||x.phase!=='showdown'||seedStamp(x)!==deal?.stamp)return;
+     return R.settle(x,keys[winner],winner<0?'tie':'show',now(),Object.fromEntries(keys.map((k,i)=>[k,ranks[i][1]])),Object.fromEntries(keys.map((k,i)=>[k,ranks[i][0]])));
+    });
+   }else if(d.phase==='result'&&d.result?.type==='tie'){
+    if(keys.some(k=>R.overGrace(d.seats[k],time)))await tx(r,x=>compareState(d,x)&&x?.result?.type==='tie'?R.voidHand(x,now()):undefined);
+    else if(!d.ready?.[id]&&time-d.result.at>=2400&&!keys.some(k=>R.missing(d.seats[k],time)))await queueRematch(r,d);
+   }
+  }catch(e){if(ref===r){notice='테이블 연결을 확인해 주세요.';render();}}
+  finally{working=false;}
  }
- const onValue=s=>{if(!ref)return;state=s.val();fresh=true;render();};
- function detach(unseat=true){
-  const r=ref,k=token;ref=null;token='';fresh=false;state=null;busy=false;secret=null;next=null;showdown=null;verified='';issue='';practice=null;
-  if(r){if(unseat)release(r,k);r.off('value',onValue);}
+ async function queueRematch(r,d){
+  const hash=await makeSecret();if(ref!==r)return;
+  await tx(r,x=>{
+   if(!compareState(d,x)||x.phase!=='result'||x.ready?.[id])return;
+   const keys=R.ids(x);if(keys.length!==2||!keys.includes(id))return;
+   const time=now(),o=keys.find(k=>k!==id);
+   if(keys.some(k=>R.missing(x.seats[k],time))){
+    if(R.overGrace(x.seats[o],time)&&!R.missing(x.seats[id],time)){
+     if(x.result.type==='tie')return R.voidHand(x,time);
+     return {game:friendToken(),hand:1,at:time,phase:'seats',seats:{[id]:{...x.seats[id],hash,until:time+R.LEASE}},stack:{[id]:x.stack[id]||500}};
+    }
+    return;
+   }
+   if(!x.ready?.[o]){x.ready={...x.ready,[id]:hash};return x;}
+   const carry=x.result.type==='tie';
+   for(const k of keys){x.seats[k].hash=k===id?hash:x.ready[o];x.seats[k].until=time+R.LEASE;}
+   return {game:x.game,hand:x.hand+1,at:time,phase:'shuffle',carry,first:carry?x.first:x.result.winner||x.first,seats:x.seats,stack:x.stack,pot:carry?x.pot:0,paid:carry?x.paid:{}};
+  });
  }
- function openLobby(){
-  if(!dialog.open||ref||practice||!fdb||!connected){render();return;}
-  token=friendToken();ref=roomRef().child('noelTable/v1');
-  const r=ref;r.on('value',onValue,()=>{if(ref===r){issue='테이블에 연결할 수 없어요.';render();}});
-  render();
+ async function clickAction(){
+  if(!ref||!loaded||!connected||busy)return;
+  const d=state,r=ref;
+  busy=true;notice='';render();
+  try{
+   if(R.ids(d).includes(id)&&(!['result','seats'].includes(d.phase)||!R.overGrace(d.seats[id],now()))){
+    if(d.phase==='result'&&d.result?.type!=='tie')await queueRematch(r,d);
+    return;
+   }
+   const hash=await makeSecret();if(ref!==r)return;
+   const game=friendToken(),name=String(me.n||'눈송이').slice(0,8),stack=coins()||500;
+   await tx(r,x=>{
+    const t=now(),all=R.ids(x);const ownExpired=all.includes(id)&&R.overGrace(x.seats[id],t);if(all.includes(id)&&!ownExpired)return;
+    if(all.length===2&&!all.some(k=>R.overGrace(x.seats[k],t)))return;
+    if(all.length===2&&x.phase!=='result'){if(!['shuffle','bet1','bet2','showdown'].includes(x.phase))return;return R.tick(x,t);}
+    // Preserve one occupied waiting seat; expired or completed tables may be reused.
+    const live=all.filter(k=>!R.overGrace(x.seats[k],t));
+    if(all.length===2&&live.length&&!ownExpired&&t-(x.result?.at||0)<R.GRACE)return;
+    const existing=all.length===1&&live[0]&&x.phase==='seats'?live[0]:null;
+    const out=existing?x:{game,hand:1,at:t,phase:'seats',seats:{},stack:{}};
+    out.seats[id]={name,hash,until:t+R.LEASE,off:0};out.stack[id]=stack;
+    if(existing){out.phase='shuffle';out.at=t;}
+    return out;
+   });
+  }catch(e){if(ref===r)notice='자리를 열지 못했어요. 다시 시도해 주세요.';}
+  finally{if(ref===r){busy=false;render();drive();}}
  }
- practiceButton.onclick=()=>{
-  if(!dialog.open||!devMode||busy)return;
-  if(practice){practice=null;openLobby();return;}
-  if(seats(state,clock()).includes(token))return;
-  detach(false);practice={};renderPractice();action.focus();
- };
- function close(){detach();if(dialog.open)dialog.close();}
+ async function clickMove(e){
+  if(!ref||!R.playing(state)||busy||!deal||!connected)return;
+  const r=ref,d=state,move=e.currentTarget.dataset.noelMove;
+  busy=true;notice='';render();
+  try{await tx(r,x=>compareState(d,x)&&x.step===d.step?R.move(x,id,move,now()):undefined);}
+  catch(err){if(ref===r)notice='선택을 반영하지 못했어요.';}
+  finally{if(ref===r){busy=false;render();drive();}}
+ }
  function near(){return started&&inside===cabin&&Math.hypot(me.x-rooms[cabin].x-px,me.z-pz)<3.5;}
+ const onValue=s=>{if(!ref)return;state=s.val();loaded=true;saveResult(state);updateDeal(state);render();drive();};
+ function close(){
+  const r=ref,d=state,p=presence;ref=null;state=null;loaded=false;busy=false;notice='';deal=null;dealStamp='';leaseSent=0;presence=null;
+  if(r){
+   if(connected&&R.ids(d).includes(id)){
+    const task=tx(r,x=>{
+     if(!x?.seats?.[id])return;
+     if(x.phase==='seats'&&R.ids(x).length===1)return null;
+     x.seats[id].off=now();return x;
+    });
+    task.then(()=>p?.cancel()).catch(()=>{});
+   }else if(p&&connected)p.cancel().catch(()=>{});
+   r.off('value',onValue);
+  }
+  if(dialog.open)dialog.close();
+ }
  hint.onclick=()=>{
   if(!near()||dialog.open)return;
-  if((!fdb||!connected)&&!devMode){toast('서버에 연결되면 패 상자를 열 수 있어요');return;}
+  if(!fdb||!connected){toast('서버에 연결되면 패 상자를 열 수 있어요');return;}
   if(!crypto.subtle){toast('안전한 연결에서만 열 수 있어요');return;}
   for(const k of Object.keys(keys))delete keys[k];releaseJump();jx=jz=0;
-  dialog.showModal();openLobby();
+  dialog.showModal();ref=roomRef().child('sutda2/v1');const r=ref;
+  r.on('value',onValue,()=>{if(ref===r){notice='테이블에 연결할 수 없어요.';render();}});render();
  };
- $('svSutClose').onclick=close;action.onclick=act;
+ $('svSutClose').onclick=close;action.onclick=clickAction;controls.forEach(b=>b.addEventListener('click',clickMove));
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- dialog.addEventListener('close',()=>{if(!dialog.open)detach();});
- addEventListener('pagehide',close);
+ dialog.addEventListener('close',()=>{if(!dialog.open&&ref)close();});
  addEventListener('keydown',e=>{if(dialog.open)e.stopImmediatePropagation();},true);
+ let wasConnected=false;
  setInterval(()=>{
-  if(!ref||!dialog.open)return;
-  const r=ref,k=token;
-  if(connected&&!busy&&seats(state,clock()).includes(k)){
-   tx(r,d=>seats(d,clock()).includes(k)?{...d,seats:{...d.seats,[k]:{...d.seats[k],until:clock()+ttl}}}:undefined).catch(()=>{});
-  }
-  render();
- },20000);
+  if(!dialog.open||!ref)return;
+  if(!connected&&wasConnected)presence=null;
+  if(connected&&!wasConnected)leaseSent=0;wasConnected=connected;
+  render();drive();
+ },600);
+ // Keep the Noel cabin table location, model and proximity trigger unchanged.
  const g=rooms[cabin].g;
  function prop(w,h,d,x,y,z,color){
   const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);g.add(o);return o;
@@ -2645,7 +2895,7 @@ const sutda=(()=>{
  prop(.58,.13,.37,px-.15,1.38,pz,0x6b2e2b).rotation.y=.22;
  for(let i=0;i<3;i++)prop(.19,.016,.29,px+.27+i*.13,1.327+i*.014,pz-.11,0xf6dfb5).rotation.y=i*.26-.24;
  prop(.34,.019,.032,px-.15,1.456,pz,0xc19a52).rotation.y=.22;
- return {close,authChanged:render,step(){const show=near()&&!dialog.open;if(hint.hidden===show)hint.hidden=!show;},open:()=>dialog.open};
+ return {close,step(){const show=near()&&!dialog.open;if(hint.hidden===show)hint.hidden=!show;},open:()=>dialog.open};
 })();
 
 const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true}];
@@ -3265,7 +3515,7 @@ function setDevMode(allowed){
  if(allowed===devMode)return;
  if(allowed)normalEquip=equipped;
  else{equipped=normalEquip;me.reward=equipped}
- devMode=allowed;sutda.authChanged();
+ devMode=allowed;
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  signOutButton.hidden=!allowed;
  if(!allowed)sync(true);
