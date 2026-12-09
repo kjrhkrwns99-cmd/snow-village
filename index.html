@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V49</title>
-<meta name="snow-village-build" content="spiral-walk-v49">
+<title>스노우 빌리지 V50</title>
+<meta name="snow-village-build" content="free-deck-v50">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -863,34 +863,43 @@ const spiralWish=(()=>{
    (!road||Math.abs(peak-refY)<=Math.abs(road.y-refY)))return {y:peak,a:Math.atan2(z,x),r:Math.hypot(x,z),t:end,deck:true};
   return road;
  }
- function routeYaw(x,z,look){
+ function routeYaw(x,z,look,reverse=false){
   const radial=Math.atan2(x,z);
-  return radial+.94+.30*Math.sin(look-radial);
+  return radial+(reverse?-.94:.94)+.30*Math.sin(look-radial);
  }
  const tx=-Math.sin(tip.a),tz=Math.cos(tip.a),nx=Math.cos(tip.a),nz=Math.sin(tip.a);
- function move(x,z,y,side,forward,step){
+ const gate=sample(end-.21),gateAngle=Math.atan2(gate.z-deck.z,gate.x-deck.x);
+ function move(x,z,y,side,forward,step,yaw,reverse=false){
   const on=surface(x,z,y);
   if(!on)return null;
-  const acrossTop=(x-tip.x)*nx+(z-tip.z)*nz,alongTop=(x-tip.x)*tx+(z-tip.z)*tz;
-  const road=on.deck&&alongTop<.06?rampAt(x,z,y):on.deck?null:on;
   const lim=half-.41;
-  if(road){
-   const offset=Math.hypot(x,z)-road.r;
+  if(!on.deck){
+   const offset=Math.hypot(x,z)-on.r;
+   if(reverse){side=-side;forward=-forward;}
    // Follow the curve along its length; lateral input only moves across the path.
    const lateral=Math.max(-lim,Math.min(lim,offset+side*step*.74));
-   const r=Math.max(6,road.r+lateral),t=road.t+forward*step/Math.hypot(r,4);
-   if(t>end){
+   const r=Math.max(6,on.r+lateral),t=on.t+forward*step/Math.hypot(r,4);
+   if(t>=end){
     const lead=(t-end)*r;
-    return {x:tip.x+tx*lead+nx*lateral,z:tip.z+tz*lead+nz*lateral,y:peak};
+    return {x:tip.x+tx*lead+nx*lateral,z:tip.z+tz*lead+nz*lateral,y:peak,arrive:true};
    }
    return sample(t,lateral);
   }
-  const nextSide=acrossTop+side*step*.88,nextAlong=alongTop+forward*step;
-  if(nextAlong<0&&Math.abs(nextSide)<=lim&&alongTop>=-.12){
-   return sample(end+nextAlong/Math.max(6,tip.r+nextSide),nextSide);
+  const sn=Math.sin(yaw),cs=Math.cos(yaw);
+  const qx=x+(cs*side-sn*forward)*step,qz=z+(-sn*side-cs*forward)*step;
+  const rd=Math.hypot(qx-deck.x,qz-deck.z),rim=deck.r-.34;
+  if(rd<=rim)return {x:qx,z:qz,y:peak};
+  const a=Math.atan2(qz-deck.z,qx-deck.x);
+  const d=Math.atan2(Math.sin(a-gateAngle),Math.cos(a-gateAngle));
+  // The deck rail stops outward motion, except where the ribbon meets the opening.
+  // Preserve tangential motion so holding a diagonal slides along the railing.
+  if(rd>=Math.hypot(x-deck.x,z-deck.z)&&Math.abs(d)<.49){
+   const ramp=rampAt(qx,qz,peak);
+   if(ramp&&ramp.t>end-.45&&Math.abs(Math.hypot(qx,qz)-ramp.r)<=lim){
+    return {x:qx,z:qz,y:ramp.y,exit:true};
+   }
   }
-  const qx=tip.x+tx*nextAlong+nx*nextSide,qz=tip.z+tz*nextAlong+nz*nextSide;
-  return Math.hypot(qx-deck.x,qz-deck.z)<=deck.r-.32?{x:qx,z:qz,y:peak}:{x,z,y:peak};
+  return {x:deck.x+Math.cos(a)*rim,z:deck.z+Math.sin(a)*rim,y:peak};
  }
  function fields(x,z,y){
   const p=surface(x,z,y);if(!p||p.y<1.25)return {};
@@ -4190,8 +4199,8 @@ let spiralStep=null;
 if(il>.08){
  clearTreeView();me.sit=0;
  const g0=me.gy||0,spd=15*dt,oldX=me.x,oldZ=me.z;
- spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd):null;
- if(spiralStep){me.x=spiralStep.x;me.z=spiralStep.z;}
+ spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,cy,me.rampReverse):null;
+ if(spiralStep){if(spiralStep.arrive){if(!skyV)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit)me.rampReverse=iz>=0;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
  else{
   const moveYaw=inside===null?cy:(cam.getWorldDirection(cabinLook31),Math.atan2(-cabinLook31.x,-cabinLook31.z));
   const fx=-Math.sin(moveYaw),fz=-Math.cos(moveYaw),rx=Math.cos(moveYaw),rz=-Math.sin(moveYaw);
@@ -4240,7 +4249,7 @@ if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h
  cam.position.set(x,Math.max(groundY(x,z)+1.1,me.y+Math.sin(p)*d+2.7),z);
  cam.lookAt(me.x+Math.sin(me.ride.heading)*2.8,me.y+2.65+Math.max(0,-p)*11,me.z+Math.cos(me.ride.heading)*2.8);
 }else if(hereOnTree&&!skyV){
- const yaw=hereOnTree.deck?cy:spiralWish.routeYaw(me.x,me.z,cy),d=T.MathUtils.clamp(dist*.69,9.2,16.1),p=T.MathUtils.clamp(cp,-.75,.98);
+ const yaw=hereOnTree.deck?cy:spiralWish.routeYaw(me.x,me.z,cy,me.rampReverse),d=T.MathUtils.clamp(dist*.69,9.2,16.1),p=T.MathUtils.clamp(cp,-.75,.98);
  const reach=d*Math.cos(p*.64);
  cam.position.set(me.x+Math.sin(yaw)*reach,me.gy+4.4+Math.sin(p)*d*.42+Math.min(1.2,(me.jh||0)*.32),me.z+Math.cos(yaw)*reach);
  cam.lookAt(me.x,me.y+1.8+Math.max(0,-p)*6.7,me.z);
