@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V31</title>
-<meta name="snow-village-build" content="knit-village-holiday-cabins-v31">
+<title>스노우 빌리지 V32</title>
+<meta name="snow-village-build" content="live-friends-map-v32">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -16,6 +16,19 @@ body:has(#worldMap[style*="flex"]){touch-action:auto}#worldOpen{background:#3549
 #worldSvg path{stroke:#f0dcb1;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
 #worldSvg g circle{fill:#f2c978;stroke:#452e28;stroke-width:1.2}
 #worldSvg text{font-size:11px;font-weight:700;text-anchor:middle;fill:#fff4dd;paint-order:stroke;stroke:#31405a;stroke-width:2.5px;stroke-linejoin:round}
+#worldMap .g{overflow:auto;overscroll-behavior:contain}
+#mapKey{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:#edf6ff}
+#mapKey b{color:#68ecff}#mapKey b+b{color:#a5f4ba}#mapFriendStatus{margin-left:auto;color:#d4efd9}
+#mapFriendList:not(:empty){display:flex;gap:6px;overflow-x:auto;padding:4px 1px;touch-action:pan-x}
+#mapFriendList button{white-space:nowrap;padding:6px 9px;border:1px solid #a5f4ba82;background:#29475b;color:#dcffe4;border-radius:9px;font-size:12px;min-height:36px}
+#mapFriendList button[aria-pressed=true]{background:#b4f4c6;color:#163d29}
+#worldSvg .mapPinDot{fill:#a5f4ba;stroke:#163d29;stroke-width:2}
+#worldSvg .mapPinRing{fill:none;stroke:#a5f4ba;stroke-width:1.6;opacity:.35}
+#worldSvg .mapSelected .mapPinRing{opacity:1;stroke-width:2.5}
+#worldSvg .mapPinName{fill:#e0ffe9;font-size:11px;stroke:#172f38;stroke-width:3px}
+#worldSvg .mapPinName[text-anchor=start]{text-anchor:start}
+#worldSvg .mapPinName[text-anchor=end]{text-anchor:end}
+@media(max-height:480px){#worldSvg{max-height:170px}}
 #worldDot{fill:#68ecff;stroke:white;stroke-width:1.4}
 #worldPlaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:11px 0}
 #worldPlaces button{font-size:13px;padding:5px 7px;text-align:left;min-height:40px;line-height:1.45}
@@ -129,15 +142,16 @@ body:has(#onlineList[style*="flex"],#vMenu[style*="flex"]){touch-action:auto}
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
 
 <div id="top">
- <div id="hudMain" class="g"><div id="hudBrand"><span class="hudSnow">❄</span><strong>스노우빌리지</strong></div><div id="chip" role="button" tabindex="0" aria-label="캐릭터 바꾸기">🎅 <span id="nm">-</span> ✏️</div><button type="button" id="worldOpen" aria-label="마을 지도 열기">🗺 지도</button></div>
+ <div id="hudMain" class="g"><div id="hudBrand"><span class="hudSnow">❄</span><strong>스노우빌리지</strong></div><div id="chip" role="button" tabindex="0" aria-label="캐릭터 바꾸기">🎅 <span id="nm">-</span> ✏️</div><button type="button" id="worldOpen" aria-label="마을 지도 열기" aria-controls="worldMap" aria-expanded="false">🗺 지도</button></div>
  <div id="hudSide" class="g"><button type="button" id="friendsOpen" aria-label="친구 목록 열기">친구<span id="friendBadge" hidden></span></button><button type="button" id="pc" aria-label="이 방에 있는 사람 보기">👥 1</button><button type="button" id="menuOpen" aria-label="마을 메뉴 열기">⋯</button></div>
 </div>
 <div class="m" id="vMenu" role="dialog" aria-label="마을 메뉴"><div class="g"><h2>마을 메뉴</h2>
  <div id="menuRows"><button type="button" id="lnk">🔗 친구 초대</button><button type="button" id="bgm" title="캐롤 배경음 켜기 / 끄기">🎵</button><button type="button" id="gc">🎁 0/10</button><div id="festivalProgress" title="마을 공동 선물 목표">🎆 0/100</div><div id="ad">🎄</div><button type="button" id="devLogin">🔐 개발자 로그인</button><div id="netStatus">◌ 대기 중</div></div>
  <button type="button" class="sel" id="vMenuClose">닫기</button></div></div>
 <div id="toast" class="g"></div>
-<div class="m" id="worldMap"><div class="g"><h2>스노우빌리지 지도</h2><p>산책길을 따라가거나 장소를 눌러 바로 이동하세요.</p>
-<svg id="worldSvg" viewBox="0 0 400 303" role="img" aria-label="스노우빌리지 구역과 현재 위치"></svg>
+<div class="m" id="worldMap" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle"><div class="g"><h2 id="worldMapTitle">스노우빌리지 지도</h2><p>같은 방 친구의 게임 속 위치가 실시간으로 움직여요. 아래 장소를 누르면 바로 이동해요.</p>
+<svg id="worldSvg" viewBox="0 0 400 303" role="img" aria-label="스노우빌리지 지역, 나와 친구의 게임 속 위치"></svg>
+<div id="mapKey"><b>● 나</b><b>● 친구</b><span id="mapFriendStatus" role="status"></span></div><div id="mapFriendList" role="group" aria-label="지도에서 친구 찾기"></div>
 <div id="worldPlaces"></div><button class="sel" id="worldClose">지도 닫기</button></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
@@ -1591,7 +1605,7 @@ function renderOnline(){
   for(const m of friendIncoming.values())row(m.name,undefined,'받은 친구 요청',[button('수락',()=>answerFriend(m,true),'yes-'+m.from,!connected||friendBusy.has(m.from)),button('거절',()=>answerFriend(m,false),'no-'+m.from,!connected||friendBusy.has(m.from))]);
  }else if(friendMode==='friends'){
   for(const [id,d] of Object.entries(friendState.friends)){
-   const p=peers.find(x=>x.fid===id);row(p?.n||d.name,p?.c,p?'이 방에 접속 중':'이 방에 없음');
+   const p=peers.find(x=>x.fid===id);row(p?.n||d.name,p?.c,p?'이 방에 접속 중':'이 방에 없음',p&&connected?[button('지도',()=>villageWorld.openWorldMap(id),'map-'+id)]:[]);
   }
  }
  if(!children.length){
@@ -1636,6 +1650,7 @@ function join(){
     const typingUntil=d.typingUntil,serverNow=chatServerNow();
     pl.typingUntil=Number.isFinite(typingUntil)&&typingUntil>serverNow&&typingUntil<=serverNow+CHAT_TYPING_TTL+2500?typingUntil:0;
     pl.tx=+d.x||0;pl.tz=+d.z||0;pl.ty=+d.y||0;pl.try=+d.ry||0;
+    pl.mapPos=Number.isFinite(d.x)&&Number.isFinite(d.z)&&Number.isFinite(d.ts)&&typeof d.fid==='string'&&friendKeyRx.test(d.fid)?{x:d.x,z:d.z,ts:d.ts,fid:d.fid,name:Array.from(String(d.n||'친구')).slice(0,8).join('')}:null;
     if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=now;if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
     pl.sit=d.sit|0;pl.gear=d.gear|0;pl.reward=Number.isInteger(d.reward)&&d.reward>=0&&d.reward<12?d.reward:-1;pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
    });
@@ -2527,7 +2542,7 @@ const villageWorld=(()=>{
   const d=districts.find(a=>a.id===id);if(!d)return;
   if(!travelAllowed()){toast('탑승이나 실내 이용을 마친 뒤 이동할 수 있어요');return;}
   clearView();clearTreeView();me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
-  $('worldMap').style.display='none';toast(d.icon+' '+d.name+'에 도착했어요');sync(true);
+  closeWorldMap();toast(d.icon+' '+d.name+'에 도착했어요');sync(true);
  }
  const actions=[
   {id:'cinema',x:137,z:103,r:17,l:'🎬 영화 보기',f:()=>{
@@ -2543,14 +2558,82 @@ const villageWorld=(()=>{
  ];
  const mapPath=points=>points.map((q,i)=>(i?'L':'M')+(200+q[0]*.39).toFixed(1)+','+(158+q[1]*.39).toFixed(1)).join(' ');
  const mapMarks=districts.map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
- $('worldSvg').innerHTML='<ellipse cx="200" cy="147" rx="155" ry="132"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+'<ellipse class="iceMap" cx="244" cy="116" rx="27" ry="13"/>'+mapMarks+'<circle id="worldDot" cx="188" cy="162" r="4"/>';
+ $('worldSvg').innerHTML='<ellipse cx="200" cy="147" rx="155" ry="132"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+'<ellipse class="iceMap" cx="244" cy="116" rx="27" ry="13"/>'+mapMarks+'<g id="mapFriendLayer"></g><circle id="worldDot" cx="188" cy="162" r="4"/>';
  $('worldPlaces').innerHTML=districts.map(d=>'<button class="sel" data-district="'+d.id+'"><strong>'+d.icon+' '+d.name+'</strong><small>'+d.note+'</small></button>').join('');
  $('worldPlaces').querySelectorAll('button').forEach(b=>b.onclick=()=>travel(b.dataset.district));
- $('worldOpen').onclick=()=>{if($('worldMap').style.display==='flex'){$('worldMap').style.display='none';return;}const dot=$('worldDot');if(dot){dot.setAttribute('cx',200+Math.max(-380,Math.min(380,me.x))*.39);dot.setAttribute('cy',158+Math.max(-350,Math.min(340,me.z))*.39);} $('worldMap').style.display='flex';};
- $('worldClose').onclick=()=>$('worldMap').style.display='none';
- addEventListener('keydown',e=>{if(e.code==='Escape'&&$('worldMap').style.display==='flex')$('worldMap').style.display='none';});
+ const mapDialog=$('worldMap'),friendLayer=$('mapFriendLayer'),friendList=$('mapFriendList'),friendStatus=$('mapFriendStatus');
+ const mapNodes=new Map(),svgNode=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
+ const mapX=x=>Math.max(13,Math.min(387,200+x*.39)),mapZ=z=>Math.max(17,Math.min(283,158+z*.39));
+ let mapTick=-Infinity,mapFocus='';
+ function mapPoint(x,z){
+  if(Math.hypot(x,z)<=range+2)return {x,z,zone:''};
+  if(z>=-8.2&&z<=9.2){const room=rooms.find(r=>Math.abs(r.x-x)<=9.2);
+   if(room)return {x:room.h[0],z:room.h[1],zone:room.h[3]+' 오두막 안'};
+  }
+  return null;
+ }
+ function drawFriendMap(){
+  const online=new Map(),now=Date.now();
+  if(connected)for(const p of players.values()){
+   const d=p.mapPos;
+   if(!d||d.fid===friendIdentity?.id||!Object.prototype.hasOwnProperty.call(friendState.friends,d.fid)||now-d.ts>20000||now+300000<d.ts)continue;
+   if((online.get(d.fid)?.ts??0)>d.ts)continue;
+   const point=mapPoint(d.x,d.z);if(!point)continue;
+   const smooth=!point.zone&&Math.hypot(p.x-d.x,p.z-d.z)<35;
+   online.set(d.fid,{...point,x:smooth?p.x:point.x,z:smooth?p.z:point.z,ts:d.ts,name:d.name});
+  }
+  if(!online.has(mapFocus))mapFocus='';
+  for(const [id,e] of mapNodes)if(!online.has(id)){
+   if(document.activeElement===e.button)$('worldClose').focus();
+   e.g.remove();e.button.remove();mapNodes.delete(id);
+  }
+  for(const [id,p] of online){
+   let e=mapNodes.get(id);
+   if(!e){
+    const g=svgNode('g'),title=svgNode('title'),ring=svgNode('circle'),dot=svgNode('circle'),label=svgNode('text');
+    g.setAttribute('class','mapFriendPin');ring.setAttribute('class','mapPinRing');ring.setAttribute('r','10');
+    dot.setAttribute('class','mapPinDot');dot.setAttribute('r','5');label.setAttribute('class','mapPinName');
+    g.append(title,ring,dot,label);friendLayer.append(g);
+    const button=document.createElement('button');button.type='button';friendList.append(button);
+    button.onclick=()=>{mapFocus=mapFocus===id?'':id;drawFriendMap();};
+    e={g,title,label,button};mapNodes.set(id,e);
+   }
+   const x=mapX(p.x),z=mapZ(p.z),position=x.toFixed(1)+','+z.toFixed(1),selected=mapFocus===id;
+   const nearest=districts.reduce((a,b)=>Math.hypot(b.x-p.x,b.z-p.z)<Math.hypot(a.x-p.x,a.z-p.z)?b:a).name;
+   const info=p.name+' · '+(p.zone||nearest+' 근처');
+   if(e.pt!==position){e.g.setAttribute('transform','translate('+position+')');e.pt=position;}
+   if(e.info!==info){e.title.textContent=info;e.button.textContent=info;e.label.textContent=p.name;e.info=info;}
+   e.button.setAttribute('aria-pressed',String(selected));e.g.classList.toggle('mapSelected',selected);
+   e.label.setAttribute('text-anchor',x<62?'start':x>338?'end':'middle');e.label.setAttribute('y',z<32?'20':'-11');
+  }
+  const self=mapPoint(me.x,me.z),d=$('worldDot');
+  if(self){d.removeAttribute('visibility');d.setAttribute('cx',mapX(self.x));d.setAttribute('cy',mapZ(self.z));}
+  else d.setAttribute('visibility','hidden');
+  const status=!connected?'서버 연결 대기 중':online.size?'같은 방 친구 '+online.size+'명':'같은 방에 접속한 친구가 없어요.';
+  if(friendStatus.textContent!==status)friendStatus.textContent=status;
+ }
+ function closeWorldMap(){
+  mapDialog.style.display='none';$('worldOpen').setAttribute('aria-expanded','false');mapFocus='';$('worldOpen').focus();
+ }
+ function openWorldMap(id=''){
+  mapFocus=id;$('onlineList').style.display='none';mapDialog.style.display='flex';$('worldOpen').setAttribute('aria-expanded','true');
+  drawFriendMap();(mapNodes.get(id)?.button||$('worldClose')).focus();
+ }
+ $('worldOpen').onclick=()=>mapDialog.style.display==='flex'?closeWorldMap():openWorldMap();
+ $('worldClose').onclick=closeWorldMap;
+ mapDialog.addEventListener('click',e=>{if(e.target===mapDialog)closeWorldMap();});
+ addEventListener('keydown',e=>{
+  if(mapDialog.style.display!=='flex')return;
+  if(e.code==='Escape'){closeWorldMap();e.preventDefault();}
+  else if(e.code==='Tab'){
+   const t=[...mapDialog.querySelectorAll('button:not([disabled])')],first=t[0],last=t[t.length-1];
+   if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault();}
+   else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault();}
+  }
+ });
  let serverOffset=0;if(fdb){try{fdb.ref(".info/serverTimeOffset").on("value",s=>{const n=Number(s.val());if(Number.isFinite(n))serverOffset=n;},()=>{});}catch(e){}}const filmTime=()=>Date.now()+serverOffset;
  function step(t){
+  if(mapDialog.style.display==='flex'&&t-mapTick>=.12){mapTick=t;drawFriendMap();}
   for(const c of forestChunks)c.chunk.visible=Math.hypot(c.x-me.x,c.z-me.z)<290;
 
   if(Math.hypot(me.x-137,me.z-82)<115)drawFilm(filmTime());
@@ -2558,7 +2641,7 @@ const villageWorld=(()=>{
   const here=inside!==null?'오두막':districts.reduce((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)<Math.hypot(a.x-me.x,a.z-me.z)?b:a,districts[0]).name;
   if(here!==lastStamp){lastStamp=here;$('worldOpen').textContent='🗺 '+here;}
  }
- return {range,actions,step,clearView,get view(){return view;},get takeSeat(){return takeSeat;}};
+ return {range,actions,step,clearView,openWorldMap,get view(){return view;},get takeSeat(){return takeSeat;}};
 })();
 
 const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{rw();$('wish').style.display='flex'}},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
