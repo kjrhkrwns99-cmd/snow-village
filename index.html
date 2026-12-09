@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V34</title>
-<meta name="snow-village-build" content="cinema-dor-v34">
+<title>스노우 빌리지 V35</title>
+<meta name="snow-village-build" content="noel-table-v35">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -154,6 +154,25 @@ body:has(#onlineList[style*="flex"],#vMenu[style*="flex"]){touch-action:auto}
 #svCinema .svCinemaStage strong{display:block;font-size:clamp(18px,5vw,32px);margin-bottom:6px;color:#fff0cf}
 #svCinema .svCinemaBottom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px;font-size:12px}
 body:has(#svCinema[open]){touch-action:auto}
+#svSutHint{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(157px + env(safe-area-inset-bottom,0px));padding:11px 16px;background:#342518;color:#fff0ce;border:1px solid #d9ae60;border-radius:13px;white-space:nowrap;box-shadow:0 4px 17px #071016b0}
+body:has(#svSut[open]){touch-action:auto}
+#svSut{width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;touch-action:pan-y;color:#fff1d5;background:linear-gradient(160deg,#49301f,#231d1b);border:1px solid #af8152;border-radius:18px;padding:15px;font-size:14px}
+#svSut::backdrop{background:#100d16b8}
+#svSut header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#svSut h2{margin:3px 0;font-size:clamp(16px,5vw,22px)}
+#svSut small{letter-spacing:.12em;color:#e2b97f}
+#svSut button{border:1px solid #c492556f;background:#583821;color:#fff5e0;padding:8px 12px;border-radius:10px;min-height:42px;cursor:pointer;font:inherit}
+#svSut button:focus-visible,#svSut summary:focus-visible{outline:2px solid #f8d889;outline-offset:2px}
+#svSut button:disabled{opacity:.65;cursor:default}
+#svSut #svSutAction{width:100%;margin-top:10px;background:#f2cf8c;color:#302015;font-weight:800}
+#svSutSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#svSutSeats article{min-width:0;text-align:center;background:#283c32;border:1px solid #b7a06660;border-radius:12px;padding:9px 3px}
+#svSutSeats strong,#svSutSeats small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svSutCards{display:flex;gap:4px;justify-content:center;margin:7px 0}
+.svSutCards span{width:clamp(32px,10vw,47px);height:54px;display:grid;place-items:center;white-space:pre-line;background:#fbecd4;color:#982f33;border:2px solid #e3b876;border-radius:6px;font-weight:900;line-height:1.05}
+.svSutCards span.back{background:repeating-linear-gradient(135deg,#694238 0 4px,#78493e 4px 8px);color:#ffdd9c}
+#svSut details{margin-top:12px;color:#e8cfa9;line-height:1.45}
+
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
@@ -215,6 +234,14 @@ body:has(#svCinema[open]){touch-action:auto}
 </div></div>
 <div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div><div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><div class="m" id="photo"><div class="g"><h2>📷 기념사진</h2><img id="ph" alt="사진"><div style="font-size:12px;opacity:.7;margin:6px 0">이미지를 길게 눌러 저장할 수 있어요</div><button class="sel" id="px">닫기</button></div></div>
 
+<button id="svSutHint" class="sel" type="button" hidden>🂠 낡은 패 상자 열기</button>
+<dialog id="svSut" aria-labelledby="svSutTitle">
+ <header><div><small>NOEL · HIDDEN TABLE</small><h2 id="svSutTitle">🎴 노엘의 비밀 섯다방</h2></div><button id="svSutClose" type="button" autofocus>닫기</button></header>
+ <p id="svSutStatus" role="status">패 상자를 여는 중…</p>
+ <div id="svSutSeats"></div>
+ <button id="svSutAction" type="button" hidden></button>
+ <details><summary>간단한 족보 보기</summary><p>38광땡 › 13·18광땡 › 장땡~삥땡 › 알리 › 독사 › 구삥 › 장삥 › 장사 › 세륙 › 갑오~망통</p><p>두 사람이 모두 패를 열면 2장씩 공개돼요. 같은 족보면 무승부예요. 특수패·판돈·보상 없이 즐기는 간단 버전이에요.</p></details>
+</dialog>
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
  <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
  <div id="svCinemaStage" class="svCinemaStage">
@@ -2340,9 +2367,173 @@ const rooms=(()=>{
 
 for(const room of rooms)room.g.visible=false;
 let previousCabinCam31=null;
-function enterHouse(i){if(attraction||me.ride||liftRide||inside!==null)return;previousCabinCam31=[cy,cp,dist];clearTreeView();villageWorld.clearView();zen=false;inside=i;rooms[i].g.visible=true;me.sit=0;me.x=rooms[i].x+2.05;me.z=7;me.y=me.gy=0;cy=0;cp=.31;dist=15;toast('🏠 '+rooms[i].h[3]+' 오두막에 오신 것을 환영해요');sync(true)}
-function exitHouse(){if(inside===null)return;const h=houseDefs[inside];rooms[inside].g.visible=false;inside=null;if(previousCabinCam31){[cy,cp,dist]=previousCabinCam31;previousCabinCam31=null}me.x=h[0]+Math.sin(h[2])*11;me.z=h[1]+Math.cos(h[2])*11;me.y=me.gy=0;sync(true)}
+function enterHouse(i){if(attraction||me.ride||liftRide||inside!==null)return;previousCabinCam31=[cy,cp,dist];clearTreeView();villageWorld.clearView();zen=false;inside=i;rooms[i].g.visible=true;me.sit=0;me.x=rooms[i].x+2.05;me.z=7;me.y=me.gy=0;cy=0;cp=.31;dist=15;if(i===4){cvEl.setAttribute('tabindex','-1');cvEl.focus({preventScroll:true});}toast('🏠 '+rooms[i].h[3]+' 오두막에 오신 것을 환영해요');sync(true)}
+function exitHouse(){if(inside===null)return;sutda.close();const h=houseDefs[inside];rooms[inside].g.visible=false;inside=null;if(previousCabinCam31){[cy,cp,dist]=previousCabinCam31;previousCabinCam31=null}me.x=h[0]+Math.sin(h[2])*11;me.z=h[1]+Math.cos(h[2])*11;me.y=me.gy=0;sync(true)}
 
+
+// A recreational, no-stakes showdown. The existing room database is a relay, not an arbiter.
+const sutda=(()=>{
+ const cabin=4, px=5.7,pz=1.0,ttl=95000,limit=300000;
+ const dialog=$('svSut'),hint=$('svSutHint'),status=$('svSutStatus'),view=$('svSutSeats'),action=$('svSutAction');
+ const text=(tag,val)=>{const e=document.createElement(tag);e.textContent=val;return e;};
+ const hex=/^[0-9a-f]{64}$/, seatRx=/^[0-9a-f]{24}$/;
+ const names={'1,2':'알리','1,4':'독사','1,9':'구삥','1,10':'장삥','4,10':'장사','4,6':'세륙'};
+ const codes=Object.keys(names);
+ let ref=null,token='',state=null,fresh=false,busy=false,issue='',secret=null,next=null,showdown=null,verified='';
+ const clock=()=>Math.round(chatServerNow());
+ const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+ async function freshKey(){const seed=friendToken(32);return {seed,hash:await digest(seed)};}
+ function seats(d,now){
+  if(!d||!Number.isFinite(d.at)||now-d.at>limit||d.at>now+60000)return [];
+  return Object.keys(d.seats||{}).filter(k=>seatRx.test(k)&&hex.test(d.seats[k]?.hash||'')&&Number.isFinite(d.seats[k]?.until)&&d.seats[k].until>now).sort().slice(0,3);
+ }
+ function card(i){return {month:(i>>1)+1,light:(i%2===0&&[0,4,14].includes(i))};}
+ function score(hand){
+  const [a,b]=hand.slice().sort((x,y)=>x.month-y.month),k=[a.month,b.month].join(',');
+  if(a.light&&b.light)return k==='3,8'?[100,'38광땡']:[90,k==='1,3'?'13광땡':'18광땡'];
+  if(a.month===b.month)return [60+a.month,a.month===10?'장땡':a.month===1?'삥땡':a.month+'땡'];
+  if(names[k])return [40-codes.indexOf(k),names[k]];
+  const n=(a.month+b.month)%10;return [n,n===0?'망통':n===9?'갑오':n+'끗'];
+ }
+ async function verify(d,ids,stamp){
+  const found=await Promise.all(ids.map(k=>digest(d.reveals[k])));
+  if(!ids.every((k,i)=>found[i]===d.seats[k].hash)){
+   if(verified===stamp){issue='패 확인에 실패했어요. 닫았다가 새로 앉아 주세요.';render();}return;
+  }
+  const seed='sv-sutda-1|'+ids.map(k=>k+'='+d.reveals[k]).join('|'),deck=Array.from({length:20},(_,i)=>i);
+  for(let i=deck.length-1;i>deck.length-5;i--){
+   const range=i+1,cap=4294967296-(4294967296%range);let n,j=0;
+   do{n=parseInt((await digest(seed+'|'+i+'|'+j++)).slice(0,8),16);}while(n>=cap);
+   [deck[i],deck[n%range]]=[deck[n%range],deck[i]];
+  }
+  if(verified!==stamp||!dialog.open)return;
+  showdown={};
+  ids.forEach((k,i)=>{const hand=deck.slice(-4+i*2,i===0?-2:undefined).map(card);showdown[k]={hand,rank:score(hand)};});
+  render();
+ }
+ function render(){
+  if(!dialog.open)return;
+  const ids=seats(state,clock()), my=ids.includes(token), two=ids.length===2;
+  const complete=two&&ids.every(k=>hex.test(state.reveals?.[k]||''));
+  const stamp=complete?ids.map(k=>[k,state.seats[k].hash,state.reveals[k]].join(':')).join('|'):'';
+  if(stamp!==verified){verified=stamp;showdown=null;if(stamp)verify(state,ids,stamp).catch(()=>{issue='패를 확인하지 못했어요.';render();});}
+  let msg='',btn='',disabled=busy;
+  if(issue)msg=issue;
+  else if(!fresh)msg='패 상자를 여는 중…';
+  else if(!connected)msg='서버에 연결되면 다시 시도해 주세요.';
+  else if(!my){msg=ids.length>=2?'이미 두 분이 한 판 중이에요.':'같은 마을 방에서 친구와 두 자리를 채워 주세요.';if(ids.length<2)btn='자리에 앉기';}
+  else if(!two){msg='1 / 2명 · 친구가 앉기를 기다리는 중';}
+  else if(complete&&showdown){
+   const other=ids.find(k=>k!==token),cmp=showdown[token].rank[0]-showdown[other].rank[0];
+   msg=cmp===0?'무승부!':cmp>0?'이번 판은 내가 이겼어요!': '이번 판은 상대가 이겼어요!';
+   if(state.next?.[token])msg+=' · 상대의 다시 한 판을 기다리는 중';
+   else btn='다시 한 판';
+  } else if(complete){msg='두 패를 확인하는 중…';}
+  else if(state.reveals?.[token]){msg='상대가 패를 열기를 기다리는 중';}
+  else{msg='2 / 2명 · 두 사람이 눌러야 패가 열려요.';btn='패 열기';}
+  status.textContent=msg;action.hidden=!btn;action.textContent=btn;action.disabled=disabled;
+  const display=my?[token,ids.find(k=>k!==token)]:ids;
+  const cards=[0,1].map(i=>{
+   const k=display[i],result=showdown?.[k], a=document.createElement('article');
+   a.append(text('strong',k?((k===token?'나 · ':'')+String(state.seats[k].name||'눈송이').slice(0,12)):'빈 자리'));
+   const hand=document.createElement('div');hand.className='svSutCards';
+   for(let j=0;j<2;j++){
+    const c=result?.hand[j],e=text('span',c?(c.month+'월'+(c.light?'\n光':'')):'✧');
+    if(!c)e.className='back';hand.append(e);
+   }
+   a.append(hand,text('small',result?.rank[1]||(k?'패 뒷면':'대기 중')));return a;
+  });
+  const signature=cards.map(c=>c.textContent).join('|');
+  if(signature!==view.dataset.sig){view.dataset.sig=signature;view.replaceChildren(...cards);}
+ }
+ function tx(r,fn){return r.transaction(fn,undefined,false);}
+ function release(r,key){
+  if(!key||!r||!connected)return;
+  tx(r,d=>d?.seats?.[key]?null:undefined).catch(()=>{});
+ }
+ async function act(){
+  if(!ref||!dialog.open||!fresh||busy||!connected)return;
+  const r=ref,k=token,now=clock(),ids=seats(state,now);busy=true;issue='';
+  try{
+   if(!ids.includes(k)&&ids.length<2){
+    const key=await freshKey();if(ref!==r||token!==k)return;secret=key;next=null;
+    const nm=String(me.n||'눈송이').slice(0,12);
+    await tx(r,d=>{
+     const t=clock(),live=seats(d,t);
+     if(live.includes(k)||live.length>=2)return;
+     // An expired active duel must not carry old commitments into a new pair.
+     const current=live.length===1&&Object.keys(d.seats||{}).length===1;
+     const out=current?{[live[0]]:d.seats[live[0]]}:{};
+     out[k]={name:nm,hash:key.hash,until:t+ttl};return {at:t,seats:out};
+    });
+   }else if(ids.length===2 && ids.includes(k)){
+    const other=ids.find(x=>x!==k);
+    const expected=ids.map(x=>state.seats[x].hash);
+    function matches(d){
+     const live=seats(d,clock());
+     return live.length===2&&live.every((id,i)=>id===ids[i]&&d.seats[id].hash===expected[i]);
+    }
+    if(showdown&&!state.next?.[k]){
+     next=await freshKey();if(ref!==r||token!==k)return;const key=next;
+     await tx(r,d=>{
+      if(!matches(d)||d.next?.[k]||!ids.every(i=>hex.test(d.reveals?.[i]||'')))return;
+      if(hex.test(d.next?.[other]||'')){
+       const t=clock();
+       return {at:t,seats:{[k]:{...d.seats[k],hash:key.hash,until:t+ttl},[other]:{...d.seats[other],hash:d.next[other],until:t+ttl}}};
+      }
+      return {...d,next:{[k]:key.hash}};
+     });
+    }else if(!state.reveals?.[k]){
+     const key=[secret,next].find(x=>x?.hash===state.seats[k].hash);
+     if(!key)throw Error('Missing round key');secret=key;next=null;
+     await tx(r,d=>matches(d)&&!d.reveals?.[k]?{...d,reveals:{...d.reveals,[k]:key.seed}}:undefined);
+    }
+   }
+  }catch(e){if(ref===r&&token===k)issue='테이블을 갱신하지 못했어요. 닫고 다시 열어 주세요.';}
+  finally{if(token!==k)release(r,k);else {busy=false;render();}}
+ }
+ const onValue=s=>{if(!ref)return;state=s.val();fresh=true;render();};
+ function detach(){
+  const r=ref,k=token;ref=null;token='';fresh=false;state=null;busy=false;secret=null;next=null;showdown=null;verified='';issue='';
+  if(r){release(r,k);r.off('value',onValue);}
+ }
+ function close(){detach();if(dialog.open)dialog.close();}
+ function near(){return started&&inside===cabin&&Math.hypot(me.x-rooms[cabin].x-px,me.z-pz)<3.5;}
+ hint.onclick=()=>{
+  if(!near()||dialog.open)return;
+  if(!fdb||!connected){toast('서버에 연결되면 패 상자를 열 수 있어요');return;}
+  if(!crypto.subtle){toast('안전한 연결에서만 열 수 있어요');return;}
+  for(const k of Object.keys(keys))delete keys[k];releaseJump();jx=jz=0;
+  dialog.showModal();
+  token=friendToken();ref=roomRef().child('noelTable/v1');
+  const r=ref;r.on('value',onValue,()=>{if(ref===r){issue='테이블에 연결할 수 없어요.';render();}});
+  render();
+ };
+ $('svSutClose').onclick=close;action.onclick=act;
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ dialog.addEventListener('close',()=>{if(!dialog.open)detach();});
+ addEventListener('pagehide',close);
+ addEventListener('keydown',e=>{if(dialog.open)e.stopImmediatePropagation();},true);
+ setInterval(()=>{
+  if(!ref||!dialog.open)return;
+  const r=ref,k=token;
+  if(connected&&!busy&&seats(state,clock()).includes(k)){
+   tx(r,d=>seats(d,clock()).includes(k)?{...d,seats:{...d.seats,[k]:{...d.seats[k],until:clock()+ttl}}}:undefined).catch(()=>{});
+  }
+  render();
+ },20000);
+ const g=rooms[cabin].g;
+ function prop(w,h,d,x,y,z,color){
+  const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);g.add(o);return o;
+ }
+ prop(2.1,.19,1.34,px,1.19,pz,0x704328);
+ for(const sx of [-.78,.78])for(const sz of [-.49,.49])prop(.15,1.12,.15,px+sx,.56,pz+sz,0x4c2e22);
+ prop(1.62,.026,.92,px,1.30,pz,0x37574a);
+ prop(.58,.13,.37,px-.15,1.38,pz,0x6b2e2b).rotation.y=.22;
+ for(let i=0;i<3;i++)prop(.19,.016,.29,px+.27+i*.13,1.327+i*.014,pz-.11,0xf6dfb5).rotation.y=i*.26-.24;
+ prop(.34,.019,.032,px-.15,1.456,pz,0xc19a52).rotation.y=.22;
+ return {close,step(){const show=near()&&!dialog.open;if(hint.hidden===show)hint.hidden=!show;},open:()=>dialog.open};
+})();
 
 const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true}];
 let owned=[],equipped=-1;try{owned=JSON.parse(localStorage.getItem('sv_rewards')||'[]');equipped=+(localStorage.getItem('sv_equip')??-1)}catch(e){}
@@ -2767,7 +2958,7 @@ g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry
 const cabinLook31=new T.Vector3();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if(pvR&&$('intro').style.display!=='none'){pvR.render(pvS,pvC);if(pvG)pvG.rotation.y+=dt*1.2}
-let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(['worldMap','chat','vMenu','onlineList'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(sutda.open()||['worldMap','chat','vMenu','onlineList'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
 me.moving=0;
 if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3.10;me.gy=me.y;me.ry=PI;liftModelAt(occupiedLift,p,Math.sin(t*2.1)*.023);if(f>=1){liftRide=null;occupiedLift.visible=false;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){
 const R=me.ride,k=me.gear|0,steering=-ix,brake=Math.max(0,-iz);
@@ -2799,7 +2990,7 @@ players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Mat
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt,Date.now());if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
-const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+sutda.step();const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
 winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
