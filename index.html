@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V33</title>
-<meta name="snow-village-build" content="cinema-feature-v33">
+<title>스노우 빌리지 V34</title>
+<meta name="snow-village-build" content="cinema-dor-v34">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -147,6 +147,8 @@ body:has(#onlineList[style*="flex"],#vMenu[style*="flex"]){touch-action:auto}
 #svCinema button:focus-visible,#svCinema a:focus-visible{outline:2px solid #ffdfa5;outline-offset:2px}
 #svCinema #svPlayCinema{color:#1a2537;background:#ffda99;font-size:15px;font-weight:800}
 #svCinema .svCinemaStage{width:100%;min-width:0;background:radial-gradient(ellipse at 50% 0%,#512f51,#161c33 69%);border:1px solid #e6bd7566;border-radius:13px;min-height:200px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;text-align:center}
+#svCinema .svCinemaStage video{width:100%;height:100%;display:block;background:#080c15;object-fit:contain;grid-row:1;grid-column:1;touch-action:auto}
+#svCinema .svCinemaShows{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
 #svCinema .svCinemaStage iframe{width:100%;height:100%;min-height:200px;display:block;border:0;grid-row:1;grid-column:1;touch-action:auto}
 #svCinema .svCinemaStage>div{padding:16px 10px}
 #svCinema .svCinemaStage strong{display:block;font-size:clamp(18px,5vw,32px);margin-bottom:6px;color:#fff0cf}
@@ -216,10 +218,10 @@ body:has(#svCinema[open]){touch-action:auto}
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
  <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
  <div id="svCinemaStage" class="svCinemaStage">
-  <div id="svCinemaCurtain"><strong>산타 카리나 특별 상영</strong><p>KISS N TELL · aespa 팬미팅 직캠</p><button id="svPlayCinema" type="button">▶ 카리나 직캠 재생</button></div>
+  <div id="svCinemaCurtain"><strong>오늘의 상영작</strong><p>보고 싶은 영상을 골라 주세요.</p><div class="svCinemaShows"><button id="svPlayCinema" type="button">▶ 카리나 직캠</button><button id="svPlayDor" type="button">▶ 제리타임</button></div><p id="svCinemaMessage" role="status" hidden></p></div>
  </div>
- <div class="svCinemaBottom"><button id="svCinemaWinter" type="button">❄️ 마을 스크린 보기</button><a id="svCinemaSource" href="https://www.youtube.com/watch?v=0qGNqMTzayc" target="_blank" rel="noopener noreferrer">YouTube에서 원본 보기 ↗</a></div>
- <p>영상: 걸그룹갤러리 · YouTube 원본을 재생합니다. 재생이 안 되면 위 원본 링크를 이용해 주세요.</p>
+ <div class="svCinemaBottom"><button id="svCinemaWinter" type="button">❄️ 마을 스크린 보기</button><button id="svCinemaBack" type="button" hidden>다른 상영작</button><a id="svCinemaSource" href="https://www.youtube.com/watch?v=0qGNqMTzayc" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 카리나 직캠 ↗</a><a id="svDorSource" href="https://dor.gg/post/juniiiiii/922505" target="_blank" rel="noopener noreferrer">DOR에서 제리타임 원본 ↗</a></div>
+ <p>출처: 카리나 직캠 · 걸그룹갤러리(YouTube) / 제리타임 · juniiiiii(DOR).</p>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2387,7 +2389,7 @@ const villageWorld=(()=>{
  const range=380,seed=i=>{const k=Math.sin(i*53.173+3.173)*23436.322;return k-Math.floor(k);};
  const districts=[
   {id:'plaza',name:'소원 광장',icon:'🎄',x:-28.5,z:11.4,yaw:.16,note:'소원 트리 · 통나무집'},
-  {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'산타 카리나 특별 상영 · 겨울 가판대'},
+  {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'카리나 직캠 · 제리타임 · 겨울 가판대'},
   {id:'grove',name:'별빛 숲',icon:'🏮',x:-187,z:114,yaw:0,note:'눈길 산책 · 별빛 랜턴'},
   {id:'lake',name:'달빛 호수',icon:'🌙',x:176,z:-93,yaw:-1.5,note:'얼어붙은 호수 · 나무 데크'},
   {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'산맥과 오로라를 보는 자리'}
@@ -2530,7 +2532,7 @@ const villageWorld=(()=>{
  }
  const board=grp(151.5,112);board.rotation.y=-.46;
  box(board,beam,0,1.6,0,.34,3.2,.33);box(board,signMat,0,2.4,0,4.2,2.3,.31);
- const poster=signTag('특별 상영 · 산타 카리나',{reach:44,h:1.33});poster.position.set(0,3.72,.20);board.add(poster);
+ const poster=signTag('특별 상영 · 카리나 / 제리',{reach:44,h:1.33});poster.position.set(0,3.72,.20);board.add(poster);
  sign(120,111,'눈꽃 야외극장',.23);
  for(let k=0;k<3;k++){
   const c=grp(162+k*7,102+k*5);c.rotation.y=-.47;
@@ -2550,8 +2552,16 @@ const villageWorld=(()=>{
   if(typeof cinemaDialog.showModal==='function')cinemaDialog.showModal();
  }
  function stopCinema(){
-  if(cinemaFrame){cinemaFrame.remove();cinemaFrame=null;}
+  const previous=cinemaFrame;cinemaFrame=null;
+  if(previous){
+   if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.load();}
+   previous.remove();
+  }
   cinemaCurtain.hidden=false;
+  $('svCinemaBack').hidden=true;
+  $('svCinemaSource').hidden=true;
+  $('svDorSource').hidden=false;
+  $('svCinemaMessage').hidden=true;
   Music.muteForCinema(false);
  }
  $('svPlayCinema').addEventListener('click',()=>{
@@ -2564,7 +2574,28 @@ const villageWorld=(()=>{
   f.src='https://www.youtube-nocookie.com/embed/0qGNqMTzayc?autoplay=1&playsinline=1';
   Music.muteForCinema(true);
   cinemaCurtain.hidden=true;cinemaFrame=f;cinemaStage.append(f);
+  $('svCinemaBack').hidden=false;$('svCinemaSource').hidden=false;$('svDorSource').hidden=true;
  });
+ $('svPlayDor').addEventListener('click',()=>{
+  if(!cinemaDialog.open||cinemaFrame)return;
+  const v=document.createElement('video');
+  v.controls=true;v.playsInline=true;v.preload='none';
+  v.setAttribute('aria-label','제리타임 · juniiiiii (DOR)');
+  v.setAttribute('controlslist','nodownload');
+  v.addEventListener('error',()=>{
+   if(cinemaFrame!==v)return;
+   stopCinema();
+   const message=$('svCinemaMessage');
+   message.textContent='영상을 불러오지 못했어요. 아래 DOR 원본에서 볼 수 있어요.';
+   message.hidden=false;
+  },{once:true});
+  Music.muteForCinema(true);
+  cinemaCurtain.hidden=true;cinemaFrame=v;cinemaStage.append(v);
+  $('svCinemaBack').hidden=false;
+  v.src='https://media.dor.gg/videos/135114_feed_1796644998.mp4';
+  v.play().catch(()=>{});
+ });
+ $('svCinemaBack').addEventListener('click',()=>{stopCinema();$('svPlayDor').focus();});
  const dismissCinema=()=>{stopCinema();if(cinemaDialog.open)cinemaDialog.close();};
  $('svCinemaClose').addEventListener('click',dismissCinema);
  $('svCinemaWinter').addEventListener('click',dismissCinema);
