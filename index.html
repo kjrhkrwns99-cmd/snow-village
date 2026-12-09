@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V42</title>
-<meta name="snow-village-build" content="noel-hwatu-table-v42">
+<title>스노우 빌리지 V43</title>
+<meta name="snow-village-build" content="noel-check-call-v43">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -296,7 +296,7 @@ body:has(#svSut[open]){touch-action:auto}
   <div id="svNoelFx" aria-hidden="true"></div>
  </div>
  <p id="svNoelWallet">내 코인 <strong id="svNoelStack">1,000 코인</strong> <small>이 테이블에서만 사용</small></p>
- <div id="svNoelMoves" hidden><button type="button" data-noel-move="call">콜</button><button type="button" data-noel-move="half">하프</button><button type="button" data-noel-move="double">따당</button><button type="button" data-noel-move="fold">다이</button></div>
+ <div id="svNoelMoves" hidden><button type="button" id="svNoelMatch" data-noel-move="check">체크</button><button type="button" data-noel-move="half">하프</button><button type="button" data-noel-move="double">따당</button><button type="button" data-noel-move="fold">다이</button></div>
  <button id="svSutAction" type="button" hidden></button>
  <button id="svSutPractice" type="button" hidden>개발자 · 컴퓨터와 연습</button>
  <details id="svNoelAlbum"><summary>화투패 20장 보기</summary>
@@ -308,7 +308,7 @@ body:has(#svSut[open]){touch-action:auto}
  <details><summary>족보·규칙 보기</summary>
  <p>38광땡 › 13·18광땡 › 장땡~삥땡 › 알리 › 독사 › 구삥 › 장삥 › 장사 › 세륙 › 갑오~망통</p>
  <p>땡잡이는 1~9땡, 암행어사는 13·18광땡을 잡아요. 장땡·38광땡은 해당되지 않아요. 구사 재경기 룰은 이번 버전에선 꺼져 있어요.</p>
- <p>한 장씩 두 라운드, 차례당 20초예요. 콜은 상대 금액 맞추기, 하프·따당은 올리기, 다이는 포기예요. 동점이면 판돈을 유지하고 새 패를 받아요.</p>
+ <p>한 장씩 두 라운드, 차례당 20초예요. 체크는 걸린 금액이 없을 때 추가 베팅 없이 넘기기, 콜은 상대가 건 금액 맞추기예요. 하프·따당은 올리기, 다이는 포기예요. 동점이면 판돈을 유지하고 새 패를 받아요.</p>
  <p>무료 연습 코인만 사용해요. 결제·환전·아이템 교환은 없어요.</p></details>
 </dialog>
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
@@ -2549,7 +2549,7 @@ const noelRules=(()=>{
   const half=canRaise?call+Math.min(spare,Math.max(UNIT,roundUnit((d.pot+call)/2))):null;
   const double=canRaise&&d.last?.key===other&&d.last?.amount>0
    ? Math.min(call+spare,Math.max(call+UNIT,2*d.last.amount)):null;
-  return {other,call,half,double};
+  return {other,check:call===0?0:null,call:call>0?call:null,half,double};
  }
  function settle(d,winner,type,now,names,points){
   if(winner){d.stack[winner]+=d.pot;}
@@ -2578,12 +2578,15 @@ const noelRules=(()=>{
   if(!playing(d)||d.turn!==k||d.pausedAt||d.due<=now||ids(d).some(x=>missing(d.seats[x],now)))return;
   const q=limits(d,k);if(!q)return;
   if(type==='fold')return settle(d,q.other,'fold',now);
-  const cash={call:q.call,half:q.half,double:q.double}[type];
-  if(cash==null)return;
+  const cash={check:q.check,call:q.call,half:q.half,double:q.double}[type];
+  if(!Number.isFinite(cash))return;
   const own=d.bets[k],opp=d.bets[q.other];
   own.total+=cash;own.round+=cash;own.last=type;
   d.stack[k]-=cash;d.paid[k]=(d.paid[k]||0)+cash;d.pot+=cash;d.step=(d.step||0)+1;
-  if(type==='call'){d.acted={...d.acted,[k]:true};d.called={...d.called,[k]:true};}
+  if(type==='call'||type==='check'){
+   d.acted={...d.acted,[k]:true};
+   if(type==='call')d.called={...d.called,[k]:true};
+  }
   else{d.acted={[k]:true};d.last={key:k,amount:cash};d.raises++;}
   if(own.round===opp.round&&d.acted?.[k]&&d.acted?.[q.other]){
    if(d.phase==='bet1'){
@@ -2650,7 +2653,7 @@ const sutda=(()=>{
  async function makeSecret(){const seed=friendToken(32),hash=await digest(seed);secrets={...Object.fromEntries(Object.entries(secrets).slice(-5)),[hash]:seed};remember();return hash;}
  const now=()=>Math.round(chatServerNow()),copy=d=>JSON.parse(JSON.stringify(d));
  const fmt=n=>(Number(n)||0).toLocaleString('ko-KR');
- const labels={call:'콜',half:'하프',double:'따당',fold:'다이'};
+ const labels={check:'체크',call:'콜',half:'하프',double:'따당',fold:'다이'};
  const text=(tag,val)=>{const n=document.createElement(tag);n.textContent=val;return n;};
  const set=(e,v)=>{if(e.textContent!==v)e.textContent=v;};
  let ref=null,state=null,loaded=false,busy=false,working=false,notice='',deal=null,dealStamp='',presence=null,leaseSent=0;
@@ -2798,6 +2801,7 @@ function portrait(kind){
   action.hidden=!btn;action.disabled=busy||!online;set(action,btn);
   moves.hidden=!playing||!meHere;
   const can=online&&!paused&&!d?.pausedAt&&!busy&&!!deck&&d?.turn===id&&d?.due>clock;
+  $('svNoelMatch').dataset.noelMove=q?.call>0?'call':'check';
   for(const el of controls){
    const key=el.dataset.noelMove,cost=q?.[key],allow=key==='fold'||cost!=null;
    el.disabled=!can||!allow;set(el,labels[key]+(cost>0?' '+fmt(cost):''));
@@ -2978,7 +2982,7 @@ function portrait(kind){
     const q=R.limits(d,p.bot),own=p.deal.hands[p.bot],grade=d.round===2?R.rank(own)[0]:0;
     if(!q)return;
     const roll=crypto.getRandomValues(new Uint8Array(1))[0]/256;
-    const move=q.double!=null&&roll<(grade>=550?.42:.13)?'double':q.half!=null&&roll<(grade>=550?.69:.29)?'half':'call';
+    const move=q.double!=null&&roll<(grade>=550?.42:.13)?'double':q.half!=null&&roll<(grade>=550?.69:.29)?'half':q.call>0?'call':'check';
     R.move(d,p.bot,move,Math.min(t,d.due-1));p.botAt=t+550;
     if(d.phase==='showdown')drivePractice();
    }else if(d.turn===id&&t>=d.due){R.tick(d,t);}
