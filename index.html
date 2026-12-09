@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V37</title>
-<meta name="snow-village-build" content="camera-zoom-v37">
+<title>스노우 빌리지 V38</title>
+<meta name="snow-village-build" content="camera-clean-v38">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -173,15 +173,6 @@ body:has(#svSut[open]){touch-action:auto}
 .svSutCards span.back{background:repeating-linear-gradient(135deg,#694238 0 4px,#78493e 4px 8px);color:#ffdd9c}
 #svSut details{margin-top:12px;color:#e8cfa9;line-height:1.45}
 
-#svZoom{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:clamp(78px,34dvh,245px);z-index:3;display:grid;gap:2px;padding:3px;background:#172b42d6;border:1px solid #b7d7ee6e;border-radius:13px;box-shadow:0 3px 12px #091b3f66;touch-action:manipulation}
-#svZoom[hidden],body:has(#intro[style*="flex"],#worldMap[style*="flex"],#vMenu[style*="flex"],#chat[style*="flex"],#onlineList[style*="flex"],#wish[style*="flex"],#rewards[style*="flex"],#gear[style*="flex"],#photo[style*="flex"],#svCinema[open],#svSut[open]) #svZoom{display:none}
-#svZoom button{min-width:44px;height:44px;border-radius:9px;font-weight:750;line-height:1;background:#9dc7e218;color:#f5faff}
-#svZoom button:hover{background:#9dc7e240}
-#svZoom button:focus-visible{outline:2px solid #ffdd9b;outline-offset:1px}
-#svZoom button:disabled{opacity:.38;cursor:default}
-#svZoom #svZoomReset{font-size:11px;color:#e4edf7}
-@media(max-height:580px){#svZoom{grid-auto-flow:column;top:calc(env(safe-area-inset-top,0px) + 66px);right:12px}}
-
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
@@ -191,18 +182,13 @@ body:has(#svSut[open]){touch-action:auto}
  <div id="hudSide" class="g"><button type="button" id="friendsOpen" aria-label="친구 목록 열기">친구<span id="friendBadge" hidden></span></button><button type="button" id="pc" aria-label="이 방에 있는 사람 보기">👥 1</button><button type="button" id="menuOpen" aria-label="마을 메뉴 열기">⋯</button></div>
 </div>
 <div class="m" id="vMenu" role="dialog" aria-label="마을 메뉴"><div class="g"><h2>마을 메뉴</h2>
- <div id="menuRows"><button type="button" id="lnk">🔗 친구 초대</button><button type="button" id="bgm" title="캐롤 배경음 켜기 / 끄기">🎵</button><button type="button" id="gc">🎁 0/10</button><div id="festivalProgress" title="마을 공동 선물 목표">🎆 0/100</div><div id="ad">🎄</div><button type="button" id="devLogin">🔐 개발자 로그인</button><div id="netStatus">◌ 대기 중</div></div>
+ <div id="menuRows"><button type="button" id="lnk">🔗 친구 초대</button><button type="button" id="bgm" title="캐롤 배경음 켜기 / 끄기">🎵</button><button type="button" id="gc">🎁 0/10</button><button type="button" id="svZoomReset" hidden>🔎 배율 초기화</button><div id="festivalProgress" title="마을 공동 선물 목표">🎆 0/100</div><div id="ad">🎄</div><button type="button" id="devLogin">🔐 개발자 로그인</button><div id="netStatus">◌ 대기 중</div></div>
  <button type="button" class="sel" id="vMenuClose">닫기</button></div></div>
 <div id="toast" class="g"></div>
 <div class="m" id="worldMap" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle"><div class="g"><h2 id="worldMapTitle">스노우빌리지 지도</h2><p>같은 방 친구의 게임 속 위치가 실시간으로 움직여요. 아래 장소를 누르면 바로 이동해요.</p>
 <svg id="worldSvg" viewBox="0 0 400 303" role="img" aria-label="스노우빌리지 지역, 나와 친구의 게임 속 위치"></svg>
 <div id="mapKey"><b>● 나</b><b>● 친구</b><span id="mapFriendStatus" role="status"></span></div><div id="mapFriendList" role="group" aria-label="지도에서 친구 찾기"></div>
 <div id="worldPlaces"></div><button class="sel" id="worldClose">지도 닫기</button></div></div>
-<div id="svZoom" role="group" aria-label="카메라 확대·축소" hidden>
- <button type="button" id="svZoomIn" aria-label="카메라 확대" title="카메라 확대">+</button>
- <button type="button" id="svZoomReset" aria-label="배율 초기화 · 현재 100%" title="기본 배율로 돌아가기">100%</button>
- <button type="button" id="svZoomOut" aria-label="카메라 축소" title="카메라 축소">−</button>
-</div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
 <button id="act"></button><button class="g" id="snowThrow" aria-label="눈덩이 던지기">❄️<small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
@@ -1508,7 +1494,7 @@ const joy=$('joy'),knob=$('knob');let jp=null;
 function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-55,dy=e.clientY-r.top-55;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}knob.style.left=35+dx+'px';knob.style.top=35+dy+'px';jx=dx/m;jz=-dy/m}
 joy.addEventListener('pointerdown',e=>{if(jp!==null)return;e.preventDefault();jp=e.pointerId;joy.setPointerCapture(jp);jm(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)jm(e)});
 const ju=e=>{if(e.pointerId===jp){jp=null;jx=jz=0;knob.style.left=knob.style.top='35px'}};joy.addEventListener('pointerup',ju);joy.addEventListener('pointercancel',ju);
-const cvEl=$('cv'),zoomBox=$('svZoom'),zoomOut=$('svZoomOut'),zoomIn=$('svZoomIn'),zoomReset=$('svZoomReset');
+const cvEl=$('cv'),zoomReset=$('svZoomReset');
 const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
@@ -1522,11 +1508,8 @@ function setCameraMagnify(ratio){
  if(Math.abs(cameraMagnify-1)<.014)cameraMagnify=1;
  if(cam.zoom!==cameraMagnify){cam.zoom=cameraMagnify;cam.updateProjectionMatrix();}
  const pct=Math.round(cameraMagnify*100)+'%';
- if(zoomReset.textContent!==pct){zoomReset.textContent=pct;zoomReset.setAttribute('aria-label','배율 초기화 · 현재 '+pct);}
- zoomOut.disabled=cameraMagnify<=zoomMin;zoomIn.disabled=cameraMagnify>=zoomMax;
-}
-function cameraZoomStep(){
- if(zoomBox.hidden===started)zoomBox.hidden=!started;
+ zoomReset.textContent='🔎 배율 초기화 ('+pct+')';
+ zoomReset.hidden=cameraMagnify===1;
 }
 const cameraCloseup=()=>T.MathUtils.smoothstep(cameraMagnify,1,1.82);
 const cameraPinchDistance=()=>{
@@ -1568,9 +1551,9 @@ cvEl.addEventListener('wheel',e=>{
  const px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?240:1);
  setCameraMagnify(cameraMagnify*Math.exp(-T.MathUtils.clamp(px,-220,220)*.0024));
 },{passive:false});
-for(const [b,ratio] of [[zoomOut,1/1.22],[zoomIn,1.22],[zoomReset,0]])b.addEventListener('click',e=>{
- if(cameraInputAllowed())setCameraMagnify(ratio?cameraMagnify*ratio:1);
- if(e.detail>0)b.blur();
+zoomReset.addEventListener('click',()=>{
+ $('vMenuClose').focus();
+ setCameraMagnify(1);
 });
 // 방 / DB — Firebase Realtime Database (공개 RTDB, /snow_village/rooms/{room})
 let roomId='main';try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z0-9_-]{1,24}$/.test(q))roomId=q}catch(e){}
@@ -3175,7 +3158,7 @@ players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Mat
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt,Date.now());if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
-sutda.step();cameraZoomStep();const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+sutda.step();const ab=$('act');if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
 winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
