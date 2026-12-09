@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V38</title>
-<meta name="snow-village-build" content="camera-clean-v38">
+<title>스노우 빌리지 V39</title>
+<meta name="snow-village-build" content="noel-practice-v39">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -171,6 +171,8 @@ body:has(#svSut[open]){touch-action:auto}
 .svSutCards{display:flex;gap:4px;justify-content:center;margin:7px 0}
 .svSutCards span{width:clamp(32px,10vw,47px);height:54px;display:grid;place-items:center;white-space:pre-line;background:#fbecd4;color:#982f33;border:2px solid #e3b876;border-radius:6px;font-weight:900;line-height:1.05}
 .svSutCards span.back{background:repeating-linear-gradient(135deg,#694238 0 4px,#78493e 4px 8px);color:#ffdd9c}
+#svSut #svSutPractice{display:block;width:100%;margin-top:8px;background:#332b3f;border-color:#b6a5d36b;color:#eee1ff}
+#svSut #svSutPractice[hidden]{display:none}
 #svSut details{margin-top:12px;color:#e8cfa9;line-height:1.45}
 
 </style></head><body>
@@ -240,6 +242,7 @@ body:has(#svSut[open]){touch-action:auto}
  <p id="svSutStatus" role="status">패 상자를 여는 중…</p>
  <div id="svSutSeats"></div>
  <button id="svSutAction" type="button" hidden></button>
+ <button id="svSutPractice" type="button" hidden>개발자 · 컴퓨터와 연습</button>
  <details><summary>간단한 족보 보기</summary><p>38광땡 › 13·18광땡 › 장땡~삥땡 › 알리 › 독사 › 구삥 › 장삥 › 장사 › 세륙 › 갑오~망통</p><p>두 사람이 모두 패를 열면 2장씩 공개돼요. 같은 족보면 무승부예요. 특수패·판돈·보상 없이 즐기는 간단 버전이에요.</p></details>
 </dialog>
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
@@ -2434,12 +2437,13 @@ function exitHouse(){if(inside===null)return;sutda.close();const h=houseDefs[ins
 // A recreational, no-stakes showdown. The existing room database is a relay, not an arbiter.
 const sutda=(()=>{
  const cabin=4, px=5.7,pz=1.0,ttl=95000,limit=300000;
- const dialog=$('svSut'),hint=$('svSutHint'),status=$('svSutStatus'),view=$('svSutSeats'),action=$('svSutAction');
+ const dialog=$('svSut'),hint=$('svSutHint'),status=$('svSutStatus'),view=$('svSutSeats'),action=$('svSutAction'),practiceButton=$('svSutPractice');
  const text=(tag,val)=>{const e=document.createElement(tag);e.textContent=val;return e;};
  const hex=/^[0-9a-f]{64}$/, seatRx=/^[0-9a-f]{24}$/;
  const names={'1,2':'알리','1,4':'독사','1,9':'구삥','1,10':'장삥','4,10':'장사','4,6':'세륙'};
  const codes=Object.keys(names);
  let ref=null,token='',state=null,fresh=false,busy=false,issue='',secret=null,next=null,showdown=null,verified='';
+ let practice=null;
  const clock=()=>Math.round(chatServerNow());
  const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
  async function freshKey(){const seed=friendToken(32);return {seed,hash:await digest(seed)};}
@@ -2460,32 +2464,79 @@ const sutda=(()=>{
   if(!ids.every((k,i)=>found[i]===d.seats[k].hash)){
    if(verified===stamp){issue='패 확인에 실패했어요. 닫았다가 새로 앉아 주세요.';render();}return;
   }
-  const seed='sv-sutda-1|'+ids.map(k=>k+'='+d.reveals[k]).join('|'),deck=Array.from({length:20},(_,i)=>i);
+  const hands=await dealHands('sv-sutda-1|'+ids.map(k=>k+'='+d.reveals[k]).join('|'));
+  if(verified!==stamp||!dialog.open)return;
+  showdown={};
+  ids.forEach((k,i)=>{showdown[k]=hands[i];});
+  render();
+ }
+ async function dealHands(seed){
+  const deck=Array.from({length:20},(_,i)=>i);
   for(let i=deck.length-1;i>deck.length-5;i--){
    const range=i+1,cap=4294967296-(4294967296%range);let n,j=0;
    do{n=parseInt((await digest(seed+'|'+i+'|'+j++)).slice(0,8),16);}while(n>=cap);
    [deck[i],deck[n%range]]=[deck[n%range],deck[i]];
   }
-  if(verified!==stamp||!dialog.open)return;
-  showdown={};
-  ids.forEach((k,i)=>{const hand=deck.slice(-4+i*2,i===0?-2:undefined).map(card);showdown[k]={hand,rank:score(hand)};});
-  render();
+  return [deck.slice(-4,-2),deck.slice(-2)].map(pair=>{const hand=pair.map(card);return {hand,rank:score(hand)};});
+ }
+ function drawCards(rows){
+  const cards=rows.map(({name,result,caption})=>{
+   const a=document.createElement('article');a.append(text('strong',name));
+   const hand=document.createElement('div');hand.className='svSutCards';
+   for(let j=0;j<2;j++){
+    const c=result?.hand[j],e=text('span',c?(c.month+'월'+(c.light?'\n光':'')):'✧');
+    if(!c)e.className='back';hand.append(e);
+   }
+   a.append(hand,text('small',result?.rank[1]||caption));return a;
+  });
+  const signature=cards.map(c=>c.textContent).join('|');
+  if(signature!==view.dataset.sig){view.dataset.sig=signature;view.replaceChildren(...cards);}
+ }
+ function handOutcome(self,other){
+  const cmp=self.rank[0]-other.rank[0];
+  return cmp===0?'무승부!':cmp>0?'이번 판은 내가 이겼어요!':'이번 판은 상대가 이겼어요!';
+ }
+ function renderPractice(){
+  const p=practice;
+  if(!devMode||!p)return;
+  const hands=p.hands;
+  status.textContent=hands?'컴퓨터 연습 · '+handOutcome(...hands):p.error?'패를 열지 못했어요. 다시 눌러 주세요.':p.busy?'컴퓨터가 준비 중…':'컴퓨터 연습 · 친구를 기다리지 않고 한 판을 열 수 있어요.';
+  action.hidden=false;action.disabled=p.busy;action.textContent=hands?'컴퓨터와 다시 한 판':'패 열기';
+  practiceButton.hidden=false;practiceButton.disabled=false;practiceButton.textContent='친구 대전으로 돌아가기';
+  drawCards([{name:'나 · '+String(me.n||'눈송이').slice(0,12),result:hands?.[0],caption:'패 뒷면'},{name:'컴퓨터',result:hands?.[1],caption:'연습 상대'}]);
+ }
+ async function playPractice(){
+  const p=practice;
+  if(!devMode||!dialog.open||!p||p.busy)return;
+  if(p.hands){practice={};renderPractice();return;}
+  p.busy=true;p.error=false;renderPractice();
+  try{
+   const [hands]=await Promise.all([dealHands('sv-noel-practice|'+friendToken(32)),new Promise(ok=>setTimeout(ok,375))]);
+   if(practice===p&&devMode&&dialog.open)p.hands=hands;
+  }catch(e){p.error=true;}
+  finally{
+   p.busy=false;if(practice===p&&devMode&&dialog.open)renderPractice();
+  }
  }
  function render(){
   if(!dialog.open)return;
+  if(practice){if(devMode)renderPractice();else close();return;}
   const ids=seats(state,clock()), my=ids.includes(token), two=ids.length===2;
+  practiceButton.hidden=!devMode;practiceButton.disabled=my||busy;
+  practiceButton.textContent='개발자 · 컴퓨터와 연습';
+  practiceButton.title=my?'친구 대전에서 일어난 뒤 연습할 수 있어요.':'';
   const complete=two&&ids.every(k=>hex.test(state.reveals?.[k]||''));
   const stamp=complete?ids.map(k=>[k,state.seats[k].hash,state.reveals[k]].join(':')).join('|'):'';
   if(stamp!==verified){verified=stamp;showdown=null;if(stamp)verify(state,ids,stamp).catch(()=>{issue='패를 확인하지 못했어요.';render();});}
   let msg='',btn='',disabled=busy;
   if(issue)msg=issue;
+  else if(!connected)msg='서버에 연결되면 친구 대전을 열 수 있어요.';
   else if(!fresh)msg='패 상자를 여는 중…';
-  else if(!connected)msg='서버에 연결되면 다시 시도해 주세요.';
   else if(!my){msg=ids.length>=2?'이미 두 분이 한 판 중이에요.':'같은 마을 방에서 친구와 두 자리를 채워 주세요.';if(ids.length<2)btn='자리에 앉기';}
   else if(!two){msg='1 / 2명 · 친구가 앉기를 기다리는 중';}
   else if(complete&&showdown){
-   const other=ids.find(k=>k!==token),cmp=showdown[token].rank[0]-showdown[other].rank[0];
-   msg=cmp===0?'무승부!':cmp>0?'이번 판은 내가 이겼어요!': '이번 판은 상대가 이겼어요!';
+   const other=ids.find(k=>k!==token);
+   msg=handOutcome(showdown[token],showdown[other]);
    if(state.next?.[token])msg+=' · 상대의 다시 한 판을 기다리는 중';
    else btn='다시 한 판';
   } else if(complete){msg='두 패를 확인하는 중…';}
@@ -2493,18 +2544,10 @@ const sutda=(()=>{
   else{msg='2 / 2명 · 두 사람이 눌러야 패가 열려요.';btn='패 열기';}
   status.textContent=msg;action.hidden=!btn;action.textContent=btn;action.disabled=disabled;
   const display=my?[token,ids.find(k=>k!==token)]:ids;
-  const cards=[0,1].map(i=>{
-   const k=display[i],result=showdown?.[k], a=document.createElement('article');
-   a.append(text('strong',k?((k===token?'나 · ':'')+String(state.seats[k].name||'눈송이').slice(0,12)):'빈 자리'));
-   const hand=document.createElement('div');hand.className='svSutCards';
-   for(let j=0;j<2;j++){
-    const c=result?.hand[j],e=text('span',c?(c.month+'월'+(c.light?'\n光':'')):'✧');
-    if(!c)e.className='back';hand.append(e);
-   }
-   a.append(hand,text('small',result?.rank[1]||(k?'패 뒷면':'대기 중')));return a;
-  });
-  const signature=cards.map(c=>c.textContent).join('|');
-  if(signature!==view.dataset.sig){view.dataset.sig=signature;view.replaceChildren(...cards);}
+  drawCards([0,1].map(i=>{
+   const k=display[i];
+   return {name:k?((k===token?'나 · ':'')+String(state.seats[k].name||'눈송이').slice(0,12)):'빈 자리',result:showdown?.[k],caption:k?'패 뒷면':'대기 중'};
+  }));
  }
  function tx(r,fn){return r.transaction(fn,undefined,false);}
  function release(r,key){
@@ -2512,6 +2555,7 @@ const sutda=(()=>{
   tx(r,d=>d?.seats?.[key]?null:undefined).catch(()=>{});
  }
  async function act(){
+  if(practice){await playPractice();return;}
   if(!ref||!dialog.open||!fresh||busy||!connected)return;
   const r=ref,k=token,now=clock(),ids=seats(state,now);busy=true;issue='';
   try{
@@ -2553,21 +2597,30 @@ const sutda=(()=>{
   finally{if(token!==k)release(r,k);else {busy=false;render();}}
  }
  const onValue=s=>{if(!ref)return;state=s.val();fresh=true;render();};
- function detach(){
-  const r=ref,k=token;ref=null;token='';fresh=false;state=null;busy=false;secret=null;next=null;showdown=null;verified='';issue='';
-  if(r){release(r,k);r.off('value',onValue);}
+ function detach(unseat=true){
+  const r=ref,k=token;ref=null;token='';fresh=false;state=null;busy=false;secret=null;next=null;showdown=null;verified='';issue='';practice=null;
+  if(r){if(unseat)release(r,k);r.off('value',onValue);}
  }
+ function openLobby(){
+  if(!dialog.open||ref||practice||!fdb||!connected){render();return;}
+  token=friendToken();ref=roomRef().child('noelTable/v1');
+  const r=ref;r.on('value',onValue,()=>{if(ref===r){issue='테이블에 연결할 수 없어요.';render();}});
+  render();
+ }
+ practiceButton.onclick=()=>{
+  if(!dialog.open||!devMode||busy)return;
+  if(practice){practice=null;openLobby();return;}
+  if(seats(state,clock()).includes(token))return;
+  detach(false);practice={};renderPractice();action.focus();
+ };
  function close(){detach();if(dialog.open)dialog.close();}
  function near(){return started&&inside===cabin&&Math.hypot(me.x-rooms[cabin].x-px,me.z-pz)<3.5;}
  hint.onclick=()=>{
   if(!near()||dialog.open)return;
-  if(!fdb||!connected){toast('서버에 연결되면 패 상자를 열 수 있어요');return;}
+  if((!fdb||!connected)&&!devMode){toast('서버에 연결되면 패 상자를 열 수 있어요');return;}
   if(!crypto.subtle){toast('안전한 연결에서만 열 수 있어요');return;}
   for(const k of Object.keys(keys))delete keys[k];releaseJump();jx=jz=0;
-  dialog.showModal();
-  token=friendToken();ref=roomRef().child('noelTable/v1');
-  const r=ref;r.on('value',onValue,()=>{if(ref===r){issue='테이블에 연결할 수 없어요.';render();}});
-  render();
+  dialog.showModal();openLobby();
  };
  $('svSutClose').onclick=close;action.onclick=act;
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
@@ -2592,7 +2645,7 @@ const sutda=(()=>{
  prop(.58,.13,.37,px-.15,1.38,pz,0x6b2e2b).rotation.y=.22;
  for(let i=0;i<3;i++)prop(.19,.016,.29,px+.27+i*.13,1.327+i*.014,pz-.11,0xf6dfb5).rotation.y=i*.26-.24;
  prop(.34,.019,.032,px-.15,1.456,pz,0xc19a52).rotation.y=.22;
- return {close,step(){const show=near()&&!dialog.open;if(hint.hidden===show)hint.hidden=!show;},open:()=>dialog.open};
+ return {close,authChanged:render,step(){const show=near()&&!dialog.open;if(hint.hidden===show)hint.hidden=!show;},open:()=>dialog.open};
 })();
 
 const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true}];
@@ -3212,7 +3265,7 @@ function setDevMode(allowed){
  if(allowed===devMode)return;
  if(allowed)normalEquip=equipped;
  else{equipped=normalEquip;me.reward=equipped}
- devMode=allowed;
+ devMode=allowed;sutda.authChanged();
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  signOutButton.hidden=!allowed;
  if(!allowed)sync(true);
