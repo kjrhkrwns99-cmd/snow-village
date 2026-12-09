@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V44</title>
-<meta name="snow-village-build" content="noel-snow-wins-v44">
+<title>스노우 빌리지 V45</title>
+<meta name="snow-village-build" content="noel-sfx-v45">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -238,6 +238,9 @@ body:has(#svSut[open]){touch-action:auto}
 .svNoelSpark{position:absolute;display:grid;place-items:center;width:12px;height:12px;margin:-6px 0 0 -6px;pointer-events:none;font-size:12px;font-weight:800;text-shadow:0 0 5px currentColor}
 #svSutSeats article.svNoelWin .svNoelAvatar{filter:drop-shadow(0 0 5px #ffe49a)}
 
+#svSut .svNoelHeaderActions{display:flex;gap:5px;align-items:center;flex:none}
+#svSut #svNoelSound{min-width:39px;padding:5px;font-size:15px;background:#3c302b}
+#svSut #svNoelSound[aria-pressed="false"]{opacity:.68}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
@@ -301,7 +304,7 @@ body:has(#svSut[open]){touch-action:auto}
 
 <button id="svSutHint" class="sel" type="button" hidden>🂠 낡은 패 상자 열기</button>
 <dialog id="svSut" aria-labelledby="svSutTitle">
- <header><div><small>NOEL · HIDDEN TABLE</small><h2 id="svSutTitle">🎴 노엘의 비밀 섯다방</h2></div><button id="svSutClose" type="button" autofocus>닫기</button></header>
+ <header><div><small>NOEL · HIDDEN TABLE</small><h2 id="svSutTitle">🎴 노엘의 비밀 섯다방</h2></div><div class="svNoelHeaderActions"><button id="svNoelSound" type="button" aria-label="섯다 효과음" aria-pressed="true" title="섯다 효과음 끄기">🔊</button><button id="svSutClose" type="button" autofocus>닫기</button></div></header>
  <p id="svSutStatus" role="status">패 상자를 여는 중…</p>
  <div id="svNoelHud" hidden><span id="svNoelRound">1라운드</span><span id="svNoelTimer">20초</span></div>
  <div id="svNoelBoard">
@@ -2652,6 +2655,89 @@ const noelArt=(()=>{
  });
  return {card};
 })();
+// Tiny procedural sounds synthesized into the village's existing Web Audio context.
+// Separate gain and setting: disabling table SFX does not change the carol or handbell.
+const noelSfx=(()=>{
+ const control=$('svNoelSound');
+ let enabled=true,active=false,bus=null,noise=null;
+ try{enabled=localStorage.getItem('sv_noel_sfx')!=='0';}catch(e){}
+ function paint(){
+  control.textContent=enabled?'🔊':'🔇';
+  control.setAttribute('aria-pressed',String(enabled));
+  control.title=enabled?'섯다 효과음 끄기':'섯다 효과음 켜기';
+ }
+ function volume(){
+  if(bus&&AC)bus.gain.setTargetAtTime(active && enabled ? .48 : 0,AC.currentTime,.014);
+ }
+ function open(){
+  active=true;if(!enabled)return;
+  try{
+   AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+   if(!bus){
+    bus=AC.createGain();bus.gain.value=.48;
+    const c=AC.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=17;c.ratio.value=5;c.attack.value=.004;c.release.value=.13;
+    bus.connect(c);c.connect(AC.destination);
+   }
+   volume();
+   if(AC.state==='suspended')AC.resume().catch(()=>{});
+  }catch(e){}
+ }
+ function close(){active=false;volume();}
+ control.onclick=()=>{
+  enabled=!enabled;
+  try{localStorage.setItem('sv_noel_sfx',enabled?'1':'0');}catch(e){}
+  paint();if(enabled){open();play('tap');}else volume();
+ };
+ paint();
+ function envelope(g,t,d,amp,attack){
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ }
+ function tone(t,d,f0,f1,amp,type='sine',attack=.006){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;
+  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.83);
+  envelope(g,t,d,amp,attack);
+  o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.025);o.onended=()=>{o.disconnect();g.disconnect();};
+ }
+ function air(t,d,lo,hi,amp,q,attack=.008){
+  if(!noise){
+   noise=AC.createBuffer(1,Math.ceil(AC.sampleRate*.32),AC.sampleRate);
+   const data=noise.getChannelData(0);let seed=0x492d7a15;
+   for(let i=0;i<data.length;i++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;data[i]=((seed>>>0)/2147483648)-1;}
+  }
+  const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noise;f.type='bandpass';f.Q.value=q;
+  f.frequency.setValueAtTime(lo,t);f.frequency.exponentialRampToValueAtTime(hi,t+d*.82);
+  envelope(g,t,d,amp,attack);n.connect(f);f.connect(g);g.connect(bus);
+  n.start(t);n.stop(t+d);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect();};
+ }
+ function play(cue){
+  if(!active||!enabled||!bus||AC?.state!=='running'||document.visibilityState==='hidden')return;
+  try{
+   const t=AC.currentTime+.015;
+   if(cue==='tap'){tone(t,.08,740,510,.093,'triangle');}
+   else if(cue==='card'){
+    air(t,.068,1950,890,.21,1.05,.004);tone(t+.008,.067,285,153,.075,'triangle');
+   }else if(cue==='snow'){
+    tone(t,.14,1357,1168,.107,'sine');tone(t+.026,.22,2122,1820,.073,'sine');tone(t+.063,.14,948,790,.061,'triangle');
+   }else if(cue==='pair'||cue==='bright'){
+    air(t,.164,820,5050,.26,1.55,.012);
+    tone(t+.001,.126,460,2050,.125,'triangle',.022);
+    tone(t+.106,.166,2050,822,.115,'sine');
+    if(cue==='bright'){tone(t+.112,.24,2830,1370,.062);tone(t+.185,.24,1710,1570,.054);}
+   }else if(cue==='hush'){
+    tone(t,.26,164,136,.085,'triangle',.037);tone(t+.175,.21,193,114,.064,'sine',.031);
+   }else if(cue==='win'){
+    air(t,.093,1300,450,.13,.8,.01);
+    [659.25,783.99,987.77,1318.5].forEach((f,i)=>{tone(t+i*.085,.34,f,f*.993,.114,'triangle',.013);tone(t+.014+i*.085,.29,f*2,f*1.975,.031);});
+   }else if(cue==='settle'){
+    tone(t,.195,440,356,.082,'triangle');tone(t+.085,.27,330,292,.065);
+   }else if(cue==='tie'){
+    tone(t,.16,523,490,.091,'triangle');tone(t+.108,.21,522,444,.067);
+   }
+  }catch(e){}
+ }
+ return {open,close,play};
+})();
+
 const sutda=(()=>{
  const R=noelRules,cabin=4,px=5.7,pz=1;
  const dialog=$('svSut'),hint=$('svSutHint'),status=$('svSutStatus'),view=$('svSutSeats'),action=$('svSutAction'),hud=$('svNoelHud'),meter=$('svNoelTimer'),balance=$('svNoelStack'),pot=$('svNoelPot'),practiceButton=$('svSutPractice');
@@ -2741,7 +2827,9 @@ function portrait(kind){
   const previous=visualPaid.game===game?visualPaid.paid:{};
   const unchanged=game===visualPaid.game&&amount===visualPaid.total;
   visualPaid.game=game;visualPaid.paid={...paid};visualPaid.total=amount;
-  if(unchanged||!game||!amount||d.phase==='result'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(unchanged||!game||!amount||d.phase==='result')return;
+  if(R.ids(d).some(k=>(Number(paid[k])||0)>(Number(previous[k])||0)))noelSfx.play('snow');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const target=pile.getBoundingClientRect(),rect=tableBoard.getBoundingClientRect();
   if(!rect.width)return;
   let arrivals=0;
@@ -2764,6 +2852,31 @@ function portrait(kind){
   if(arrivals&&pile.animate)pile.animate([{transform:'scale(.92)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:220,delay:320});
  }
 
+ const soundSeen=new Set();
+ function soundOnce(k,cue){
+  if(soundSeen.has(k))return;
+  soundSeen.add(k);if(soundSeen.size>80)soundSeen.delete(soundSeen.values().next().value);
+  noelSfx.play(cue);
+ }
+ function handSounds(d,local,playing,meHere,deck,readyResult,showCardCount){
+  if(!meHere||!d?.game)return;
+  const tag=(local?'p:':'m:')+d.game+':'+d.hand;
+  if(playing&&deck?.hands[id]){
+   const round=d.round||1;
+   soundOnce(tag+':deal:'+round,'card');
+   if(round===2){
+    const n=R.rank(deck.hands[id])[0];
+    if(n>=710)soundOnce(tag+':pair',n>=900?'bright':'pair');
+   }
+  }
+  if(d.phase!=='result'||!d.result||!['show','tie','fold','timeout'].includes(d.result.type))return;
+  if((local?performanceNow():now())-d.result.at>2900)return;
+  if(!readyResult&&['show','tie'].includes(d.result.type)){
+   soundOnce(tag+':hush','hush');
+   if(showCardCount>0)soundOnce(tag+':reveal:'+showCardCount,'card');
+  }
+  if(readyResult)soundOnce(tag+':outcome',d.result.type==='tie'?'tie':d.result.winner===id?'win':'settle');
+ }
  const winsSeen=new Set(),resultTimers=new Set();
  let resultEffect=null;
  const lowMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2867,7 +2980,7 @@ function portrait(kind){
   else if(phase==='result'){
    if(!readyResult)msg=type==='show'||type==='tie'?'두 사람의 패를 공개합니다…':'판돈을 정산합니다…';
    else if(type==='tie')msg='무승부 · 판돈을 유지하고 재경기합니다.';
-   else if(type==='void')msg='이번 판은 무효예요. 낸 코인을 돌려받았어요.';
+   else if(type==='void')msg='이번 판은 무효예요. 낸 눈꽃을 돌려받았어요.';
    else {
     const why=type==='fold'?' · 다이':type==='timeout'?' · 시간 초과':'';
     msg=(d.result.winner===id?'내가 이겼어요! +'+fmt(d.result.amount)+ ' 눈꽃':('상대가 이겼어요. · '+fmt(d.result.amount)+' 눈꽃 정산'))+why;
@@ -2907,6 +3020,7 @@ function portrait(kind){
     wager:k?'건 눈꽃 '+fmt(d.bets?.[k]?.total||0):' ',line,win:k&&k===winner,lose:k&&winner&&k!==winner,award:winner&&k===winner?'✦ +'+fmt(d.result.amount)+' 눈꽃':''};
   }));
   $('svNoelWallet').hidden=meHere;
+  handSounds(d,local,playing,meHere,deck,readyResult,showCardCount);
   renderPile(d,meHere,ready,local?'practice':'friends',!!winner);
   if(beat&&winner)payoutFx(beat,d);
  }
@@ -3104,7 +3218,7 @@ function portrait(kind){
    }else if(p&&connected)p.cancel().catch(()=>{});
    r.off('value',onValue);
   }
-  clearResult();fxLayer.replaceChildren();visualPaid.game='';visualPaid.total=0;visualPaid.paid={};
+  noelSfx.close();clearResult();fxLayer.replaceChildren();visualPaid.game='';visualPaid.total=0;visualPaid.paid={};
   if(dialog.open)dialog.close();
  }
  hint.onclick=()=>{
@@ -3112,7 +3226,7 @@ function portrait(kind){
   if((!fdb||!connected)&&!devMode){toast('서버에 연결되면 패 상자를 열 수 있어요');return;}
   if(!crypto.subtle){toast('안전한 연결에서만 열 수 있어요');return;}
   for(const k of Object.keys(keys))delete keys[k];releaseJump();jx=jz=0;
-  dialog.showModal();openNoelLobby();
+  noelSfx.open();dialog.showModal();openNoelLobby();
  };
  $('svSutClose').onclick=close;action.onclick=clickAction;controls.forEach(b=>b.addEventListener('click',clickMove));
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
