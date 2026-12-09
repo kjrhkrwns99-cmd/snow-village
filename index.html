@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V47</title>
-<meta name="snow-village-build" content="compact-chat-v47">
+<title>스노우 빌리지 V48</title>
+<meta name="snow-village-build" content="campfire-snacks-v48">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -241,6 +241,24 @@ body:has(#svSut[open]){touch-action:auto}
 #svSut .svNoelHeaderActions{display:flex;gap:5px;align-items:center;flex:none}
 #svSut #svNoelSound{min-width:39px;padding:5px;font-size:15px;background:#3c302b}
 #svSut #svNoelSound[aria-pressed="false"]{opacity:.68}
+#svSnackOpen{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 124px);z-index:3;white-space:nowrap;padding:8px 13px;min-height:40px;border:1px solid #f1c89970;border-radius:999px;background:#30221ce8;color:#fff1dc;font-size:14px;font-weight:700;box-shadow:0 4px 14px #19122355}
+#svRoast{position:fixed;inset:auto 0 calc(env(safe-area-inset-bottom,0px) + 12px);margin:0 auto;width:min(400px,calc(100vw - 20px));box-sizing:border-box;max-height:55dvh;overflow:auto;border:1px solid #e5ad6e74;border-radius:19px;padding:14px 15px;background:linear-gradient(150deg,#36251f,#221b20);color:#fff4e5;box-shadow:0 14px 42px #160d1bb0;font:inherit}
+#svRoast::backdrop{background:#120d170b}
+#svRoast header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#svRoast h2{font-size:19px;margin:2px 0 0}
+#svRoast small,#svRoastStatus,#svRoastTime{color:#f0d2b1}
+#svRoastStatus{font-size:13px;margin:10px 0;min-height:1.2em}
+#svRoast button{min-height:42px;border-radius:12px;font-size:14px;border:1px solid #ffd39838;background:#543926;color:#fff3e3;padding:6px 11px}
+#svRoast button:focus-visible,#svSnackOpen:focus-visible{outline:2px solid #ffcf88;outline-offset:2px}
+#svRoastPicks:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#svRoastPicks button{display:flex;align-items:center;gap:6px;text-align:left}
+#svRoastPicks small{margin-left:auto;font-size:11px;white-space:nowrap}
+#svRoastCook:not([hidden]){display:flex;align-items:center;gap:10px;margin:8px 0 3px}
+#svRoastMeter{flex:1;min-width:0;height:9px;accent-color:#ffba67}
+#svRoastTime{min-width:3em;text-align:right;font-size:12px}
+#svRoastNext{width:100%;margin-top:2px;background:#ffc37d!important;color:#372018!important;font-weight:800}
+#svRoast [hidden],#svSnackOpen[hidden]{display:none!important}
+body:has(#svRoast[open]) :is(#top,#act,#svSnackOpen,#joy,#dock,#jb,#snowThrow){visibility:hidden}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
@@ -259,7 +277,7 @@ body:has(#svSut[open]){touch-action:auto}
 <div id="worldPlaces"></div><button class="sel" id="worldClose">지도 닫기</button></div></div>
 <div id="joy"><div id="knob"></div></div>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
-<button id="act"></button><button class="g" id="snowThrow" aria-label="눈덩이 던지기">❄️<small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
+<button id="act"></button><button id="svSnackOpen" type="button" hidden>🍠 모닥불 간식</button><button class="g" id="snowThrow" aria-label="눈덩이 던지기">❄️<small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
 <div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
 <div class="p g" id="bellp"></div>
 
@@ -327,6 +345,16 @@ body:has(#svSut[open]){touch-action:auto}
  <p>땡잡이는 1~9땡, 암행어사는 13·18광땡을 잡아요. 장땡·38광땡은 해당되지 않아요. 구사 재경기 룰은 이번 버전에선 꺼져 있어요.</p>
  <p>한 장씩 두 라운드, 차례당 20초예요. 체크는 걸린 금액이 없을 때 추가 베팅 없이 넘기기, 콜은 상대가 건 금액 맞추기예요. 하프·따당은 올리기, 다이는 포기예요. 동점이면 판돈을 유지하고 새 패를 받아요.</p>
  <p>섯다방 안에서만 쓰는 무료 눈꽃이에요. 결제·환전·아이템 교환은 없어요.</p></details>
+</dialog>
+<dialog id="svRoast" aria-labelledby="svRoastTitle">
+ <header><div><small>모닥불 쉼터</small><h2 id="svRoastTitle">불 앞에서 한입</h2></div><button type="button" id="svRoastClose" aria-label="모닥불 간식 닫기" autofocus>닫기</button></header>
+ <p id="svRoastStatus" role="status">불에 올릴 간식을 골라 주세요.</p>
+ <div id="svRoastPicks">
+  <button type="button" data-roast="potato"><span aria-hidden="true">🍠</span><strong>고구마</strong><small>10초</small></button>
+  <button type="button" data-roast="mallow"><span aria-hidden="true">🍡</span><strong>마시멜로</strong><small>6초</small></button>
+ </div>
+ <div id="svRoastCook" hidden><progress id="svRoastMeter" max="100" aria-label="굽기 진행률"></progress><span id="svRoastTime"></span></div>
+ <button type="button" id="svRoastNext" hidden>꺼내기</button>
 </dialog>
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
  <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
@@ -1486,7 +1514,7 @@ const rd=buildChar(1);rd.scale.setScalar(1.25);rd.position.set(38.5,0,27.5);rd.r
 // 플레이어
 const STORY_SPAWN={x:-28.5,z:11.4,yaw:.16,pitch:.57,distance:16.5};
 const players=new Map();let me={c:0,n:'',x:STORY_SPAWN.x,z:STORY_SPAWN.z,y:0,gy:0,ry:.78,e:-1,et:0,eT:0,sit:0,ride:null,moving:0};
-function mk(c,n){const g=buildChar(c),nm=tsp(n||'?',{f:'bold 30px sans-serif',bg:'rgba(10,16,50,.6)',sx:3.3,h:58,w:256});nm.position.y=4.5;g.add(nm);const bu=new T.Group();g.add(bu);g.userData.bu=bu;scene.add(g);return g}
+function mk(c,n){const g=buildChar(c),nm=tsp(n||'?',{f:'bold 30px sans-serif',bg:'rgba(10,16,50,.6)',sx:3.3,h:58,w:256});nm.position.y=4.5;g.add(nm);g.userData.nickname=nm;const bu=new T.Group();g.add(bu);g.userData.bu=bu;scene.add(g);return g}
 function say(pl,t,y,sx){const bu=pl.g.userData.bu;bu.clear();const s=tsp(t.slice(0,28),{f:'bold 32px sans-serif',c:'#223',bg:'#fff',w:512,h:96,sx:sx||9});s.position.y=y||6.8;bu.add(s);pl.sayT=Date.now()+4000}
 function setChar(o,c,n){if(o.g&&o.cc===c&&o.nn===n)return;o.cc=c;o.nn=n;if(o.g)scene.remove(o.g);o.g=mk(c,n)}
 setChar(me,0,'');
@@ -1742,7 +1770,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo'].some(id=>$(id).style.display==='flex');
+ return started&&!$('svRoast').open&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -2408,6 +2436,133 @@ for(let i=0;i<8;i++){const a=i*PI/4+.4,x=-42+Math.cos(a)*6.5,z=28+Math.sin(a)*6.
 for(const x of [-50,-34]){add(scene,new T.CylinderGeometry(.13,.2,3.6,6),timber,x,1.8,28);add(scene,new T.BoxGeometry(.7,.85,.7),warmLamp,x,3.7,28);const h=gl(0xffa45b,6,.65);h.position.set(x,3.7,28);scene.add(h)}
 for(let i=0;i<12;i++){const a=i*PI/6,r=29,x=Math.cos(a)*r,z=Math.sin(a)*r;add(scene,new T.CylinderGeometry(.16,.25,4,8),timber,x,2,z);add(scene,new T.BoxGeometry(.85,1,.85),warmLamp,x,4,z);const h=gl(0xffb36b,5,.45);h.position.set(x,4,z);scene.add(h)}
 const campSign=signTag('모닥불 쉼터',{reach:83,h:1.88});campSign.position.set(-42,4.8,36);scene.add(campSign);
+
+// A personal campfire snack: no inventory, account, or room writes.
+const campSnack=(()=>{
+ const dialog=$('svRoast'),opener=$('svSnackOpen'),read=$('svRoastStatus'),picks=$('svRoastPicks'),cook=$('svRoastCook'),meter=$('svRoastMeter'),time=$('svRoastTime'),next=$('svRoastNext');
+ const foodData={potato:{name:'고구마',emoji:'🍠',ms:10000},mallow:{name:'마시멜로',emoji:'🍡',ms:6000}};
+ const frameMat=mat(0x4a3b39,{emissive:0x2e160c}),ringMat=mat(0x784937,{emissive:0x401a07}),wood=mat(0x9c6034,{emissive:0x321508});
+ const tray=new T.Group();tray.name='camp-snack-grill';tray.position.set(-40.32,1.68,28.13);scene.add(tray);
+ add(tray,new T.TorusGeometry(.82,.055,7,24),ringMat).rotation.x=PI/2;
+ for(let j=-3;j<=3;j++){const x=j*.205;add(tray,new T.BoxGeometry(.045,.055,2*Math.sqrt(.82*.82-x*x)),frameMat,x,0,0);}
+ for(const [x,z] of [[.5,.48],[.5,-.48],[-.59,0]]){
+  add(tray,new T.CylinderGeometry(.062,.095,1.64,7),frameMat,x,-.82,z).rotation.z=x*.26;
+ }
+ const seed=(i)=>((Math.sin(i*12.9898+10)*43758.5453)%1+1)%1;
+ const potatoMap=ctex(128,64,g=>{
+  const p=g.createLinearGradient(0,0,0,64);p.addColorStop(0,'#452032');p.addColorStop(.36,'#773442');p.addColorStop(.63,'#9f5845');p.addColorStop(1,'#46212a');g.fillStyle=p;g.fillRect(0,0,128,64);
+  for(let i=0;i<325;i++){const x=seed(i*4)*128,y=seed(i*4+1)*64;g.beginPath();g.ellipse(x,y,.55+seed(i*4+2)*1.5,.23+seed(i*4+3)*.55,.5,0,PI*2);g.fillStyle=i%3?'#2f132d67':'#dda17063';g.fill();}
+ });
+ const skins=mat(0xffffff,{map:potatoMap,emissive:0x391217}),foil=new T.MeshPhongMaterial({color:0xaaa2ad,emissive:0x33231d,shininess:27,flatShading:true});
+ const flesh=mat(0xffba59,{emissive:0x8e3612}),toastM=mat(0xfff0d9,{emissive:0x3a271c});
+ const potato=new T.Group(),mallow=new T.Group();
+ potato.name='camp-roasted-sweet-potato';mallow.name='camp-roasted-marshmallow';
+ const wrap=add(potato,new T.IcosahedronGeometry(1,1),foil,-.02,-.095,0);wrap.scale.set(.72,.27,.34);
+ const yam=add(potato,new T.SphereGeometry(1,18,12),skins,-.03,.044,0);yam.scale.set(.72,.265,.31);yam.rotation.z=.09;
+ const gold=add(potato,new T.SphereGeometry(1,16,10),flesh,.26,.096,0);gold.scale.set(.23,.205,.239);gold.visible=false;
+ const split=add(potato,new T.SphereGeometry(1,14,10),flesh,.01,.262,.02);split.scale.set(.345,.037,.095);split.rotation.y=.13;split.visible=false;
+ const skewer=add(mallow,new T.CylinderGeometry(.025,.041,1.78,7),wood,.35,.01,0);skewer.rotation.z=PI/2;
+ const sugar=add(mallow,new T.LatheGeometry([
+  new T.Vector2(0,-.30),new T.Vector2(.20,-.30),new T.Vector2(.257,-.274),new T.Vector2(.285,-.217),
+  new T.Vector2(.285,.217),new T.Vector2(.257,.274),new T.Vector2(.20,.30),new T.Vector2(0,.30)
+ ],20),toastM,-.25,0,0);sugar.rotation.z=PI/2;
+ // A few irregular caramel spots appear as the marshmallow toasts.
+ const scorch=mat(0x80422e,{emissive:0x2b0e05});
+ const spots=[];
+ for(let j=0;j<7;j++){const a=seed(j*7+5)*PI*2,r=.284;const fleck=add(mallow,new T.SphereGeometry(1,8,5),scorch,-.41+seed(j*3)*.31,Math.cos(a)*r,Math.sin(a)*r);fleck.scale.set(.055+seed(j*3+2)*.075,.015,.055);fleck.rotation.x=a;spots.push(fleck);}
+ const models={potato,mallow};
+ for(const food of Object.values(models)){food.visible=false;scene.add(food);}
+ const raw=new T.Color(0xfff6e6),done=new T.Color(0xd5884a);
+ let kind='',phase='pick',at=0,lastBeat=-1,holding=null,eaten='',rafFocus=0;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const clamp=T.MathUtils.clamp;
+ function eligible(){
+  return started&&inside===null&&!treeView&&!zen&&!attraction&&!liftRide&&!me.ride&&(me.jh||0)<.12&&Math.hypot(me.x+42,me.z-28)<11&&
+   !$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','gear','rewards','photo'].some(id=>$(id).style.display==='flex');
+ }
+ function label(){
+  const name=foodData[kind]?.name;
+  picks.hidden=phase!=='pick';cook.hidden=phase!=='roast';next.hidden=phase!=='ready'&&phase!=='hold';
+  const title=phase==='roast'?name+' 굽는 중이에요.':phase==='ready'?'노릇노릇! 이제 꺼내도 좋아요.':phase==='hold'?'따끈할 때 한입 먹어볼까요?':phase==='eat'?'냠! 따뜻한 한입.':eaten?eaten+' 맛있게 잘 먹었어요.':'불에 올릴 간식을 골라 주세요.';
+  if(read.textContent!==title)read.textContent=title;
+  if(phase==='ready'||phase==='hold')next.textContent=phase==='ready'?'불에서 꺼내기':name+' 먹기';
+  opener.textContent=phase==='ready'?'🔥 간식 다 구워졌어요':phase==='roast'?'🍠 간식 굽는 중':'🍠 모닥불 간식';
+ }
+ function bring(f){
+  const body=me.g?.userData.b;if(!body)return;
+  if(f.parent!==body)body.add(f);
+  f.scale.setScalar(.75);f.rotation.set(0,0,-.12);
+  f.position.set(.8,1.62,.68);holding=f;
+ }
+ function choose(k){
+  if(!dialog.open||phase!=='pick'||!foodData[k])return;
+  kind=k;eaten='';phase='roast';at=performance.now();lastBeat=-1;meter.value=0;time.textContent=foodData[k].ms/1000+'초';
+  const f=models[k];scene.add(f);f.visible=true;f.position.set(-40.32,2,28.13);f.rotation.set(0,.5,0);f.scale.setScalar(1.1);
+  gold.visible=split.visible=false;spots.forEach(s=>s.visible=false);toastM.color.copy(raw);label();
+  if(rafFocus)cancelAnimationFrame(rafFocus);rafFocus=requestAnimationFrame(()=>$('svRoastClose').focus());
+ }
+ function advance(){
+  if(!dialog.open)return;
+  if(phase==='ready'){phase='hold';gold.visible=kind==='potato';bring(models[kind]);label();return;}
+  if(phase!=='hold')return;
+  phase='eat';at=performance.now();label();$('svRoastClose').focus();
+ }
+ function pose(){
+  const f=models[kind];if(!f||phase!=='hold'&&phase!=='eat')return;
+  bring(f);
+  if(!holding)return;
+  const s=phase==='eat'?clamp((performance.now()-at)/900,0,1):0;
+  const bite=reduce.matches?(s>0?.88:0):Math.sin(Math.min(1,s*1.4)*PI/2);
+  f.position.set(.81-.63*bite,1.60+.35*bite,.7+.12*bite);
+  f.scale.setScalar(.71*(1-.99*Math.max(0,(s-.63)/.37)));
+  if(!reduce.matches&&me.c<2){
+   const arm=me.g.userData.story.arms[1];
+   arm.rotation.x=-1.13-.70*bite;arm.rotation.z=-.35-.32*bite;
+  }
+ }
+ function step(now,t){
+  const show=eligible();
+  if(dialog.open&&!show)dialog.close();
+  if(opener.hidden!==!show)opener.hidden=!show;
+  if(phase==='roast'){
+   const ms=foodData[kind].ms,s=clamp((now-at)/ms,0,1),f=models[kind],left=Math.ceil((1-s)*ms/1000);
+   if(kind==='mallow'){toastM.color.copy(raw).lerp(done,s);spots.forEach((o,i)=>o.visible=s>.37+i*.074);}
+   else{split.visible=s>.5;split.scale.y=.04+s*.039;}
+   f.rotation.y=.42+(reduce.matches?0:Math.sin(t*1.4)*.16);
+   meter.value=Math.round(s*100);if(left!==lastBeat){lastBeat=left;time.textContent=left+'초';}
+   if(s===1){phase='ready';label();}
+  }else if(phase==='eat'&&now-at>=920){
+   const f=models[kind];f.visible=false;scene.add(f);holding=null;eaten=foodData[kind].name;
+   if(!reduce.matches)floater('💛',me.x,me.y+4.75,me.z);
+   kind='';phase='pick';label();
+  }
+ }
+ function view(){
+  if(phase==='hold'||phase==='eat'){
+   const yaw=me.ry+.52,d=cam.aspect<.8?7.8:6.4;
+   cam.position.set(me.x+Math.sin(yaw)*d,4.25,me.z+Math.cos(yaw)*d);
+   cam.lookAt(me.x,1.7,me.z);
+  }else{
+   cam.position.set(-35.4,4.5,32.95);cam.lookAt(-40.55,1.85,28.25);
+  }
+ }
+ opener.onclick=()=>{
+  if(!eligible()||dialog.open)return;
+  Object.keys(keys).forEach(k=>keys[k]=0);releaseJump();jx=jz=0;
+  label();dialog.showModal();
+ };
+ $('svRoastClose').onclick=()=>dialog.close();
+ picks.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.roast));
+ next.onclick=advance;
+ addEventListener('keydown',e=>{if(dialog.open)e.stopImmediatePropagation();},true);
+ function conceal(){
+  if(!dialog.open||!me.g)return null;
+  const target=phase==='hold'||phase==='eat'?me.g.userData.nickname:me.g;
+  if(!target?.visible)return null;
+  target.visible=false;return target;
+ }
+ return {step,pose,view,conceal,open:()=>dialog.open};
+})();
 
 cols.push([0,0,2.55]);
 nightAir.light(-42,28,{r:11.5,s:.47,color:0xff9a62,h:1.6,ratio:.91});
@@ -3981,7 +4136,7 @@ g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry
 const cabinLook31=new T.Vector3();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if(pvR&&$('intro').style.display!=='none'){pvR.render(pvS,pvC);if(pvG)pvG.rotation.y+=dt*1.2}
-let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(sutda.open()||['worldMap','chat','vMenu','onlineList','wish'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
 me.moving=0;
 if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3.10;me.gy=me.y;me.ry=PI;liftModelAt(occupiedLift,p,Math.sin(t*2.1)*.023);if(f>=1){liftRide=null;occupiedLift.visible=false;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){
 const R=me.ride,k=me.gear|0,steering=-ix,brake=Math.max(0,-iz);
@@ -4009,7 +4164,7 @@ me.ry+=ang(me.ry,Math.atan2(dx,dz))*Math.min(1,dt*12);me.moving=1}
 if(inside!==null){const r=rooms[inside];me.x=Math.max(r.x-9,Math.min(r.x+9,me.x));me.z=Math.max(-8,Math.min(9,me.z))}const rr=Math.hypot(me.x,me.z);if(inside===null&&rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr}
 if(jumpHeld&&me.jh>0&&[5,8,9].includes(equipped)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);me.x+=Math.sin(me.ry)*14*dt;me.z+=Math.cos(me.ry)*14*dt;me.jv=0;}}else if(me.glideUsed){me.glide=0;}cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});if(me.jh>0){me.jv-=32*dt;me.jh+=me.jv*dt;if(me.jh>5){me.jh=5;me.jv=Math.min(0,me.jv);}if(me.jh<=0){me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),(me.gy||0)+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=groundY(me.x,me.z,inside===null?(me.gy||0):undefined);me.y=me.gy+(me.jh||0)}
-if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide)winterLook.stepPrints(me);anim(me,t,Date.now());
+if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide)winterLook.stepPrints(me);anim(me,t,Date.now());if(started){campSnack.step(now,t);campSnack.pose();}
 const peerTypingNow=chatServerNow();
 players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now());drawPeerTyping(p,t,peerTypingNow)});
 renderTypingList(peerTypingNow,now);
@@ -4035,7 +4190,7 @@ if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h
  if(r.fireGlow)r.fireGlow.material.opacity=.59+.085*Math.sin(t*12)+.035*Math.sin(t*19);
  const v=cameraCloseup(),mix=T.MathUtils.lerp;
  cam.lookAt(mix(e-1.04-side*2.2,me.x,v),mix(2.48+Math.min(1,me.y*.11),me.y+1.9,v),mix(Math.max(-7.6,Math.min(-2.7,me.z-8.9)),me.z,v));
-}else if(villageWorld.view){const v=villageWorld.view;cam.position.set(...v.p);cam.lookAt(...v.t)}else if(window.__svCam){const v=window.__svCam;cam.position.set(v.p[0],v.p[1],v.p[2]);cam.lookAt(v.t[0],v.t[1],v.t[2])}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
+}else if(campSnack.open()){campSnack.view();}else if(villageWorld.view){const v=villageWorld.view;cam.position.set(...v.p);cam.lookAt(...v.t)}else if(window.__svCam){const v=window.__svCam;cam.position.set(v.p[0],v.p[1],v.p[2]);cam.lookAt(v.t[0],v.t[1],v.t[2])}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
  const p=Math.max(-.61,Math.min(.82,cp)),d=Math.max(10,Math.min(20,dist));
  cam.position.set(me.x+Math.sin(cy)*Math.cos(p)*d,me.y+3.8+Math.sin(p)*d,me.z+Math.cos(cy)*Math.cos(p)*d);
  cam.lookAt(me.x,me.y+1.9+Math.max(0,-p)*14,me.z);
@@ -4067,7 +4222,7 @@ if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h
 updateSignTags();
 nightAir.step(t,inside!==null);
 sm.rotation.y=Math.atan2(cam.position.x,cam.position.z)+.075*Math.sin(t*.85);
-ren.render(scene,cam);if(started&&now-lastP>120){lastP=now;sync()}}
+{const obscuring=campSnack.conceal();try{ren.render(scene,cam);}finally{if(obscuring)obscuring.visible=true;}}if(started&&now-lastP>120){lastP=now;sync()}}
 requestAnimationFrame(frame);
 const devButton=$('devLogin');
 function setDevMode(allowed){
