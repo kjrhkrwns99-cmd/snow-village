@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V35</title>
-<meta name="snow-village-build" content="noel-table-v35">
+<title>스노우 빌리지 V36</title>
+<meta name="snow-village-build" content="wardrobe-fit-v36">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1110,7 +1110,7 @@ const winterLook=(()=>{
    }
    g.add(flecks);
   }
-  return {eyes,arms,head:hd};
+  return {eyes,arms,head:hd,cap};
  }
  function snowman(x,z,scale,yaw){
   const g=new T.Group();g.position.set(x,groundY(x,z),z);g.scale.setScalar(scale);scene.add(g);
@@ -1140,7 +1140,7 @@ const winterLook=(()=>{
     const form=snowyBody(b,false);
     const sh=patch(g,shadeM,0,.024,0,3.04,2.40),cast=patch(g,shadeM,1.36,.022,-.81,5.03,2.0);cast.rotation.z=-.57;
     sh.visible=cast.visible=false;
-    g.userData.arm=form.arms[0];g.userData.story={legs:[],arms:form.arms,eyes:form.eyes,sh,cast};return g;
+    g.userData.arm=form.arms[0];g.userData.outfit={kind,cap:form.cap,hand:form.arms[1]};g.userData.story={legs:[],arms:form.arms,eyes:form.eyes,sh,cast};return g;
    }
    const legs=[],arms=[],eyes=[];const isDeer=kind===1;
    const outer=isDeer?cocoa:coat;
@@ -1178,15 +1178,17 @@ const winterLook=(()=>{
    if(isDeer){blob(head,fleece,0,-.165,.584,.32,.214,.24);blob(head,clayRed,0,-.083,.803,.145,.12,.116);}
    else blob(head,peach,0,-.052,.685,.123,.112,.121);
    for(let i=-2;i<=2;i++)blob(head,ink,i*.045,-.245+.014*Math.abs(i),.646+(isDeer?.091:0),.024,.018,.022);
-   mesh(b,torus(.523,.124),scarf,0,1.83,0,1.14,1,1).rotation.x=PI/2;
-   blob(b,scarf,.31,1.54,.49,.187,.341,.108).rotation.z=.24;
+   const scarfBase=new T.Group();b.add(scarfBase);
+   mesh(scarfBase,torus(.523,.124),scarf,0,1.83,0,1.14,1,1).rotation.x=PI/2;
+   blob(scarfBase,scarf,.31,1.54,.49,.187,.341,.108).rotation.z=.24;
    const hatRoot=new T.Group();hatRoot.position.set(0,.49,0);hatRoot.rotation.z=-.19;head.add(hatRoot);
    blob(hatRoot,capMat,0,.245,-.049,.849,.568,.705);
    mesh(hatRoot,torus(.730,.103),fleece,0,.045,0,1.03,.85,1).rotation.x=PI/2;
    blob(hatRoot,fleece,.015,.848,-.08,.226,.20,.209);
+   const antlers=new T.Group();head.add(antlers);
    if(isDeer)for(const side of [-1,1]){
-    const a=mesh(head,new T.CylinderGeometry(.055,.085,.67,8),chestnut,side*.56,.88,-.09);a.rotation.z=-side*.40;
-    mesh(head,new T.CylinderGeometry(.048,.051,.32,8),chestnut,side*.72,.95,-.07).rotation.z=-side*.92;
+    const a=mesh(antlers,new T.CylinderGeometry(.055,.085,.67,8),chestnut,side*.56,.88,-.09);a.rotation.z=-side*.40;
+    mesh(antlers,new T.CylinderGeometry(.048,.051,.32,8),chestnut,side*.72,.95,-.07).rotation.z=-side*.92;
    }
    for(const side of [-1,1]){
     const arm=new T.Group();arm.position.set(side*.67,1.50,.01);b.add(arm);arms.push(arm);
@@ -1196,7 +1198,7 @@ const winterLook=(()=>{
    const sh=patch(g,shadeM,0,.024,0,2.85,2.14);
    const cast=patch(g,shadeM,1.36,.022,-.81,5.16,1.94);cast.rotation.z=-.57;
    sh.visible=cast.visible=false;
-   g.userData.arm=arms[0];g.userData.story={legs,arms,eyes,sh,cast};return g;
+   g.userData.arm=arms[0];g.userData.outfit={kind,cap:hatRoot,scarf:scarfBase,antlers,hand:arms[1]};g.userData.story={legs,arms,eyes,sh,cast};return g;
  }
  return {chalet,storyLane,actor,snowman,pines,stepPrints};
 })();
@@ -2543,14 +2545,122 @@ let devMode=false,devAuth=null,normalEquip=equipped;
 function rewardUI(){ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||owned.includes(i));const list=$('rewardItems');list.textContent='';for(const i of (devMode?rewardCatalog.map((_,i)=>i):owned)){if(!rewardCatalog[i]||(!devMode&&rewardCatalog[i].dev))continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설','개발자 전용'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;if(!devMode)saveRewards();sync(true);rewardUI()};list.append(b)}}
 $('gc').onclick=()=>{rewardUI();$('rewards').style.display='flex'};$('rewardClose').onclick=()=>$('rewards').style.display='none';
 $('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r).length})).filter(v=>!rewardCatalog[v.i].dev&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);equipped=pick.i;me.reward=equipped;localStorage.setItem(gday+'_claimed','1');saveRewards();sync(true);ring(7);toast('🎁 '+rewardCatalog[equipped].n+' 획득!');rewardUI()};
-function showReward(pl,t){const g=pl.g,k=pl.reward??-1;if(g.userData.rewardKey!==k){if(g.userData.rewardMesh)g.remove(g.userData.rewardMesh);g.userData.rewardKey=k;const a=new T.Group();g.userData.rewardMesh=a;g.add(a);if(k===0){add(a,new T.ConeGeometry(.85,1.2,12),mat(0xc83343),0,4.2,0);add(a,new T.SphereGeometry(.2,8,8),mat(0xffffff),0,4.85,0)}if(k===1)add(a,new T.TorusGeometry(.7,.18,8,16),mat(0xd75c80),0,2.8,0).rotation.x=PI/2;if(k===2||k===4){for(let i=0;i<7;i++){const th=i*PI*2/7;add(a,new T.ConeGeometry(.18,.65,6),mb(k===4?0xffcc45:0xa5eaff),Math.cos(th)*.7,4.2,Math.sin(th)*.7)}}if(k===3)add(a,new T.TorusGeometry(.95,.07,8,24),mb(0xffdf83),0,4.7,0).rotation.x=PI/2;if(k===5)for(const s of [-1,1]){const w=add(a,new T.SphereGeometry(1,12,10),new T.MeshBasicMaterial({color:s===1?0x9de8ff:0xc3a0ff,transparent:true,opacity:.7}),s*1.05,2.8,-.7);w.scale.set(.75,1.45,.15);w.rotation.z=s*.5 }
- if(k===6){for(const side of [-1,1]){const m=mat(0x9a6338);for(let j=0;j<3;j++){const h=add(a,new T.CylinderGeometry(.09,.16,.85,7),m,side*(.65+j*.23),4.3+j*.48,0);h.rotation.z=-side*.4;}}}
- if(k===7){add(a,new T.CylinderGeometry(.09,.13,2.8,8),mat(0xc99a43),1.25,2,0);add(a,new T.OctahedronGeometry(.48),mb(0xffdf85),1.25,3.65,0);}
- if(k===8||k===9){for(const side of [-1,1])for(let j=0;j<8;j++){const c=k===8?0xb6eaff:new T.Color().setHSL(j/8,.85,.65);const w=add(a,new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.82}),side*(.8+j*.22),2.7+j*.13,-.85);w.scale.set(.27,1.1+j*.08,.13);w.rotation.z=-side*(.25+j*.09);}}
- if(k===10){add(a,new T.TorusGeometry(.8,.14,8,24),mb(0xffce55),0,4.15,0).rotation.x=PI/2;for(let j=0;j<9;j++){const q=j*PI*2/9;add(a,new T.ConeGeometry(.23,j%2?.75:1.15,8),mat(0xffbf35),Math.cos(q)*.77,4.55,Math.sin(q)*.77);}const l=gl(0xffc85a,4,.65);l.position.y=4.8;a.add(l);}
- if(k===11){for(let j=0;j<12;j++){const q=j*PI*2/12;add(a,new T.OctahedronGeometry(.19),mb(j%2?0xffd77a:0xaeeaff),Math.cos(q)*1.35,4.9,Math.sin(q)*1.35);}add(a,new T.TorusGeometry(1.35,.045,8,32),mb(0xffdf83),0,4.9,0).rotation.x=PI/2;}
- if(k>=9){const l=tsp('DEVELOPER',{w:256,h:64,sx:4,c:'#ffdf80',bg:'#473019'});l.position.y=6.4;a.add(l);}
- }if(k===3||k===5||k===11)g.userData.rewardMesh.position.y=Math.sin(t*2)*.12}
+const wardrobeFit=(()=>{
+ const fleece=mat(0xffead9),wool=mat(0xa72e46,{side:T.DoubleSide}),woven=mat(0xda5366,{side:T.DoubleSide}),thread=mat(0xf4ca85,{side:T.DoubleSide}),plum=mat(0x71263b),red=mat(0xbd253b),bronze=mat(0x8f5739),gold=mat(0xcc932f),ice=mat(0x9fd6f3);
+ const glowBlue=mb(0xb9e7ff),glowGold=mb(0xffdb78);
+ // +Z is front in actor space. Fit the neck, top of head and shoulders independently.
+ const sizes=[
+  {ny:1.77,rx:.646,rz:.518,drop:.65,h:2.87,hr:.73,hz:.87,back:-.47,by:1.87,shoulder:.61},
+  {ny:1.75,rx:.65,rz:.529,drop:.65,h:2.89,hr:.74,hz:.88,back:-.47,by:1.86,shoulder:.62},
+  {ny:1.87,rx:.746,rz:.666,drop:.68,h:3.02,hr:.77,hz:.93,back:-.74,by:1.77,shoulder:.79}
+ ];
+ const ball=(g,m,x,y,z,sx,sy,sz)=>{const o=add(g,new T.SphereGeometry(1,12,8),m,x,y,z);o.scale.set(sx,sy,sz);return o;};
+ function ring(g,m,r,t,y,z=0,scale=1,x=0){const o=add(g,new T.TorusGeometry(r,t,8,36),m,x,y,z);o.rotation.x=PI/2;o.scale.y=scale;return o;}
+ function branch(g,m,A,B,ra,rb){
+  const a=new T.Vector3(...A),b=new T.Vector3(...B),d=b.clone().sub(a);
+  const o=add(g,new T.CylinderGeometry(rb,ra,d.length(),8),m,...a.clone().lerp(b,.5).toArray());
+  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;
+ }
+ function scarf(g,f,kind){
+  ring(g,wool,f.rx,.125,f.ny,0,f.rz/f.rx);
+  ring(g,woven,f.rx+.067,.036,f.ny+.065,0,f.rz/f.rx);
+  ring(g,plum,f.rx+.043,.028,f.ny-.071,0,f.rz/f.rx);
+  const z=f.rz+.078,x=.28;
+  ball(g,woven,x,f.ny-.072,z,.162,.137,.095);
+  for(const side of [-1,1]){
+   const len=f.drop*(side===1?1:.63),w=side===1?.275:.225;
+   const sample=(t,u)=>{
+    const wiggle=Math.sin(t*2.6)*.012;
+    const cx=x+side*(.025+t*.137),cy=f.ny-.155-t*len;
+    const cz=z+.015+Math.sin(t*1.35)*(kind===2?.326:.08)+wiggle;
+    return [cx+u*w*(.88+t*.12),cy+(u*.04)*side,cz+(1-4*u*u)*.023+(side===1?.018:-.025)];
+   };
+   const ribbon=(a,b,m)=>{
+    const pos=[],idx=[];for(let i=0;i<=8;i++)for(const u of [-.5,0,.5])pos.push(...sample(a+(b-a)*i/8,u));
+    for(let i=0;i<8;i++)for(let c=0;c<2;c++){const k=i*3+c;idx.push(k,k+3,k+1,k+1,k+3,k+4);}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();add(g,geo,m);
+   };
+   ribbon(0,.78,wool);ribbon(.78,.815,woven);ribbon(.815,.849,thread);ribbon(.849,1,wool);
+   for(let i=0;i<6;i++){const a=sample(1,(i-2.5)/6);branch(g,woven,a,[a[0]+(i-2.5)*.009,a[1]-.071,a[2]+.012],.014,.009);}
+  }
+ }
+ function hat(g,f){
+  const cap=new T.Group();cap.position.y=f.h;cap.rotation.z=-.105;g.add(cap);
+  ring(cap,fleece,f.hr,.109,0,0,f.hz);
+  const profile=[[.015,.83],[.19,.72],[.32,.55],[.48,.32],[.60,.16],[f.hr,.02],[f.hr*.90,-.05]].reverse().map(v=>new T.Vector2(...v));
+  const h=add(cap,new T.LatheGeometry(profile,26),red);h.scale.z=f.hz;
+  ball(cap,fleece,.015,.87,0,.162,.151,.157);
+ }
+ function crowns(g,f,k){
+  const r=f.hr+(k===10?.07:0),y=f.h+.035,trim=k===2?ice:gold,gem=k===2?glowBlue:glowGold;
+  ring(g,trim,r,.055,y,0,f.hz);ring(g,trim,r*.99,.039,y+.14,0,f.hz);
+  for(let i=0;i<8;i++){
+   const th=(i+.5)*PI/4,x=Math.sin(th)*r,z=Math.cos(th)*r*f.hz,H=(i===7||i===0?1.19:1)*(k===10?.44:.29);
+   const o=add(g,new T.CylinderGeometry(0,.115,H,4),trim,x,y+.11+H*.45,z);o.rotation.y=th;
+   ball(g,gem,x,y+.10+H,z,.041,.056,.041);
+  }
+ }
+ function antlers(g,f){
+  for(const s of [-1,1]){
+   const a=[s*.51,f.h-.04,-.11],b=[s*(f.hr+.055),f.h+.28,-.15],c=[s*(f.hr+.21),f.h+.68,-.15];
+   branch(g,bronze,a,b,.10,.07);branch(g,bronze,b,c,.07,.035);
+   branch(g,bronze,[s*.67,f.h+.18,-.14],[s*.58,f.h+.55,-.155],.058,.029);
+   branch(g,bronze,b,[s*(f.hr+.35),f.h+.44,-.13],.052,.022);
+  }
+ }
+ function wings(g,f,k){
+  const palette=k===9?[0xf3a2be,0xa9d9ff,0xe7d694]:k===8?[0xb9f2ff,0xe7fbff,0x8edbfd]:[0x888efc,0xc99bfd,0x9cdaf4];
+  for(const side of [-1,1]){
+   const group=new T.Group();group.position.set(side*f.shoulder*.55,f.by,f.back);group.rotation.y=side*.23;g.add(group);
+   for(let j=0;j<5;j++){
+    const a=side*(.32+j*.18),b=.40-j*.22;
+    const o=ball(group,mb(palette[j%3],{transparent:true,opacity:.77,depthWrite:false}),a,b,-.115,.23,.64-j*.045,.085);
+    o.rotation.z=-side*(.54+j*.16);
+   }
+  }
+ }
+ function make(g,k,o){
+  const f=sizes[o.kind]||sizes[0];
+  if(k===0)hat(g,f);
+  if(k===1)scarf(g,f,o.kind);
+  if([2,4,10].includes(k))crowns(g,f,k);
+  if(k===3||k===11){
+   const y=f.h+1.13;ring(g,glowGold,k===11?1.01:.83,.048,y);
+   if(k===11)for(let i=0;i<10;i++){const t=i*PI/5;add(g,new T.OctahedronGeometry(.11),glowGold,Math.sin(t)*1.06,y+.23,Math.cos(t)*1.06);}
+  }
+  if([5,8,9].includes(k))wings(g,f,k);
+  if(k===6)antlers(g,f);
+  if(k===7){
+   const x=o.kind===2?.97:.29,y=o.kind===2?.37:-.57,z=.16;
+   branch(g,bronze,[x,y-.75,z],[x+.115,y+.73,z],.047,.05);
+   ring(g,gold,.118,.028,y+.72,z,1,x+.115);
+   add(g,new T.OctahedronGeometry(.25),glowGold,x+.115,y+.95,z);
+  }
+  if(k>=9){const l=tsp('DEVELOPER',{w:256,h:64,sx:3.4,c:'#ffdf80',bg:'#473019'});l.position.y=f.h+1.69;g.add(l);}
+ }
+ return {make};
+})();
+function showReward(pl,t){
+ const g=pl.g,k=pl.reward??-1,o=g.userData.outfit;
+ if(!o)return;
+ if(g.userData.rewardKey!==k){
+  const prev=g.userData.rewardMesh;
+  if(prev){if(prev.parent)prev.parent.remove(prev);prev.traverse(e=>{if(e.isMesh)e.geometry.dispose();else if(e.isSprite){e.material.map?.dispose();e.material.dispose();}});}
+  g.userData.rewardKey=k;g.userData.rewardMesh=null;
+  if(o.scarf)o.scarf.visible=k!==1;
+  if(o.cap)o.cap.visible=![0,2,4,6,10].includes(k);
+  if(o.antlers)o.antlers.visible=k!==6;
+  if(k>=0&&k<rewardCatalog.length){
+   const a=new T.Group();a.name='wardrobe-'+k;
+   (k===7?o.hand:g.userData.b).add(a);g.userData.rewardMesh=a;wardrobeFit.make(a,k,o);
+  }
+ }
+ const a=g.userData.rewardMesh;
+ if(a){
+  if(k===3||k===11)a.position.y=Math.sin(t*2)*.067;
+  if(k===5||k===8||k===9){a.children.slice(0,2).forEach((w,i)=>w.rotation.y=(i?1:-1)*(.28+Math.sin(t*(pl.glide?7:2.5))*(pl.glide?.32:.10)));}
+ }
+}
 
 
 const koreaDay=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
