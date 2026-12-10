@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V52</title>
-<meta name="snow-village-build" content="cinema-jinyoung-v52">
+<title>스노우 빌리지 V53</title>
+<meta name="snow-village-build" content="snow-postcard-v53">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -88,6 +88,21 @@ input::placeholder{color:rgba(255,255,255,.55)}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;transform:translateX(-50%);z-index:7;padding:9px 16px;font-size:14px;display:none}
 #err{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#0b1233;text-align:center;padding:30px;line-height:1.6}
 #ph{max-width:100%;border-radius:12px}
+#svPhotoTools[hidden],#svPhotoCount[hidden],#svPhotoGuide[hidden]{display:none!important}
+#svPhotoTools{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:5;width:min(94vw,420px);padding:10px 11px;border:1px solid #ddbd8480;border-radius:16px;background:#152634f4;color:#fff1d4;box-shadow:0 6px 20px #0c141b61;text-align:center}
+#svPhotoTools p,#photo .photoNote{margin:5px 0 9px;color:#dbe6ea;font-size:12px}
+#svPhotoTools .photoRow,#photo .photoRow{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+#svPhotoTools button,#photo .photoRow :is(button,a){font:inherit;font-size:13px;font-weight:700;border:1px solid #bda77466;border-radius:9px;color:#fff4d8;background:#294252;padding:7px 10px;min-height:38px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#svPhotoTools button[aria-pressed=true],#svPhotoShoot:not(:disabled),#photo #svPhotoSave:not([hidden]){background:#f1d294;color:#253441;border-color:#ffe3a5}
+#svPhotoTools button:disabled{opacity:.55}
+#photo #svPhotoSave[hidden]{display:none}
+#svPhotoCount{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff2cb;font-size:clamp(62px,19vmin,126px);line-height:1;text-shadow:0 3px 14px #101f2c,0 0 35px #151d26;pointer-events:none}
+#svPhotoGuide{position:fixed;inset:13px;z-index:2;border-radius:16px;border:1px solid #ffe5b69c;pointer-events:none}
+#photo .g{max-height:94dvh;touch-action:pan-y;overscroll-behavior:contain}
+#photo #ph{display:block;width:auto;height:auto;max-width:100%;max-height:62dvh;object-fit:contain;margin:auto}
+body:has(#photo[style*="flex"]){touch-action:auto}
+@media(max-height:440px){#svPhotoTools{top:48px}#svPhotoTools p{display:none}#photo #ph{max-height:47dvh}}
+
 #snowThrow{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 166px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:25px;display:grid;place-content:center;line-height:1.1;background:rgba(34,65,104,.8);border:2px solid #b9e8ff}#snowThrow small{font-size:11px}#snowThrow.cool{opacity:.45}#snowHit{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;box-shadow:inset 0 0 65px 20px #d9f5ff}
 #jb::after{content:' ×2';font-size:10px;color:#ffe1a6}/* Lower the HUD contrast against the scene, not the text inside it. */
 :root{--v-ink:#f7f8f5;--v-muted:#b9c9ce;--v-glass:#15232ce8;--v-edge:#b1cbca32;--v-gold:#e8c792;--v-panel:#14242e}
@@ -295,7 +310,7 @@ body:has(#svRoast[open]) :is(#top,#act,#svSnackOpen,#joy,#dock,#jb,#snowThrow){v
  </form>
  <p id="chatSendStatus" role="status"></p>
 </section>
-<div class="g" id="dock"><button id="bv" aria-label="트리 전체 보기" title="트리 전체 보기" aria-pressed="false">🔭</button><button id="be">😀</button><button id="bc" aria-label="방 채팅" aria-expanded="false" aria-controls="chat">💬<span id="chatBadge" hidden></span></button><button id="bb">🔔</button><button id="bp">📷</button><button id="bz">🌙</button></div>
+<div class="g" id="dock"><button id="bv" aria-label="트리 전체 보기" title="트리 전체 보기" aria-pressed="false">🔭</button><button id="be">😀</button><button id="bc" aria-label="방 채팅" aria-expanded="false" aria-controls="chat">💬<span id="chatBadge" hidden></span></button><button id="bb">🔔</button><button id="bp" aria-label="눈꽃 사진관" title="눈꽃 사진관" aria-controls="svPhotoTools" aria-expanded="false">📷</button><button id="bz">🌙</button></div>
 
 <div class="m" id="intro" style="display:flex"><div class="g">
 <h2>❄️ 스노우 빌리지 ❄️</h2>
@@ -318,7 +333,15 @@ body:has(#svRoast[open]) :is(#top,#act,#svSnackOpen,#joy,#dock,#jb,#snowThrow){v
  <p id="onlineSummary"></p><ul id="onlineRows"></ul>
  <button type="button" class="sel" id="onlineClose">닫기</button>
 </div></div>
-<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div><div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><div class="m" id="photo"><div class="g"><h2>📷 기념사진</h2><img id="ph" alt="사진"><div style="font-size:12px;opacity:.7;margin:6px 0">이미지를 길게 눌러 저장할 수 있어요</div><button class="sel" id="px">닫기</button></div></div>
+<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div><div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><section id="svPhotoTools" aria-label="눈꽃 사진관 촬영 설정" hidden>
+ <strong>❄️ 눈꽃 사진관</strong><p>친구와 화면에 들어오게 구도를 잡아 보세요.</p>
+ <div class="photoRow" role="group" aria-label="엽서 액자">
+  <button type="button" data-postcard-frame="snow" aria-pressed="true">눈꽃</button><button type="button" data-postcard-frame="film" aria-pressed="false">필름</button><button type="button" data-postcard-frame="cabin" aria-pressed="false">통나무</button>
+  <button type="button" id="svPhotoShoot">3초 촬영</button><button type="button" id="svPhotoCancel">취소</button>
+ </div>
+</section>
+<div id="svPhotoGuide" hidden></div><div id="svPhotoCount" aria-live="polite" hidden></div>
+<div class="m" id="photo" role="dialog" aria-modal="true" aria-labelledby="svPhotoTitle"><div class="g"><h2 id="svPhotoTitle">📷 눈꽃 엽서</h2><img id="ph" alt="날짜 도장이 찍힌 스노우빌리지 엽서"><p class="photoNote">저장 버튼을 누르거나 이미지를 길게 눌러 보세요.</p><div class="photoRow"><a id="svPhotoSave" hidden download>PNG 저장</a><button type="button" id="svPhotoRetake">다시 찍기</button><button type="button" id="px">닫기</button></div></div></div>
 
 <button id="svSutHint" class="sel" type="button" hidden>🂠 낡은 패 상자 열기</button>
 <dialog id="svSut" aria-labelledby="svSutTitle">
@@ -4148,8 +4171,87 @@ const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기
  rw();$('wish').style.display='flex';
  }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
 let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){me.ride.v+=3.5;me.ride.boost=1.1;return}if(near)near.f()};
-// 사진
-$('bp').onclick=()=>{ren.render(scene,cam);const c=document.createElement('canvas'),s=$('cv');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);const b=c.width*.03;x.lineWidth=b;x.strokeStyle='#fff';x.strokeRect(b/2,b/2,c.width-b,c.height-b);x.fillStyle='rgba(10,16,50,.7)';x.fillRect(0,c.height-b*3.2,c.width,b*3.2);x.fillStyle='#fff';x.font='bold '+b*1.2+'px sans-serif';x.textAlign='center';x.fillText('❄️ 스노우 빌리지 · '+(me.n||'')+' · '+new Date().toLocaleDateString('ko-KR'),c.width/2,c.height-b*1.1);$('ph').src=c.toDataURL('image/png');$('photo').style.display='flex'};$('px').onclick=()=>$('photo').style.display='none';
+// 눈꽃 사진관: 현재 화면의 3D 장면만 캡처하며 서버에 전송하지 않는다.
+(()=>{
+ const button=$('bp'),tools=$('svPhotoTools'),count=$('svPhotoCount'),guide=$('svPhotoGuide'),result=$('photo'),image=$('ph'),save=$('svPhotoSave'),shoot=$('svPhotoShoot');
+ const frames=[...tools.querySelectorAll('[data-postcard-frame]')];
+ const themes={
+  snow:{base:'#eaf4f4',mat:'#ffffff',text:'#20394b',accent:'#4b8391',line:'#6597a4'},
+  film:{base:'#1c252d',mat:'#0b161e',text:'#ffedc8',accent:'#efc888',line:'#dfab66'},
+  cabin:{base:'#b0744d',mat:'#3e261a',text:'#fff3d4',accent:'#fff0c1',line:'#74432e'}
+ };
+ let frame='snow',raf=0,deadline=0,objectURL='',serial=0;
+ const setFrame=(name)=>{if(!themes[name])return;frame=name;frames.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.postcardFrame===name)));};
+ const clearImage=()=>{if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';image.removeAttribute('src');save.removeAttribute('href');save.hidden=true;};
+ function resetTimer(){
+  if(raf)cancelAnimationFrame(raf);raf=0;deadline=0;count.hidden=true;count.textContent='';
+  shoot.disabled=false;frames.forEach(b=>b.disabled=false);
+ }
+ function view(open,focus=true){
+  resetTimer();tools.hidden=guide.hidden=!open;button.setAttribute('aria-expanded',String(open));if(focus)(open?shoot:button).focus({preventScroll:true});
+ }
+ function closeResult(retry){
+  serial++;result.style.display='none';clearImage();view(retry);
+ }
+ function snowflake(x,cx,cy,r){
+  x.beginPath();
+  for(let i=0;i<6;i++){const a=i*Math.PI/3,dx=Math.cos(a),dy=Math.sin(a);x.moveTo(cx,cy);x.lineTo(cx+dx*r,cy+dy*r);
+   for(const b of [-.65,.65]){x.moveTo(cx+dx*r*.72,cy+dy*r*.72);x.lineTo(cx+dx*r*.72-Math.cos(a+b)*r*.29,cy+dy*r*.72-Math.sin(a+b)*r*.29);}}
+  x.stroke();
+ }
+ function capture(now){
+  const source=$('cv'),canvas=document.createElement('canvas'),scale=Math.min(1,1600/(Math.max(source.width,source.height)+Math.min(source.width,source.height)*.23));
+  const bw=Math.round(source.width*scale),bh=Math.round(source.height*scale),u=Math.min(bw,bh),m=Math.round(u*.046),foot=Math.round(u*.17);
+  const w=canvas.width=bw+2*m,h=canvas.height=bh+m+foot;
+  const x=canvas.getContext('2d');if(!x||!w||!h)throw Error('canvas unavailable');
+  const tone=themes[frame];
+  const phase=campSnack.conceal();try{ren.render(scene,cam);x.drawImage(source,m,m,bw,bh);}finally{if(phase)phase.visible=true;}
+  x.fillStyle=tone.base;x.fillRect(0,0,w,m);x.fillRect(0,m,m,bh);x.fillRect(w-m,m,m,bh);x.fillRect(0,h-foot,w,foot);
+  x.strokeStyle=tone.mat;x.lineWidth=Math.max(1,u*.005);x.strokeRect(m,m,bw,bh);
+  if(frame==='film'){
+   x.fillStyle=tone.accent;
+   for(let a=m;a<w-m;a+=u*.064){x.fillRect(a,m*.35,u*.024,m*.24);}
+  }else if(frame==='cabin'){
+   x.strokeStyle=tone.line;x.lineWidth=u*.002;
+   for(let j=0;j<6;j++){let y=h-foot+(j+.5)*foot/6;x.beginPath();for(let a=0;a<=w+5;a+=5){let v=y+Math.sin(a/u*15+j*2)*u*.013+Math.sin(a/u*37)*u*.004;a?x.lineTo(a,v):x.moveTo(a,v);}x.stroke();}
+  }
+  const stamp=u*.046,sx=w-m-stamp*.55,sy=h-foot*.52;
+  x.strokeStyle=tone.accent;x.lineWidth=Math.max(1,u*.002);x.beginPath();x.arc(sx,sy,stamp,0,Math.PI*2);x.stroke();snowflake(x,sx,sy,stamp*.66);
+  if(frame==='snow'){snowflake(x,m*.5,m*.53,m*.32);snowflake(x,w-m*.53,m*.53,m*.32);}
+  const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+  const date=fmt.format(now);
+  x.fillStyle=tone.text;x.textBaseline='middle';x.font='800 '+Math.round(u*.059)+'px system-ui, sans-serif';x.fillText('스노우빌리지',m,h-foot*.66,w-2*m-stamp*2.1);
+  x.font='600 '+Math.round(u*.033)+'px system-ui, sans-serif';x.fillText(date+'  ·  눈꽃 사진관',m,h-foot*.29,w-2*m-stamp*2.1);
+  return canvas;
+ }
+ function done(){
+  const selected=++serial;view(false,false);
+  let canvas;const now=new Date();
+  try{canvas=capture(now);}catch(e){toast('사진을 찍지 못했어요. 다시 시도해 주세요.');view(true);return;}
+  canvas.toBlob(blob=>{
+   if(selected!==serial)return;
+   if(!blob){toast('엽서를 만들지 못했어요. 다시 시도해 주세요.');view(true);return;}
+   clearImage();objectURL=URL.createObjectURL(blob);image.src=objectURL;save.href=objectURL;
+   save.download='스노우빌리지_눈꽃엽서_'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(now)+'.png';
+   save.hidden=false;result.style.display='flex';save.focus({preventScroll:true});
+  },'image/png');
+ }
+ function tick(){
+  if(document.hidden||!cameraInputAllowed()){view(false,false);return;}
+  const s=Math.ceil((deadline-performance.now())/1000);
+  if(s<=0){done();return;}
+  if(count.textContent!==String(s))count.textContent=String(s);
+  raf=requestAnimationFrame(tick);
+ }
+ button.onclick=()=>{if(cameraInputAllowed()){serial++;view(tools.hidden);}};
+ frames.forEach(b=>b.onclick=()=>setFrame(b.dataset.postcardFrame));
+ shoot.onclick=()=>{if(!tools.hidden&&!deadline&&cameraInputAllowed()){deadline=performance.now()+3000;count.hidden=false;shoot.disabled=true;frames.forEach(b=>b.disabled=true);tick();}};
+ $('svPhotoCancel').onclick=()=>{if(deadline){resetTimer();shoot.focus();}else{serial++;view(false);}};
+ $('svPhotoRetake').onclick=()=>closeResult(true);
+ $('px').onclick=()=>closeResult(false);
+ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(result.style.display==='flex')closeResult(false);else if(!tools.hidden){if(deadline)resetTimer();else view(false);}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&deadline)view(false,false);});
+})();
 // 입장 / 미리보기
 let pvR=null,pvG=null,pc=0;const pvS=new T.Scene(),pvC=new T.PerspectiveCamera(40,1,.1,50);
 try{pvR=new T.WebGLRenderer({canvas:$('pv'),alpha:true,antialias:true});pvR.setSize(200,200,false)}catch(e){}
