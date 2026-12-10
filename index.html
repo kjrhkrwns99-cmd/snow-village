@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V54</title>
-<meta name="snow-village-build" content="snow-gifts-v54">
+<title>스노우 빌리지 V55</title>
+<meta name="snow-village-build" content="snow-cap-v55">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1418,17 +1418,27 @@ const winterLook=(()=>{
   }
   geo.computeVertexNormals();return geo;
  };
- const sugarSnow=roughBall(),dome=new T.SphereGeometry(1,32,16,0,PI*2,0,PI*.62);
+ const sugarSnow=roughBall();
  const twigGeo=new T.CylinderGeometry(.65,1,1,8),carrotGeo=new T.LatheGeometry([
   new T.Vector2(0,-.24),new T.Vector2(.148,-.21),new T.Vector2(.156,-.11),
   new T.Vector2(.127,.02),new T.Vector2(.087,.15),new T.Vector2(.04,.28),new T.Vector2(0,.33)
  ],16);
  const coalGeo=new T.IcosahedronGeometry(1,2);
+ // Fit the shell around the actual snowman head, in head-local coordinates.
+ function snowCap(parent,cloth=capCloth,trim=capBand){
+  const cap=new T.Group();cap.name='snowman-fitted-cap';parent.add(cap);
+  const pts=[[0,.294],[.85,.294],[.865,.332],[.847,.427],[.809,.527],[.747,.642],[.659,.756],[.543,.855],[.414,.951],[.279,1.037],[.126,1.107],[.001,1.144]].map(([r,y])=>new T.Vector2(r,y));
+  const crown=mesh(cap,new T.LatheGeometry(pts,36),cloth,0,0,0,1,1,.921);crown.name='snowman-cap-crown';
+  const brim=mesh(cap,new T.TorusGeometry(.837,.109,12,40),trim,0,.315,0,1,.921,1);
+  brim.rotation.x=-PI/2;brim.name='snowman-cap-brim';
+  mesh(cap,new T.SphereGeometry(1,16,12),trim,0,1.184,0,.174,.169,.170);
+  return cap;
+ }
  function snowyBody(b,staticModel){
   const g=new T.Group();b.add(g);
   mesh(g,sugarSnow,snowIce,-.027,.99,0,1.13,1.10,.99);
   const hd=new T.Group();hd.position.set(.05,2.54,.012);hd.rotation.z=-.035;g.add(hd);
-  mesh(hd,sugarSnow,snowIce,0,0,0,.873,.846,.798);
+  mesh(hd,sugarSnow,snowIce,0,0,0,.873,.846,.798).name='snowman-head-shell';
   const eyes=[];
   for(const side of [-1,1]){
    const eye=new T.Group();eye.position.set(side*.288,.116,.756);eye.rotation.y=side*.27;hd.add(eye);eyes.push(eye);
@@ -1446,10 +1456,7 @@ const winterLook=(()=>{
    mesh(hd,coalGeo,coal,i*.122,-.338+.027*i*i,.736-Math.abs(i)*.009,size,size*1.04,size*.58).rotation.z=i*.37;
   }
   if(!staticModel)for(let i=0;i<2;i++)mesh(g,coalGeo,coal,-.025+.044*i,1.31-i*.29,.967+i*.018,.07,.076,.055);
-  const cap=new T.Group();cap.position.set(0,.456,-.016);cap.rotation.z=.096;hd.add(cap);
-  mesh(cap,dome,capCloth,0,-.098,-.02,.858,.68,.802);
-  mesh(cap,torus(.795,.115),capBand,0,-.185,0,1.04,.947,1).rotation.x=-PI/2;
-  mesh(cap,sugarSnow,capBand,.008,.685,-.025,.202,.202,.194);
+  const cap=snowCap(hd);
   const arms=[];
   function stick(arm,a,b,r){
    const A=new T.Vector3(...a),B=new T.Vector3(...b),D=B.clone().sub(A),m=mesh(arm,twigGeo,twigMat,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r,D.length(),r);
@@ -1504,7 +1511,7 @@ const winterLook=(()=>{
     const form=snowyBody(b,false);
     const sh=patch(g,shadeM,0,.024,0,3.04,2.40),cast=patch(g,shadeM,1.36,.022,-.81,5.03,2.0);cast.rotation.z=-.57;
     sh.visible=cast.visible=false;
-    g.userData.arm=form.arms[0];g.userData.outfit={kind,cap:form.cap,hand:form.arms[1]};g.userData.story={legs:[],arms:form.arms,eyes:form.eyes,sh,cast};return g;
+    g.userData.arm=form.arms[0];g.userData.outfit={kind,cap:form.cap,head:form.head,hand:form.arms[1]};g.userData.story={legs:[],arms:form.arms,eyes:form.eyes,sh,cast};return g;
    }
    const legs=[],arms=[],eyes=[];const isDeer=kind===1;
    const outer=isDeer?cocoa:coat;
@@ -1564,7 +1571,7 @@ const winterLook=(()=>{
    sh.visible=cast.visible=false;
    g.userData.arm=arms[0];g.userData.outfit={kind,cap:hatRoot,scarf:scarfBase,antlers,hand:arms[1]};g.userData.story={legs,arms,eyes,sh,cast};return g;
  }
- return {chalet,storyLane,actor,snowman,pines,stepPrints};
+ return {chalet,storyLane,actor,snowman,snowCap,pines,stepPrints};
 })();
 
 function cabin(x,z,ry,name,lamp,idx){
@@ -3783,7 +3790,7 @@ const wardrobeFit=(()=>{
  }
  function make(g,k,o){
   const f=sizes[o.kind]||sizes[0];
-  if(k===0)hat(g,f);
+  if(k===0){if(o.kind===2&&o.head)winterLook.snowCap(g,red,fleece);else hat(g,f);}
   if(k===1)scarf(g,f,o.kind);
   if([2,4,10].includes(k))crowns(g,f,k);
   if(k===3||k===11){
@@ -3814,7 +3821,7 @@ function showReward(pl,t){
   if(o.antlers)o.antlers.visible=k!==6;
   if(k>=0&&k<rewardCatalog.length){
    const a=new T.Group();a.name='wardrobe-'+k;
-   (k===7?o.hand:g.userData.b).add(a);g.userData.rewardMesh=a;wardrobeFit.make(a,k,o);
+   (k===7?o.hand:k===0&&o.kind===2&&o.head?o.head:g.userData.b).add(a);g.userData.rewardMesh=a;wardrobeFit.make(a,k,o);
   }
  }
  const a=g.userData.rewardMesh;
