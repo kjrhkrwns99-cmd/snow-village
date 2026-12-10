@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V50</title>
-<meta name="snow-village-build" content="free-deck-v50">
+<title>스노우 빌리지 V51</title>
+<meta name="snow-village-build" content="free-ramp-v51">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -869,24 +869,30 @@ const spiralWish=(()=>{
  }
  const tx=-Math.sin(tip.a),tz=Math.cos(tip.a),nx=Math.cos(tip.a),nz=Math.sin(tip.a);
  const gate=sample(end-.21),gateAngle=Math.atan2(gate.z-deck.z,gate.x-deck.x);
- function move(x,z,y,side,forward,step,yaw,reverse=false){
+ function move(x,z,y,side,forward,step,look,reverse=false,sky=false){
   const on=surface(x,z,y);
   if(!on)return null;
   const lim=half-.41;
-  if(!on.deck){
-   const offset=Math.hypot(x,z)-on.r;
-   if(reverse){side=-side;forward=-forward;}
-   // Follow the curve along its length; lateral input only moves across the path.
-   const lateral=Math.max(-lim,Math.min(lim,offset+side*step*.74));
-   const r=Math.max(6,on.r+lateral),t=on.t+forward*step/Math.hypot(r,4);
-   if(t>=end){
-    const lead=(t-end)*r;
-    return {x:tip.x+tx*lead+nx*lateral,z:tip.z+tz*lead+nz*lateral,y:peak,arrive:true};
-   }
-   return sample(t,lateral);
-  }
+  // Use exactly the camera's horizontal axes. On the ribbon only the rails constrain motion.
+  const routed=!sky&&!on.deck&&on.y>1.2;
+  const yaw=routed?routeYaw(x,z,look,reverse):look;
   const sn=Math.sin(yaw),cs=Math.cos(yaw);
   const qx=x+(cs*side-sn*forward)*step,qz=z+(-sn*side-cs*forward)*step;
+  if(!on.deck){
+   const a=Math.atan2(qz,qx)-on.a;
+   const t=on.t+Math.atan2(Math.sin(a),Math.cos(a));
+   const radius=Math.hypot(qx,qz);
+   if(t>=end){
+    const lateral=Math.max(-lim,Math.min(lim,radius-tip.r));
+    const lead=(t-end)*radius;
+    return {x:tip.x+tx*lead+nx*lateral,z:tip.z+tz*lead+nz*lateral,y:peak,arrive:true};
+   }
+   const next=sample(t);
+   const lateral=Math.max(-lim,Math.min(lim,radius-next.r));
+   const p=sample(t,lateral);
+   if(routed&&p.y<=1.2)p.groundYaw=yaw;
+   return p;
+  }
   const rd=Math.hypot(qx-deck.x,qz-deck.z),rim=deck.r-.34;
   if(rd<=rim)return {x:qx,z:qz,y:peak};
   const a=Math.atan2(qz-deck.z,qx-deck.x);
@@ -4199,8 +4205,8 @@ let spiralStep=null;
 if(il>.08){
  clearTreeView();me.sit=0;
  const g0=me.gy||0,spd=15*dt,oldX=me.x,oldZ=me.z;
- spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,cy,me.rampReverse):null;
- if(spiralStep){if(spiralStep.arrive){if(!skyV)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit)me.rampReverse=iz>=0;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
+ spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,cy,me.rampReverse,skyV):null;
+ if(spiralStep){if(spiralStep.arrive){if(!skyV)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit&&!skyV)me.rampReverse=(spiralStep.x-oldX)*oldZ-(spiralStep.z-oldZ)*oldX>0; if(spiralStep.groundYaw!==undefined)cy=spiralStep.groundYaw;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
  else{
   const moveYaw=inside===null?cy:(cam.getWorldDirection(cabinLook31),Math.atan2(-cabinLook31.x,-cabinLook31.z));
   const fx=-Math.sin(moveYaw),fz=-Math.cos(moveYaw),rx=Math.cos(moveYaw),rz=-Math.sin(moveYaw);
