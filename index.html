@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V51</title>
-<meta name="snow-village-build" content="free-ramp-v51">
+<title>스노우 빌리지 V52</title>
+<meta name="snow-village-build" content="cinema-jinyoung-v52">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -359,10 +359,10 @@ body:has(#svRoast[open]) :is(#top,#act,#svSnackOpen,#joy,#dock,#jb,#snowThrow){v
 <dialog id="svCinema" aria-labelledby="svCinemaTitle">
  <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
  <div id="svCinemaStage" class="svCinemaStage">
-  <div id="svCinemaCurtain"><strong>오늘의 상영작</strong><p>보고 싶은 영상을 골라 주세요.</p><div class="svCinemaShows"><button id="svPlayCinema" type="button">▶ 카리나 직캠</button><button id="svPlayDor" type="button">▶ 제리타임</button></div><p id="svCinemaMessage" role="status" hidden></p></div>
+  <div id="svCinemaCurtain"><strong>오늘의 상영작</strong><p>보고 싶은 영상을 골라 주세요.</p><div class="svCinemaShows"><button id="svPlayCinema" type="button">▶ 카리나 직캠</button><button id="svPlayDor" type="button">▶ 제리타임</button><button id="svPlayJinyoung" type="button">▶ 생각을 멈추다 보면 · 박진영</button></div><p id="svCinemaMessage" role="status" hidden></p></div>
  </div>
  <div class="svCinemaBottom"><button id="svCinemaWinter" type="button">❄️ 마을 스크린 보기</button><button id="svCinemaBack" type="button" hidden>다른 상영작</button><a id="svCinemaSource" href="https://www.youtube.com/watch?v=0qGNqMTzayc" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 카리나 직캠 ↗</a><a id="svDorSource" href="https://dor.gg/post/juniiiiii/922505" target="_blank" rel="noopener noreferrer">DOR에서 제리타임 원본 ↗</a></div>
- <p>출처: 카리나 직캠 · 걸그룹갤러리(YouTube) / 제리타임 · juniiiiii(DOR).</p>
+ <p>출처: 카리나 직캠 · 걸그룹갤러리(YouTube) / 제리타임 · juniiiiii(DOR) / 생각을 멈추다 보면 · Dive_Nyoung(YouTube).</p>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -3798,7 +3798,7 @@ const villageWorld=(()=>{
  const range=380,seed=i=>{const k=Math.sin(i*53.173+3.173)*23436.322;return k-Math.floor(k);};
  const districts=[
   {id:'plaza',name:'소원 광장',icon:'🎄',x:-28.5,z:11.4,yaw:.16,note:'소원 트리 · 통나무집'},
-  {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'카리나 직캠 · 제리타임 · 겨울 가판대'},
+  {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'카리나 직캠 · 제리타임 · 박진영'},
   {id:'grove',name:'별빛 숲',icon:'🏮',x:-187,z:114,yaw:0,note:'눈길 산책 · 별빛 랜턴'},
   {id:'lake',name:'달빛 호수',icon:'🌙',x:176,z:-93,yaw:-1.5,note:'얼어붙은 호수 · 나무 데크'},
   {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'산맥과 오로라를 보는 자리'}
@@ -3954,7 +3954,7 @@ const villageWorld=(()=>{
  }
  let lastFilm=-1, lastStamp='', lit=true, view=null, takeSeat=false;
  const cinemaDialog=$('svCinema'),cinemaStage=$('svCinemaStage'),cinemaCurtain=$('svCinemaCurtain');
- let cinemaFrame=null;
+ let cinemaFrame=null, cinemaSelection=null;
  function openCinema(){
   if(cinemaDialog.open)return;
   for(const k of Object.keys(keys))delete keys[k];
@@ -3973,20 +3973,26 @@ const villageWorld=(()=>{
   $('svCinemaMessage').hidden=true;
   Music.muteForCinema(false);
  }
- $('svPlayCinema').addEventListener('click',()=>{
+ function playCinemaYoutube(id,title,label,selection){
   if(!cinemaDialog.open||cinemaFrame)return;
+  cinemaSelection=selection;
   const f=document.createElement('iframe');
-  f.title='카리나 KISS N TELL 직캠 · YouTube';
+  f.title=title+' · YouTube';
   f.referrerPolicy='strict-origin-when-cross-origin';
   f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.allowFullscreen=true;
-  f.src='https://www.youtube-nocookie.com/embed/0qGNqMTzayc?autoplay=1&playsinline=1';
+  f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
+  const source=$('svCinemaSource');
+  source.href='https://www.youtube.com/watch?v='+id;source.textContent='YouTube에서 '+label+' ↗';
   Music.muteForCinema(true);
   cinemaCurtain.hidden=true;cinemaFrame=f;cinemaStage.append(f);
   $('svCinemaBack').hidden=false;$('svCinemaSource').hidden=false;$('svDorSource').hidden=true;
- });
+ }
+ $('svPlayCinema').addEventListener('click',()=>playCinemaYoutube('0qGNqMTzayc','카리나 KISS N TELL 직캠','카리나 직캠','svPlayCinema'));
+ $('svPlayJinyoung').addEventListener('click',()=>playCinemaYoutube('7WmQYYHkCqg','생각을 멈추다 보면 · 박진영 part 연속재생','박진영 영상','svPlayJinyoung'));
  $('svPlayDor').addEventListener('click',()=>{
   if(!cinemaDialog.open||cinemaFrame)return;
+  cinemaSelection='svPlayDor';
   const v=document.createElement('video');
   v.controls=true;v.playsInline=true;v.preload='none';
   v.setAttribute('aria-label','제리타임 · juniiiiii (DOR)');
@@ -4004,7 +4010,7 @@ const villageWorld=(()=>{
   v.src='https://media.dor.gg/videos/135114_feed_1796644998.mp4';
   v.play().catch(()=>{});
  });
- $('svCinemaBack').addEventListener('click',()=>{stopCinema();$('svPlayDor').focus();});
+ $('svCinemaBack').addEventListener('click',()=>{const prev=cinemaSelection;stopCinema();if(prev)$(prev).focus();});
  const dismissCinema=()=>{stopCinema();if(cinemaDialog.open)cinemaDialog.close();};
  $('svCinemaClose').addEventListener('click',dismissCinema);
  $('svCinemaWinter').addEventListener('click',dismissCinema);
