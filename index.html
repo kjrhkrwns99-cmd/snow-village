@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V56</title>
-<meta name="snow-village-build" content="snow-gift-flake-v56">
+<title>스노우 빌리지 V57</title>
+<meta name="snow-village-build" content="snow-gift-flake-v57">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -359,7 +359,8 @@ body:has(#svRoast[open]) :is(#top,#act,#svSnackOpen,#joy,#dock,#jb,#snowThrow){v
  <p id="onlineSummary"></p><ul id="onlineRows"></ul>
  <button type="button" class="sel" id="onlineClose">닫기</button>
 </div></div>
-<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div><div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><section id="svPhotoTools" aria-label="눈꽃 사진관 촬영 설정" hidden>
+<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div>
+<div class="m" id="fishModal"><div class="g"><h2>🎣 빙어낚시</h2><p id="fishStatus">얼음 구멍 앞에서 낚싯대를 드리워요. 입질이 오면 바로 당기세요!</p><div id="fishBobber" style="font-size:44px;text-align:center;padding:8px 0">🎣</div><p id="fishDex" style="color:#ffe8bb;font-size:13px"></p><button class="go" id="fishCast">🎣 낚시 시작</button><button class="sel" id="fishClose">닫기</button></div></div><div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><section id="svPhotoTools" aria-label="눈꽃 사진관 촬영 설정" hidden>
  <strong>❄️ 눈꽃 사진관</strong><p>친구와 화면에 들어오게 구도를 잡아 보세요.</p>
  <div class="photoRow" role="group" aria-label="엽서 액자">
   <button type="button" data-postcard-frame="snow" aria-pressed="true">눈꽃</button><button type="button" data-postcard-frame="film" aria-pressed="false">필름</button><button type="button" data-postcard-frame="cabin" aria-pressed="false">통나무</button>
@@ -513,6 +514,10 @@ function updateSignTags(){
 
 // 썰매 언덕(슬로프) 정의 — 정상 평지 + 긴 활강로
 const SL={x:-82,hw:25,plat:-164,top:-137,bot:78,H:82};SL.run=SL.bot-SL.top;
+// 얼음 호수 (확장: 가로 반지름 65→95, 세로 반지름 32→48)
+const LAKE={x:114,z:-105,rx:95,rz:48};
+// 빙어낚시 구멍 위치 (호수 안)
+const FISH_HOLES=[[95,-95],[135,-118],[105,-128]];
 const SLOPE=Math.atan2(SL.H,SL.run);
 // ===== 썰매 3종 (캐릭터별) =====
 const sledPal=[
@@ -566,6 +571,33 @@ function buildSled(ch){
  // 바닥 그림자 (눈 위에 살포시 앉은 느낌)
  const shd=new T.Mesh(new T.CircleGeometry(3.05,22),new T.MeshBasicMaterial({color:0x1d2b55,transparent:true,opacity:.16,depthWrite:false}));
  shd.rotation.x=-PI/2;shd.position.set(0,.07,-.2);shd.scale.set(1.16,1.02,1);g.add(shd);
+ return g;
+}
+
+// ===== 얼음 호수 전용 · 한국 전통 나무 썰매 =====
+function buildIceSled(){
+ const g=new T.Group();
+ const woodM=mat(0x8a5a34),woodD=mat(0x6b4426),woodL=mat(0xb98a56),ropeM=mat(0xd9c49a);
+ // 길게 휘어 올라간 나무 날 2줄 (전통 썰매의 앞코)
+ const RP=[[.25,-3.6],[.14,-3.0],[.12,-1.6],[.12,.8],[.3,2.5],[.9,3.2],[1.7,3.45]];
+ [-1.35,1.35].forEach(x=>{
+  g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(RP.map(p=>new T.Vector3(x,p[0],p[1]))),40,.17,8,false),woodD));
+  add(g,new T.CylinderGeometry(.06,.07,.7,6),woodD,x,.62,-1.6);
+  add(g,new T.CylinderGeometry(.06,.07,.7,6),woodD,x,.62,1.1);
+ });
+ // 나무 판자 좌석 5장
+ for(let i=0;i<5;i++)add(g,new T.BoxGeometry(.62,.14,4.6),i%2?woodM:woodL,-1.24+i*.62,1.0,-.3);
+ // 옆 테두리
+ [-1.55,1.55].forEach(x=>add(g,new T.BoxGeometry(.16,.3,4.7),woodD,x,.95,-.3));
+ // 앞코 가로대 + 당기는 밧줄 고리
+ add(g,new T.CylinderGeometry(.09,.09,3.1,8),woodD,0,.55,3.3).rotation.z=PI/2;
+ const rope=new T.Mesh(new T.TorusGeometry(.85,.07,7,20,PI),ropeM);rope.position.set(0,.6,3.9);rope.rotation.x=.5;g.add(rope);
+ // 뒤쪽 작은 빨간 깃발
+ add(g,new T.CylinderGeometry(.05,.05,1.5,6),woodD,-1.45,1.9,-2.2);
+ const flag=add(g,new T.ConeGeometry(.3,.75,4),mat(0xd02a2a),-1.45,2.55,-2.2);flag.rotation.z=PI/2;
+ // 바닥 그림자
+ const shd=new T.Mesh(new T.CircleGeometry(2.9,22),new T.MeshBasicMaterial({color:0x1d2b55,transparent:true,opacity:.16,depthWrite:false}));
+ shd.rotation.x=-PI/2;shd.position.set(0,.07,-.2);shd.scale.set(1.1,1.35,1);g.add(shd);
  return g;
 }
 
@@ -1598,7 +1630,7 @@ function pine(x,z,s,y=0){
  if(y>0)knitFirs31.individual(x,z,s,y);else planted31.push([x,z,s,y]);
 
 }
-for(let i=0;i<60;i++){const a=rnd(0,PI*2),r=rnd(70,200),x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-62&&x>5&&x<155)continue;if(inHill(x,z,7))continue;if(NSP.some(p=>Math.hypot(x-p[0],z-p[1])<9))continue;pine(x,z,rnd(.9,1.8))}
+for(let i=0;i<60;i++){const a=rnd(0,PI*2),r=rnd(70,200),x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-50&&x>10&&x<215)continue;if(inHill(x,z,7))continue;if(NSP.some(p=>Math.hypot(x-p[0],z-p[1])<9))continue;pine(x,z,rnd(.9,1.8))}
 for(let i=0;i<14;i++){const a=rnd(0,PI*2),r=rnd(44,66),x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-30&&Math.abs(x)<75)continue;if(inHill(x,z,7))continue;if(NSP.some(p=>Math.hypot(x-p[0],z-p[1])<9))continue;pine(x,z,rnd(.7,1.1))}
 scene.add(knitFirs31.batch(planted31));
 // 돌길 + 가로등
@@ -1859,7 +1891,7 @@ function updateNpcs(t,dt,now){
 // 입력
 let jx=0,jz=0,cy=STORY_SPAWN.yaw,cp=STORY_SPAWN.pitch,dist=STORY_SPAWN.distance,skyV=0,treeView=false;const keys={};
 function clearTreeView(){if(treeView){treeView=false;$('bv').setAttribute('aria-pressed','false');$('bv').setAttribute('aria-label','트리 전체 보기');$('bv').title='트리 전체 보기';}}
-let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(me.ride||liftRide||$('intro').style.display!=='none'||$('worldMap').style.display==='flex'||$('chat').style.display==='flex')return;if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
+let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(me.ride||me.iceRide||liftRide||$('intro').style.display!=='none'||$('worldMap').style.display==='flex'||$('chat').style.display==='flex')return;if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
 addEventListener('keydown',e=>{if(['chat','onlineList','vMenu'].some(id=>$(id).style.display==='flex')||['INPUT','TEXTAREA','BUTTON'].includes(e.target?.tagName))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)holdJump();return}keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{if(e.code==='Space')releaseJump();keys[e.key.toLowerCase()]=0});addEventListener('blur',releaseJump);
 const joy=$('joy'),knob=$('knob');let jp=null;
 function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-55,dy=e.clientY-r.top-55;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}knob.style.left=35+dx+'px';knob.style.top=35+dy+'px';jx=dx/m;jz=-dy/m}
@@ -1870,7 +1902,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!$('giftRank').open&&!$('svRoast').open&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo'].some(id=>$(id).style.display==='flex');
+ return started&&!$('giftRank').open&&!$('svRoast').open&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -2136,7 +2168,7 @@ function join(){
     pl.tx=+d.x||0;pl.tz=+d.z||0;pl.ty=+d.y||0;pl.try=+d.ry||0;
     pl.mapPos=Number.isFinite(d.x)&&Number.isFinite(d.z)&&Number.isFinite(d.ts)&&typeof d.fid==='string'&&friendKeyRx.test(d.fid)?{x:d.x,z:d.z,ts:d.ts,fid:d.fid,name:Array.from(String(d.n||'친구')).slice(0,8).join('')}:null;
     if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=now;if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
-    pl.sit=d.sit|0;pl.gear=d.gear|0;pl.reward=Number.isInteger(d.reward)&&d.reward>=0&&d.reward<12?d.reward:-1;pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
+    pl.sit=d.sit|0;pl.gear=d.gear|0;pl.reward=Number.isInteger(d.reward)&&d.reward>=0&&d.reward<20?d.reward:-1;pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
    });
    $('pc').textContent='👥 '+Math.max(1,n)+'명';if($('onlineList').style.display==='flex')renderOnline();
   },()=>netStatus('⚠ 플레이어 읽기 실패'));
@@ -2745,6 +2777,12 @@ for(let i=0;i<6;i++){
 }
 
 function rideStart(){if(me.ride)return;clearTreeView();me.ride={v:7,t0:performance.now(),boost:0,heading:0,bank:0,camHead:0};me.ridePitch=0;me.sit=0;me.x=SL.x;me.z=SL.top-11;me.jh=0;me.gy=SL.H;me.y=SL.H;me.ry=0;cy=PI;cp=.28;if(rideSled)rideSled.visible=true;toast('좌우로 방향 전환 · 뒤로 입력하면 감속')}
+// ===== 얼음 호수: 한국 전통 썰매 (조이스틱을 끌수록 가속, 놓으면 미끄러지듯 감속) =====
+const ICE_SLED_MAX=24,ICE_SLED_ACCEL=9,ICE_SLED_FRICTION=2.2; // 최고 속도 / 가속도 / 얼음 마찰 감속
+const onLake=(x,z)=>{const ex=(x-LAKE.x)/LAKE.rx,ez=(z-LAKE.z)/LAKE.rz;return ex*ex+ez*ez<=1;};
+function ensureIceSled(){if(me.g.userData.iceSled&&me.g.userData.iceSled.parent)return;const s=buildIceSled();s.visible=!!me.iceRide;me.g.add(s);me.g.userData.iceSled=s;}
+function startIceRide(){if(me.iceRide||me.ride||liftRide||attraction||inside!==null)return;if(!onLake(me.x,me.z)){toast('🛷 얼음 호수 위에서 타는 썰매예요');return;}clearTreeView();me.iceRide={v:0,heading:me.ry,trail:0};me.sit=0;me.sled=1;me.jh=0;ensureIceSled();if(me.g.userData.iceSled)me.g.userData.iceSled.visible=true;toast('🛷 전통 썰매 출발! 조이스틱을 끌면 가속해요');sync(true);}
+function stopIceRide(){if(!me.iceRide)return;me.iceRide=null;me.sled=0;if(me.g.userData.iceSled)me.g.userData.iceSled.visible=false;me.moving=0;toast('🛷 썰매에서 내렸어요');sync(true);}
 // Scenic lift and resort facilities
 const liftBase={x:SL.x+SL.hw+8,z:SL.bot+8},liftTop={x:SL.x+SL.hw-5,z:SL.plat+12};
 const liftA=new T.Vector3(liftBase.x,8,liftBase.z),liftB=new T.Vector3(liftTop.x,SL.H+8,liftTop.z);
@@ -3775,14 +3813,55 @@ function portrait(kind){
  return {close,authChanged(){if(practice&&!devMode)close();else render();},step(){const show=near()&&!dialog.open;if(hint.hidden===show)hint.hidden=!show;},open:()=>dialog.open};
 })();
 
-const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true}];
+const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true},
+// 빙어낚시 전용 의상 (낚시로만 획득, 선물 상자에서는 안 나옴)
+{n:'빙어 모자',r:0,fish:true},{n:'빙어 목도리',r:0,fish:true},{n:'은빛 빙어 왕관',r:1,fish:true},{n:'은빛 빙어 후광',r:1,fish:true},{n:'황금 빙어 왕관',r:2,fish:true},{n:'황금빛 오로라 날개',r:2,fish:true},{n:'얼음용의 왕관',r:3,fish:true},{n:'얼음용 날개',r:3,fish:true}];
 let owned=[],equipped=-1;try{owned=JSON.parse(localStorage.getItem('sv_rewards')||'[]');equipped=+(localStorage.getItem('sv_equip')??-1)}catch(e){}
 function saveRewards(){if(devMode)return;try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip',String(equipped))}catch(e){}}
-if(!Number.isInteger(equipped)||equipped < -1||equipped > 8)equipped=-1;
+if(!Number.isInteger(equipped)||equipped < -1||equipped>=rewardCatalog.length)equipped=-1;
 let devMode=false,devAuth=null,normalEquip=equipped;
-function rewardUI(){ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||owned.includes(i));const list=$('rewardItems');list.textContent='';for(const i of (devMode?rewardCatalog.map((_,i)=>i):owned)){if(!rewardCatalog[i]||(!devMode&&rewardCatalog[i].dev))continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설','개발자 전용'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;if(!devMode)saveRewards();sync(true);rewardUI()};list.append(b)}}
+function rewardUI(){ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i));const list=$('rewardItems');list.textContent='';for(const i of (devMode?rewardCatalog.map((_,i)=>i):owned)){if(!rewardCatalog[i]||(!devMode&&rewardCatalog[i].dev))continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설','개발자 전용'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;if(!devMode)saveRewards();sync(true);rewardUI()};list.append(b)}}
+// ===== 빙어낚시: 확률 · 도감 · 의상 보상 =====
+// 확률 (합 100%): 일반 빙어 70% / 은빙어 20% / 황금빙어 8% / 전설의 얼음용 빙어 2%
+const FISH_RATES={common:70,silver:20,gold:8,legend:2};
+const FISH_INFO={
+ common:{name:'빙어',icon:'🐟',items:[12,13],msg:'평범한 빙어를 낚았어요!'},
+ silver:{name:'은빙어',icon:'🐠',items:[14,15],msg:'은빛으로 반짝이는 은빙어!'},
+ gold:{name:'황금빙어',icon:'🐡',items:[16,17],msg:'✨ 황금빙어! 희귀한 빛이 나요!'},
+ legend:{name:'전설의 얼음용 빙어',icon:'🐉',items:[18,19],msg:'🌟 전설의 얼음용 빙어!! 호수가 들썩여요!'}
+};
+let fishDex={common:0,silver:0,gold:0,legend:0};
+try{Object.assign(fishDex,JSON.parse(localStorage.getItem('sv_fish_dex')||'{}'))}catch(e){}
+function saveFishDex(){try{localStorage.setItem('sv_fish_dex',JSON.stringify(fishDex))}catch(e){}}
+function fishDexText(){return '📖 빙어 도감 · 🐟 '+fishDex.common+' · 🐠 '+fishDex.silver+' · 🐡 '+fishDex.gold+' · 🐉 '+fishDex.legend;}
+let fishTimer=null,fishState='idle'; // idle | waiting | bite
+function fishReset(){clearTimeout(fishTimer);fishTimer=null;fishState='idle';$('fishCast').textContent='🎣 낚시 시작';$('fishStatus').textContent='얼음 구멍 앞에서 낚싯대를 드리워요. 입질이 오면 바로 당기세요!';$('fishBobber').textContent='🎣';$('fishDex').textContent=fishDexText();}
+function fishRoll(){const r=Math.random()*100;let acc=0;for(const k of ['common','silver','gold','legend']){acc+=FISH_RATES[k];if(r<acc)return k;}return 'common';}
+function fishCatch(){
+ const kind=fishRoll(),info=FISH_INFO[kind];
+ fishDex[kind]++;saveFishDex();
+ const pool=info.items.filter(i=>!owned.includes(i)),idx=pool.length?pool[(Math.random()*pool.length)|0]:info.items[(Math.random()*info.items.length)|0];
+ const isNew=!owned.includes(idx);
+ if(isNew){owned.push(idx);equipped=idx;me.reward=equipped;saveRewards();sync(true);}
+ const rare=kind==='gold'||kind==='legend';
+ $('fishStatus').textContent=(rare?'✨ 희귀! ':'')+info.msg+' '+(isNew?rewardCatalog[idx].n+' 획득!':'이미 가진 의상이에요 · '+rewardCatalog[idx].n);
+ $('fishBobber').textContent=info.icon;
+ if(rare){try{navigator.vibrate?.([120,60,120,60,200])}catch(e){}for(let i=0;i<14;i++)puff(me.x+rnd(-2,2),me.y+2+rnd(0,2),me.z+rnd(-2,2),rnd(-2,2),rnd(1,4),rnd(-2,2),1,rnd(1.5,3),kind==='legend'?0xffd76a:0xffe9a0,1);floater('✨ 희귀!',me.x,me.y+5,me.z);}
+ toast(info.icon+' '+info.name+' 낚았어요!'+(isNew?' '+rewardCatalog[idx].n+' 획득!':''));
+ rewardUI();fishReset();
+}
+function openFishing(){if(me.iceRide||me.ride||liftRide||attraction||inside!==null)return;fishReset();$('fishModal').style.display='flex';}
+$('fishCast').onclick=()=>{
+ if(fishState==='idle'){fishState='waiting';$('fishCast').textContent='⏳ 기다리는 중… (너무 일찍 당기면 놓쳐요)';$('fishStatus').textContent='찌를 보고 있어요…';$('fishBobber').textContent='🎣';
+  fishTimer=setTimeout(()=>{fishState='bite';$('fishCast').textContent='💥 지금 당기기!';$('fishStatus').textContent='💥 입질이다! 지금 당기세요!';$('fishBobber').textContent='💥';try{navigator.vibrate?.([90,40,90])}catch(e){};
+   fishTimer=setTimeout(()=>{if(fishState==='bite'){toast('💨 놓쳤어요… 물고기가 도망갔어요');fishReset();}},900);
+  },1200+Math.random()*2600);
+ }else if(fishState==='waiting'){clearTimeout(fishTimer);toast('💨 너무 일찍 당겼어요…');fishReset();}
+ else if(fishState==='bite'){clearTimeout(fishTimer);fishCatch();}
+};
+$('fishClose').onclick=()=>{fishReset();$('fishModal').style.display='none';};
 $('gc').onclick=()=>{rewardUI();$('rewards').style.display='flex'};$('rewardClose').onclick=()=>$('rewards').style.display='none';
-$('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r).length})).filter(v=>!rewardCatalog[v.i].dev&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);equipped=pick.i;me.reward=equipped;localStorage.setItem(gday+'_claimed','1');saveRewards();sync(true);ring(7);toast('🎁 '+rewardCatalog[equipped].n+' 획득!');rewardUI()};
+$('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);equipped=pick.i;me.reward=equipped;localStorage.setItem(gday+'_claimed','1');saveRewards();sync(true);ring(7);toast('🎁 '+rewardCatalog[equipped].n+' 획득!');rewardUI()};
 const wardrobeFit=(()=>{
  const fleece=mat(0xffead9),wool=mat(0xa72e46,{side:T.DoubleSide}),woven=mat(0xda5366,{side:T.DoubleSide}),thread=mat(0xf4ca85,{side:T.DoubleSide}),plum=mat(0x71263b),red=mat(0xbd253b),bronze=mat(0x8f5739),gold=mat(0xcc932f),ice=mat(0x9fd6f3);
  const glowBlue=mb(0xb9e7ff),glowGold=mb(0xffdb78);
@@ -3874,7 +3953,18 @@ const wardrobeFit=(()=>{
    ring(g,gold,.118,.028,y+.72,z,1,x+.115);
    add(g,new T.OctahedronGeometry(.25),glowGold,x+.115,y+.95,z);
   }
-  if(k>=9){const l=tsp('DEVELOPER',{w:256,h:64,sx:3.4,c:'#ffdf80',bg:'#473019'});l.position.y=f.h+1.69;g.add(l);}
+  if(k>=12){ // 빙어낚시 전용 의상 (12~19)
+   const fishCharm=(color,y)=>{const b=add(g,new T.ConeGeometry(.16,.5,6),mat(color),0,y,.3);b.rotation.x=PI/2;const t=add(g,new T.ConeGeometry(.14,.34,4),mat(color),0,y-.02,.02);t.rotation.x=-PI/2;};
+   if(k===12){hat(g,f);fishCharm(0x5aa9e6,f.h+.95);}
+   if(k===13){scarf(g,f,o.kind);fishCharm(0x5aa9e6,f.ny-.35);}
+   if(k===14){crowns(g,f,2);fishCharm(0xd7e6f2,f.h+1.05);}
+   if(k===15){const y=f.h+1.13;ring(g,glowBlue,.83,.048,y);}
+   if(k===16){crowns(g,f,4);fishCharm(0xffc93c,f.h+1.05);}
+   if(k===17)wings(g,f,9);
+   if(k===18){crowns(g,f,10);fishCharm(0x9fd6f3,f.h+1.15);}
+   if(k===19)wings(g,f,8);
+  }
+  if([9,10,11].includes(k)){const l=tsp('DEVELOPER',{w:256,h:64,sx:3.4,c:'#ffdf80',bg:'#473019'});l.position.y=f.h+1.69;g.add(l);}
  }
  return {make};
 })();
@@ -3895,8 +3985,8 @@ function showReward(pl,t){
  }
  const a=g.userData.rewardMesh;
  if(a){
-  if(k===3||k===11)a.position.y=Math.sin(t*2)*.067;
-  if(k===5||k===8||k===9){a.children.slice(0,2).forEach((w,i)=>w.rotation.y=(i?1:-1)*(.28+Math.sin(t*(pl.glide?7:2.5))*(pl.glide?.32:.10)));}
+  if(k===3||k===11||k===15)a.position.y=Math.sin(t*2)*.067;
+  if([5,8,9,17,19].includes(k)){a.children.slice(0,2).forEach((w,i)=>w.rotation.y=(i?1:-1)*(.28+Math.sin(t*(pl.glide?7:2.5))*(pl.glide?.32:.10)));}
  }
 }
 
@@ -4086,7 +4176,7 @@ const villageWorld=(()=>{
   forestChunks.push({chunk,x:groupPoints.reduce((a,b)=>a+b[0],0)/groupPoints.length,z:groupPoints.reduce((a,b)=>a+b[1],0)/groupPoints.length});
  }
  const edgeSpots=[[-229,121,112],[-164,220,78],[105,206,79],[247,81,71],[228,-150,92],[95,-289,88],[-52,-239,79],[-233,-100,113]];
- const reserved=[[-186,115,17],[137,94,42],[161,109,15],[131,-112,75],[176,-93,23],[113,-254,23]];
+ const reserved=[[-186,115,17],[137,94,42],[161,109,15],[114,-105,100],[176,-93,23],[113,-254,23]];
  const free=(x,z)=>Math.hypot(x,z)<414&&!inHill(x,z,8)&&!reserved.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&!trailSamples.some(p=>Math.hypot(x-p[0],z-p[1])<8);
  edgeSpots.forEach(([x,z,r],n)=>{
   const points=[];for(let i=0;i<43;i++){const a=seed(n*149+i*3)*PI*2,d=r*Math.sqrt(seed(n*129+i*3+1)),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;
@@ -4102,12 +4192,23 @@ const villageWorld=(()=>{
   for(let i=0;i<100;i++){const x=seed(i*4)*w,y=seed(i*4+1)*h,r=4+seed(i*4+2)*27,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(211,230,246,.27)');g.addColorStop(1,'rgba(211,230,246,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
   for(let i=0;i<75;i++){let x=seed(i*8)*w,y=seed(i*8+1)*h;c.strokeStyle=i%6?'rgba(222,249,255,.21)':'rgba(43,79,129,.27)';c.lineWidth=i%4*.3+.4;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){x+=seed(i*46+j)*20-10;y+=seed(i*29+j)*15-6;c.lineTo(x,y);}c.stroke();}
  });
- const iceP=[],iceU=[],iceI=[],lakeX=114,lakeZ=-105,L=68;
- const shore=(i)=>{const a=i*PI*2/L,r=1+.056*Math.sin(a*5+.33)+.047*Math.sin(a*9);return [lakeX+65*r*Math.cos(a),lakeZ+32*r*Math.sin(a)]};
- iceP.push(lakeX,.11,lakeZ);iceU.push(.5,.5);
- for(let i=0;i<L;i++){const [x,z]=shore(i);iceP.push(x,.11,z);iceU.push((x-lakeX)/144+.5,(z-lakeZ)/74+.5);iceI.push(0,1+(i+1)%L,i+1);}
+ const iceP=[],iceU=[],iceI=[],L=68;
+ const shore=(i)=>{const a=i*PI*2/L,r=1+.056*Math.sin(a*5+.33)+.047*Math.sin(a*9);return [LAKE.x+LAKE.rx*r*Math.cos(a),LAKE.z+LAKE.rz*r*Math.sin(a)]};
+ iceP.push(LAKE.x,.11,LAKE.z);iceU.push(.5,.5);
+ for(let i=0;i<L;i++){const [x,z]=shore(i);iceP.push(x,.11,z);iceU.push((x-LAKE.x)/(LAKE.rx*2)+.5,(z-LAKE.z)/(LAKE.rz*2)+.5);iceI.push(0,1+(i+1)%L,i+1);}
  const iceG=new T.BufferGeometry();iceG.setAttribute('position',new T.Float32BufferAttribute(iceP,3));iceG.setAttribute('uv',new T.Float32BufferAttribute(iceU,2));iceG.setIndex(iceI);iceG.computeVertexNormals();
  scene.add(new T.Mesh(iceG,new T.MeshPhongMaterial({map:ice,color:0xa5c9c9,specular:0x70a9ad,shininess:22,side:T.DoubleSide})));
+ // 빙어낚시 구멍 3개 (얼음 구멍 + 얼음 조각 테두리 + 빨간 깃발)
+ const holeMat=new T.MeshPhongMaterial({color:0x0e2a44,shininess:80,specular:0x9fd6f3});
+ for(const [hx,hz] of FISH_HOLES){
+  const hole=grp(hx,hz);
+  const dark=add(hole,new T.CircleGeometry(1.7,24),holeMat,0,.16,0);dark.rotation.x=-PI/2;
+  const rim=add(hole,new T.TorusGeometry(1.75,.14,8,28),new T.MeshPhongMaterial({color:0xe8f4ff,shininess:60}),0,.17,0);rim.rotation.x=PI/2;
+  for(let i=0;i<6;i++){const a=i*PI/3+rnd(-.2,.2);blob(hole,softSnow,Math.cos(a)*2.2,.2,Math.sin(a)*2.2,.7,.3,.55);}
+  add(hole,new T.CylinderGeometry(.06,.06,2.2,6),mat(0x6b4426),2.6,1.1,0);
+  const hflag=add(hole,new T.ConeGeometry(.3,.8,4),mat(0xd02a2a),2.6,2.1,0);hflag.rotation.z=-PI/2;
+ }
+ const fishSign=signTag('🎣 빙어낚시',{reach:34,h:1.5});fishSign.position.set(114,3.2,-108);scene.add(fishSign);
  const riverBank=grp();for(let i=0;i<L;i+=2){const [x,z]=shore(i);if(Math.hypot(x-176,z+93)<17)continue;blob(riverBank,softSnow,x,.08,z,3.8+seed(i)*2,.46+seed(i+3)*.33,2.7);}
  const stone=mat(0x887f91);
  for(let i=0;i<12;i++){const a=i*2.4,r=14+5*seed(i+15),b=grp(174+Math.cos(a)*r,-93+Math.sin(a)*r);blob(b,stone,0,.28,0,1.13,.53,1.30);blob(b,softSnow,0,.58,.07,1.12,.30,1.15);}
@@ -4249,7 +4350,7 @@ const villageWorld=(()=>{
   filmTex.needsUpdate=true;
  }
  drawFilm(Date.now());
- function travelAllowed(){return started&&inside===null&&!attraction&&!liftRide&&!me.ride;}
+ function travelAllowed(){return started&&inside===null&&!attraction&&!liftRide&&!me.ride&&!me.iceRide;}
  function clearView(){view=null;takeSeat=false;}
  function travel(id){
   const d=districts.find(a=>a.id===id);if(!d)return;
@@ -4271,7 +4372,7 @@ const villageWorld=(()=>{
  ];
  const mapPath=points=>points.map((q,i)=>(i?'L':'M')+(200+q[0]*.39).toFixed(1)+','+(158+q[1]*.39).toFixed(1)).join(' ');
  const mapMarks=districts.map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
- $('worldSvg').innerHTML='<ellipse cx="200" cy="147" rx="155" ry="132"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+'<ellipse class="iceMap" cx="244" cy="116" rx="27" ry="13"/>'+mapMarks+'<g id="mapFriendLayer"></g><circle id="worldDot" cx="188" cy="162" r="4"/>';
+ $('worldSvg').innerHTML='<ellipse cx="200" cy="147" rx="155" ry="132"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+'<ellipse class="iceMap" cx="244" cy="117" rx="37" ry="19"/>'+mapMarks+'<g id="mapFriendLayer"></g><circle id="worldDot" cx="188" cy="162" r="4"/>';
  $('worldPlaces').innerHTML=districts.map(d=>'<button class="sel" data-district="'+d.id+'"><strong>'+d.icon+' '+d.name+'</strong><small>'+d.note+'</small></button>').join('');
  $('worldPlaces').querySelectorAll('button').forEach(b=>b.onclick=()=>travel(b.dataset.district));
  const mapDialog=$('worldMap'),friendLayer=$('mapFriendLayer'),friendList=$('mapFriendList'),friendStatus=$('mapFriendStatus');
@@ -4350,19 +4451,19 @@ const villageWorld=(()=>{
   for(const c of forestChunks)c.chunk.visible=Math.hypot(c.x-me.x,c.z-me.z)<290;
 
   if(Math.hypot(me.x-137,me.z-82)<115)drawFilm(filmTime());
-  if(view&&(me.moving||inside!==null||attraction||liftRide||me.ride||(me.jh||0)>.10))clearView();
+  if(view&&(me.moving||inside!==null||attraction||liftRide||me.ride||me.iceRide||(me.jh||0)>.10))clearView();
   const here=inside!==null?'오두막':districts.reduce((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)<Math.hypot(a.x-me.x,a.z-me.z)?b:a,districts[0]).name;
   if(here!==lastStamp){lastStamp=here;$('worldOpen').textContent='🗺 '+here;}
  }
  return {range,actions,step,clearView,openWorldMap,get view(){return view;},get takeSeat(){return takeSeat;}};
 })();
 
-const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
+const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
  const p=spiralWish.surface(me.x,me.z,me.gy);
  $('wishPlace').textContent=p?.deck?'🌟 별 전망대에 소원 달기':p?.y>1.2?'✨ 지금 서 있는 곳에 소원 달기':'🎄 마을의 소원 트리에 소원 달기';
  rw();$('wish').style.display='flex';
  }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
-let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){me.ride.v+=3.5;me.ride.boost=1.1;return}if(near)near.f()};
+let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(near)near.f()};
 // 눈꽃 사진관: 현재 화면의 3D 장면만 캡처하며 서버에 전송하지 않는다.
 (()=>{
  const button=$('bp'),tools=$('svPhotoTools'),count=$('svPhotoCount'),guide=$('svPhotoGuide'),result=$('photo'),image=$('ph'),save=$('svPhotoSave'),shoot=$('svPhotoShoot');
@@ -4500,6 +4601,26 @@ me.ridePitch=Math.atan(Math.tan(SLOPE)*Math.cos(R.heading))*Math.min(1,Math.max(
 for(let i=0;i<2;i++)puff(me.x+(i?1.5:-1.5)+rnd(-.3,.3),me.y+.8,me.z-2.8,rnd(-3,3),rnd(1,4),-R.v*.22,.55,rnd(1.2,2.6),0xffffff,0);
 if(R.boost>0){R.boost-=dt;for(let i=0;i<4;i++)puff(me.x+rnd(-1.8,1.8),me.y+.9,me.z-2.9,rnd(-4,4),rnd(1.5,5),-R.v*.18-rnd(1,3),.8,rnd(1.5,3.2),Math.random()<.5?0xffe9a0:0xcdefff,1)}
 if(me.z>=SL.bot){const s=((now-R.t0)/1000).toFixed(1);me.ride=null;me.ridePitch=0;dist=STORY_SPAWN.distance;me.y=me.gy=0;me.z=SL.bot+4;me.moving=0;if(rideSled)rideSled.visible=false;for(let i=0;i<12;i++)puff(me.x+rnd(-2.2,2.2),.5,me.z+rnd(-2.2,2.2),rnd(-3,3),rnd(1,3),rnd(-3,3),.9,rnd(2,3.4),0xffffff,0);toast('🛷 도착! 기록 '+s+'초')}}
+else if(me.iceRide){
+ const R=me.iceRide,mag=Math.hypot(ix,iz);
+ if(mag>.12){
+  const fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy);
+  let dx=fx*iz+rx*ix,dz=fz*iz+rz*ix;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  R.heading+=ang(R.heading,Math.atan2(dx,dz))*Math.min(1,dt*4.5);
+  R.v=Math.min(ICE_SLED_MAX,R.v+ICE_SLED_ACCEL*Math.min(1,mag)*dt);
+ }else R.v=Math.max(0,R.v-ICE_SLED_FRICTION*dt);
+ const vx=Math.sin(R.heading)*R.v,vz=Math.cos(R.heading)*R.v;
+ me.x+=vx*dt;me.z+=vz*dt;
+ const ex=(me.x-LAKE.x)/LAKE.rx,ez=(me.z-LAKE.z)/LAKE.rz,eq=ex*ex+ez*ez;
+ if(eq>1){ // 호수 경계에 닿으면 속도 줄며 방향 꺾임
+  const nl=Math.hypot(ex,ez)||1,nx=ex/nl,nz=ez/nl,dot=vx*nx+vz*nz;
+  if(dot>0){const rvx=vx-2*dot*nx,rvz=vz-2*dot*nz;R.heading=Math.atan2(rvx,rvz);R.v*=.55;}
+  const s=1/Math.sqrt(eq);me.x=LAKE.x+(me.x-LAKE.x)*s*.995;me.z=LAKE.z+(me.z-LAKE.z)*s*.995;
+  for(let i=0;i<6;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0);
+ }
+ me.y=me.gy=0;me.ry=R.heading;me.moving=R.v>.5?1:0;ensureIceSled();
+ if(R.v>8){R.trail-=dt;if(R.trail<=0){R.trail=R.v>18?.03:.06;puff(me.x-Math.sin(R.heading)*2.4+rnd(-.5,.5),.5,me.z-Math.cos(R.heading)*2.4+rnd(-.5,.5),rnd(-1,1),rnd(.5,2),rnd(-1,1),.7,R.v>18?rnd(2,3.4):rnd(1,2),0xffffff,0);}}
+}
 else{
 let spiralStep=null;
 if(il>.08){
@@ -4519,13 +4640,13 @@ if(il>.08){
 if(inside!==null){const r=rooms[inside];me.x=Math.max(r.x-9,Math.min(r.x+9,me.x));me.z=Math.max(-8,Math.min(9,me.z))}const rr=Math.hypot(me.x,me.z);if(inside===null&&rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr}
 if(jumpHeld&&me.jh>0&&[5,8,9].includes(equipped)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);me.x+=Math.sin(me.ry)*14*dt;me.z+=Math.cos(me.ry)*14*dt;me.jv=0;}}else if(me.glideUsed){me.glide=0;}if(!spiralStep&&!(inside===null&&me.gy>0&&spiralWish.surface(me.x,me.z,me.gy)))cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});if(me.jh>0){me.jv-=32*dt;me.jh+=me.jv*dt;if(me.jh>5){me.jh=5;me.jv=Math.min(0,me.jv);}if(me.jh<=0){me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),(me.gy||0)+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=spiralStep?.y??groundY(me.x,me.z,inside===null?(me.gy||0):undefined);me.y=me.gy+(me.jh||0)}
-if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide)winterLook.stepPrints(me);anim(me,t,Date.now());if(started){campSnack.step(now,t);campSnack.pose();}
+if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide&&!me.iceRide)winterLook.stepPrints(me);anim(me,t,Date.now());if(started){campSnack.step(now,t);campSnack.pose();}
 const peerTypingNow=chatServerNow();
 players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now());drawPeerTyping(p,t,peerTypingNow)});
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt,Date.now());if(started){villageWorld.step(t);clearExpiredChatBubbles();}
-near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
-sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이곳에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
+sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이곳에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
 giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
