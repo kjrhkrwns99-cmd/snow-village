@@ -322,7 +322,7 @@ body.aurora-focus :is(#top,#dock,#joy,#jb,#act,#snowThrow,#svSnackOpen,#emo,#bel
 #svBrake{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;display:grid;place-content:center;gap:3px;text-align:center;border:1px solid #d5eaf785;border-radius:50%;color:#f5fbff;background:#203b53ee;box-shadow:0 3px 18px #1025398c;font:bold 15px/1.1 system-ui,sans-serif;touch-action:none;user-select:none}
 #svBrake[hidden]{display:none}
 #svBrake[aria-pressed="true"]{background:#fff0ce;color:#462311;border-color:#ffdda0}
-#svBrake small{font-size:10px;font-weight:600;opacity:.85}
+#svBrake{padding:0;white-space:nowrap}#svBrake small{font-size:10px;font-weight:600;opacity:.85}
 body[data-sv-sled="hill"] :is(#jb,#snowThrow),body[data-sv-sled="ice"] #jb{visibility:hidden}
 @media(pointer:coarse){#svBrake small span{display:none}}
 </style></head><body>
