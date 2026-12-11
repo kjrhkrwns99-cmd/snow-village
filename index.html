@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V55</title>
-<meta name="snow-village-build" content="snow-cap-v55">
+<title>스노우 빌리지 V56</title>
+<meta name="snow-village-build" content="snow-gift-flake-v56">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2502,6 +2502,75 @@ function readLocalGifts(key){try{return [...new Set(JSON.parse(localStorage.getI
 let localGiftDay=koreaDay(),gday=giftLocalKey(localGiftDay),got=readLocalGifts(gday);
 function rollLocalGifts(){const day=koreaDay();if(day===localGiftDay)return;localGiftDay=day;gday=giftLocalKey(day);got=readLocalGifts(gday);gifts.forEach((g,i)=>g.visible=!got.includes(i));gcnt();if($('rewards').style.display==='flex')rewardUI();}
 const gp=[[-22,-32],[26,-38],[-24,48],[60,12],[8,50],[-12,14],[42,22],[-48,48],[76,60],[-43,-54]],gifts=gp.map((p,i)=>{const g=new T.Group();g.position.set(p[0],0,p[1]);add(g,new T.BoxGeometry(2.2,2.2,2.2),mat(gcols[i%4]),0,1.6,0);add(g,new T.BoxGeometry(2.3,2.3,.4),mb(0xffd36a),0,1.6,0);const s=gl(0xffe9a0,9);s.position.y=2;g.add(s);const marker=tsp('🎁 '+(i+1),{w:128,h:64,sx:3.5,bg:'#70472e'});marker.position.y=5;g.add(marker);g.visible=!got.includes(i);scene.add(g);return g});
+// V56: tiny local-only pickup burst. Sparkle: Kenney Particle Pack 1.1 (CC0), star_07.png.
+const giftPickupFx=(()=>{
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const tint=[0xe4f7ff,0xbdeaff,0xffe3a2];
+ const bin=[];
+ let cursor=0,active=0,flake,star;
+ new T.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAAD6klEQVR42u3ZW08bRxQH8N+u12ATDBjsQDB9btNP0Uql37nJUz9CpUZqK1WqCKQYQ4i5Gcd4pw8xDhcbL10sq1VmpF3r7JmZ/5xz5lzGUTDbFvsCIO/4+D8OIMkJIMqrgiTn8vGsbaAgzieFZNanKMktgRnbQIJImJ0EklmrYOYAFqYLYLJ2VzJZSvi3AIJYeBBEdeLiEzYxSQWfIKRjvUAN8QPfI2leAEHMmCUSNSSuxgaqdJISJxthioJIf4Rmy+oouxwh6IJYf6xsHnUKUpEC9yBQsYolxyM8ZCHL8ll9eV+qqHiPvqaqavUevagoHQE4hx+4EiuJfLxFfW4Zz+/wzpnXHWMXORzRR5FFFy5v0DZVsHmLr2TB+R2gTxROuy5VPRuaYNGWBQu2FIVBVvBM1aXutOL5hTP1ofdb1lBW1rA89It15y6mmVCcOrGuLsK6DfNKNqwjUrfuxMm0M5pjbS80sKWuZF7dFhpeaI84kE8cDSO0lDT0vVQxh4qXftWwr/X49CTJvOy1a6bvL6mvbatZRM22X/xpZyT3kwAIN1zMknVbvvWj75VAWVXslTd2HWjrPUqk4f5OPz8DYomyiqp1m7Y0bKhbUh+Y3ieuAy2nWv62Z9c7Te+d6riS3uC6/bwBIBKLRAoiBQWJRFHZslVrampqqpZUPFNSUjJnUfkG9I5zXV1dHefOtB070nLo0LG2Cz1X+q6kgx4+Rcr4hpCjQQJx/Y7FYgWJwuD39Zf7JVl0a+T12ERhULpEY8YNbCAI0uHHz4xBJFZUtmTVuoaGTRtqKmpKN4TbduTEoaY9e/Y0HTnR0ZMOvWS4Ifww2gYmt3nLNnzlG9u+Mz900j977Tc79rUf44gHm5/Yo2G/pmyFH8JPoRkuQic0w6uwHbZG8GeY+7HHMEJsU8MfXtsU48Arv/tKbE862NPUPGHAqlVNO94481Fw5o0dBVUdrelXtyvWNO3grZaurpa32NG0lqlOyAVg0YoD+1I07bvUta+JVFPLisVpBqOyivfDgPvBno7Ing8D9RzpqejrTAfAnLL2IN0IIj27LrCrN4yBJ64s6GdPybIDKJp3fueMv3OGd3eyptS8kDUkJZmBFlzem7SpjeYd6qW+RMiWF2cDUBC7GjHhkWMc3aP3BLFClsogyXRSYv2Rk506wunIOqLwYFn7CADxmBovoOMQnZG5T//BsjYzgEgkHTtJT4ux5pbmvx+IJtT3qcMH95g+xQXFw4HlfYbYkeuKZlJrPyKSTuWW7CLn+NwAerMGcDVbAEH/cfnP/04Cst0DTVMFabYSdHoSyGkB+QGks7aB3ACiL39ezxrAP/zahDAlAb/pAAAAAElFTkSuQmCC',texture=>{
+  star=texture;
+  for(const p of bin)if(p.spark){p.sprite.material.map=star;p.sprite.material.needsUpdate=true;}
+ });
+ function snowflakeTexture(){
+  return ctex(96,96,c=>{
+   c.translate(48,48);c.lineCap='round';c.lineJoin='round';
+   c.beginPath();
+   for(let i=0;i<6;i++){
+    c.moveTo(0,0);c.lineTo(0,-35);
+    for(const [y,w,h] of [[-18,8,7],[-27,6,6]]){
+     c.moveTo(-w,y-h);c.lineTo(0,y);c.lineTo(w,y-h);
+    }
+    c.rotate(Math.PI/3);
+   }
+   c.strokeStyle='rgba(39,98,155,.72)';c.lineWidth=8;c.stroke();
+   c.strokeStyle='white';c.lineWidth=4;c.stroke();
+  });
+ }
+ function burst(player,gift){
+  const calm=reduced.matches, count=calm?3:9;
+  const dx=gift.position.x-player.x,dz=gift.position.z-player.z;
+  const len=Math.hypot(dx,dz),fx=len>.1?dx/len:Math.sin(player.ry),fz=len>.1?dz/len:Math.cos(player.ry);
+  const x=player.x+fx*.78,y=player.y+2.55,z=player.z+fz*.78;
+  if(!flake)flake=snowflakeTexture();
+  for(let i=0;i<count;i++){
+   const slot=cursor++%18, spark=i>=3;
+   let p=bin[slot];
+   if(!p){
+    const sprite=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,fog:false}));
+    sprite.name='gift-pickup-sparkle';sprite.renderOrder=4;scene.add(sprite);
+    p=bin[slot]={sprite,left:0};
+   }
+   if(!p.left)active++;
+   const a=i*2.399963, spread=calm?.09:.32+i*.035;
+   p.spark=spark;
+   p.life=p.left=calm?.32:.49+(i%4)*.045;
+   p.size=i===0?1.33:spark?.58+(i%3)*.23:.83;
+   p.spin=calm?0:(i%2?-1:1)*(1.1+i*.18);
+   p.vx=calm?0:Math.cos(a)*(2.55+(i%3)*.54);
+   p.vy=calm?0:1.75+(i%4)*.53;
+   p.vz=calm?0:Math.sin(a)*(2.5+(i%3)*.52);
+   const m=p.sprite.material;
+   m.color.set(tint[i%tint.length]);m.map=spark?(star||glow):flake;m.needsUpdate=true;
+   m.opacity=0;m.rotation=i*.4;
+   p.sprite.position.set(x+Math.cos(a)*spread,y+(i%3)*.24,z+Math.sin(a)*spread);
+   p.sprite.scale.setScalar(p.size*.72);p.sprite.visible=true;
+  }
+ }
+ function step(dt){
+  if(!active)return;
+  for(const p of bin){
+   if(!p.left)continue;
+   p.left=Math.max(0,p.left-dt);
+   if(!p.left){p.sprite.visible=false;active--;continue;}
+   const u=1-p.left/p.life,s=p.sprite;
+   s.position.x+=p.vx*dt;s.position.y+=p.vy*dt;s.position.z+=p.vz*dt;
+   s.material.opacity=Math.min(1,.35+u*8)*Math.pow(1-u,1.32)*(p.spark?.87:1);
+   s.material.rotation+=p.spin*dt;s.scale.setScalar(p.size*(.72+.65*Math.sin(u*Math.PI*.82)));
+  }
+ }
+ return {burst,step};
+})();
 const gcnt=()=>$('gc').textContent='🎁 '+got.length+'/10'+(got.length>=10?' ✨':'');gcnt();{const n0=new Date(),x0=new Date(n0.getFullYear(),11,25),d0=Math.ceil((x0-n0)/864e5);$('ad').textContent=d0>0?'🎄 어드벤트 D-'+d0+' · 점등식 20:00':'🎄 메리 크리스마스!'}
 // 모닥불 / 썰매 언덕
 const logs=new T.Group();logs.position.set(-42,0,28);scene.add(logs);for(let i=0;i<3;i++)add(logs,new T.CylinderGeometry(.35,.35,3.6,7),mat(0x4a2c18),0,.5,0).rotation.set(PI/2.4,i*2.1,0);
@@ -4457,8 +4526,8 @@ renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt,Date.now());if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!liftRide)spots.forEach(s=>{if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이곳에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
-gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
-winterFlakes(t,dt);
+gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
+giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
 fire.forEach((f,i)=>{f.scale.set(1,.8+.4*Math.sin(t*9+i*2),1);f.position.y=1.5+.2*Math.sin(t*7+i)});fl2.intensity=.49+.11*Math.sin(t*11);
 if(Math.random()<.5)puff(-42+rnd(-.5,.5),3.5,28+rnd(-.5,.5),rnd(-.5,.5),rnd(2,4),rnd(-.5,.5),1,.8,0xffa040,1);
