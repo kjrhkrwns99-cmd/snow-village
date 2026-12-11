@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V60</title>
-<meta name="snow-village-build" content="snow-fish-catch-v60">
+<title>스노우 빌리지 V61</title>
+<meta name="snow-village-build" content="snow-ridge-telescope-v61">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -318,6 +318,10 @@ body.sv-fishing :is(#top,#dock,#joy,#act,#snowThrow,#jb,#svSnackOpen,#emo,#bellp
 .aurora-label small{display:block;color:#b7f5e1;letter-spacing:.19em;font:700 9px system-ui;margin-bottom:4px}
 .aurora-label strong{font-size:17px;letter-spacing:.045em}
 .aurora-controls{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap;color:#d5e9fa;font:700 11px system-ui;text-shadow:0 1px 3px #05102d,0 0 4px #05102d}
+.aurora-lens{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:87vmin;max-width:78vh;aspect-ratio:1;border-radius:50%;border:1px solid #7c99aa90;box-shadow:0 0 0 150vmax #040912,0 0 0 4px #3e5363,inset 0 0 24px 9px #01091698}
+.aurora-lens::after{content:'';position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 48% 43%,transparent 57%,#0b203037 81%,#050c17b0 100%)}
+.aurora-label,.aurora-controls,#auroraClose{z-index:1}
+.aurora-controls{padding:7px 11px;border-radius:24px;background:#081626db;color:#c8d9e3;letter-spacing:.02em}
 body.aurora-focus :is(#top,#dock,#joy,#jb,#act,#snowThrow,#svSnackOpen,#emo,#bellp,#toast){display:none!important}
 </style>
 <style>
@@ -331,10 +335,11 @@ body[data-sv-sled="hill"] :is(#jb,#snowThrow),body[data-sv-sled="ice"] #jb{visib
 
 </style></head><body>
 <canvas id="cv"></canvas>
-<section id="auroraHUD" aria-label="오로라 감상 모드" hidden>
- <div class="aurora-label"><small>SNOW VILLAGE</small><strong>오로라멍</strong></div>
- <button id="auroraClose" type="button">✕ 감상 끝내기</button>
- <div class="aurora-controls"><span>드래그 · 핀치 / 휠</span><button id="auroraZoom" type="button">1× · 가까이 보기</button></div>
+<section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
+ <div class="aurora-lens" aria-hidden="true"></div>
+ <div class="aurora-label"><small>SNOW VILLAGE</small><strong>오로라 관측</strong></div>
+ <button id="auroraClose" type="button">✕ 망원경 닫기</button>
+ <div class="aurora-controls">화면을 드래그해 하늘 둘러보기</div>
 </section>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
 
@@ -2004,7 +2009,6 @@ function setCameraMagnify(ratio){
  const pct=Math.round(cameraMagnify*100)+'%';
  zoomReset.textContent='🔎 배율 초기화 ('+pct+')';
  zoomReset.hidden=cameraMagnify===1;
- if(document.body.classList.contains('aurora-focus'))$('auroraZoom').textContent=Number(cameraMagnify.toFixed(2))+'× · 배율 변경';
 }
 const cameraCloseup=()=>T.MathUtils.smoothstep(cameraMagnify,1,1.82);
 const cameraPinchDistance=()=>{
@@ -2029,13 +2033,13 @@ addEventListener('pointermove',e=>{
  prev.x=e.clientX;prev.y=e.clientY;
  if(!cameraInputAllowed())return;
  if(pinchBase){
-  setCameraMagnify(pinchBase.zoom*cameraPinchDistance()/pinchBase.distance);return;
+  if(!villageWorld.aurora)setCameraMagnify(pinchBase.zoom*cameraPinchDistance()/pinchBase.distance);return;
  }
  if(e.pointerId!==dragId||(!dx&&!dy))return;
  if(villageWorld.aurora){
   const a=villageWorld.aurora;
-  a.pan=T.MathUtils.clamp(a.pan-dx*.23/cameraMagnify,-76,76);
-  a.tilt=T.MathUtils.clamp(a.tilt+dy*.21/cameraMagnify,-26,72);return;
+  a.pan=T.MathUtils.clamp(a.pan-dx*.35,-112,112);
+  a.tilt=T.MathUtils.clamp(a.tilt+dy*.32,-40,73);return;
  }
  clearTreeView();cy-=dx*.006;
  if(inside!==null)cy=T.MathUtils.clamp(cy,-1.03,1.03);
@@ -2048,6 +2052,7 @@ addEventListener('blur',()=>{cameraTouches.clear();rebaseCameraPointers();});
 cvEl.addEventListener('wheel',e=>{
  if(!cameraInputAllowed())return;
  e.preventDefault();
+ if(villageWorld.aurora)return;
  const px=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?240:1);
  setCameraMagnify(cameraMagnify*Math.exp(-T.MathUtils.clamp(px,-220,220)*.0024));
 },{passive:false});
@@ -4448,7 +4453,7 @@ const villageWorld=(()=>{
   {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'카리나 직캠 · 제리타임 · 박진영'},
   {id:'grove',name:'별빛 숲',icon:'🏮',x:-187,z:114,yaw:0,note:'눈길 산책 · 별빛 랜턴'},
   {id:'lake',name:'달빛 호수',icon:'🌙',x:176,z:-93,yaw:-1.5,note:'얼어붙은 호수 · 나무 데크'},
-  {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'산맥과 오로라를 보는 자리'}
+  {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'망원경으로 오로라 관측'}
  ];
  const ways=[
   [[25,29],[63,67],[96,101],[124,113],[137,101]],
@@ -4580,6 +4585,45 @@ const villageWorld=(()=>{
  for(let i=0;i<7;i++)box(overlook,beam,(i-3)*2.33,.77,-6,.24,1.55,.24);
  box(overlook,beam,0,1.37,-6,14.67,.17,.21);lantern(overlook,-6.6,-4.8);lantern(overlook,6.6,-4.8);
  sign(111,-241,'오로라 전망대',.05);
+ // Fixed observatory telescope: a lacquered brass tube on a three-legged timber mount.
+ const scopeX=115.5,scopeZ=-259.1,scopeRange=6.6;
+ const scopeStand=grp(scopeX,scopeZ);scopeStand.name='ridge-observation-telescope';scopeStand.position.y=.31;
+ const brass=new T.MeshPhongMaterial({color:0xc39250,shininess:96,specular:0xffedbc});
+ const lightBrass=new T.MeshPhongMaterial({color:0xe4b777,shininess:115,specular:0xfff5cf});
+ const enamel=new T.MeshPhongMaterial({color:0x31505c,shininess:46,specular:0xa3cfdf});
+ const lens=new T.MeshPhongMaterial({color:0x286e86,emissive:0x12323d,shininess:130,specular:0xd4ffff});
+ const scopeTop=2.68,scopeAxis=new T.Vector3(0,1,0);
+ const scopeDir=new T.Vector3(),scopeEye=new T.Vector3(),scopeLook=new T.Vector3();
+ function spar(g,a,b,r1,r2,m,n=10){
+  const d=new T.Vector3().subVectors(b,a),c=new T.Vector3().addVectors(a,b).multiplyScalar(.5);
+  const o=add(g,new T.CylinderGeometry(r1,r2,d.length(),n),m,c.x,c.y,c.z);
+  o.quaternion.setFromUnitVectors(scopeAxis,d.normalize());return o;
+ }
+ for(let i=0;i<3;i++){
+  const a=i*PI*2/3+.65,s=Math.sin(a),c=Math.cos(a);
+  spar(scopeStand,new T.Vector3(s*1.06,.04,c*1.06),new T.Vector3(s*.21,2.41,c*.21),.115,.165,beam,8);
+  spar(scopeStand,new T.Vector3(s*1.06,.037,c*1.06),new T.Vector3(s*.93,.39,c*.93),.133,.17,brass,8);
+  spar(scopeStand,new T.Vector3(s*.54,1.19,c*.54),new T.Vector3(0,1.20,0),.045,.065,brass,7);
+ }
+ add(scopeStand,new T.CylinderGeometry(.47,.31,.29,16),enamel,0,2.43,0);
+ add(scopeStand,new T.SphereGeometry(.37,14,10),brass,0,scopeTop,0);
+ const scopeTube=new T.Group();scopeTube.position.y=scopeTop;scopeStand.add(scopeTube);
+ function barrel(r1,r2,len,y,m){return add(scopeTube,new T.CylinderGeometry(r1,r2,len,24),m,0,y,0);}
+ barrel(.44,.28,2.10,.20,enamel);
+ for(const [r,w,y] of [[.47,.105,1.08],[.416,.092,.67],[.373,.108,.06],[.30,.075,-.71]])barrel(r,r,w,y,lightBrass);
+ barrel(.50,.45,.30,1.30,brass);barrel(.498,.498,.08,1.47,lightBrass);
+ add(scopeTube,new T.SphereGeometry(1,26,10),lens,0,1.507,0).scale.set(.413,.052,.413);
+ barrel(.222,.188,.73,-1.13,brass);barrel(.255,.255,.135,-1.46,enamel);
+ add(scopeTube,new T.SphereGeometry(1,18,9),lens,0,-1.542,0).scale.set(.148,.026,.148);
+ const finder=new T.Group();finder.position.set(.38,.65,0);scopeTube.add(finder);
+ add(finder,new T.CylinderGeometry(.11,.09,.64,12),brass,0,0,0);
+ add(finder,new T.CylinderGeometry(.12,.12,.09,12),enamel,0,-.34,0);
+ function aimScope(pan,tilt){
+  scopeDir.set(48+pan-scopeX,108+tilt-scopeTop,-493-scopeZ).normalize();
+  scopeTube.quaternion.setFromUnitVectors(scopeAxis,scopeDir);
+ }
+ aimScope(0,0);
+
  // The 3D screen keeps the original winter loop. YouTube is opt-in in the separate player.
  const cinema=grp(137,81);
  const filmCanvas=document.createElement('canvas');filmCanvas.width=560;filmCanvas.height=300;const fx=filmCanvas.getContext('2d');
@@ -4697,23 +4741,44 @@ const villageWorld=(()=>{
   const prev=view;view=null;takeSeat=false;
   if(prev?.aurora){
    document.body.classList.remove('aurora-focus');$('auroraHUD').hidden=true;
-   setCameraMagnify(prev.zoom);
+   scopeStand.visible=true;aimScope(0,0);skyV=prev.sky;setCameraMagnify(prev.zoom);
    if(document.activeElement&&$('auroraHUD').contains(document.activeElement))requestAnimationFrame(()=>{if(!view&&$('act').offsetWidth)$('act').focus({preventScroll:true});});
   }
  }
+ function closeEnoughToScope(){return travelAllowed()&&!fishSession&&!zen&&Math.hypot(me.x-scopeX,me.z-scopeZ)<scopeRange;}
  function ridgeView(){
   if(view?.aurora){clearView();return;}
-  clearView();clearTreeView();skyV=0;
-  view={aurora:true,zoom:cameraMagnify,pan:0,tilt:0};
-  document.body.classList.add('aurora-focus');$('auroraHUD').hidden=false;
-  setCameraMagnify(1);$('auroraClose').focus({preventScroll:true});
+  if(!closeEnoughToScope())return;
+  clearView();clearTreeView();
+  view={aurora:true,zoom:cameraMagnify,sky:skyV,pan:0,tilt:0};skyV=0;
+  scopeStand.visible=false;document.body.classList.add('aurora-focus');$('auroraHUD').hidden=false;
+  $('auroraClose').focus({preventScroll:true});
  }
  $('auroraClose').onclick=clearView;
- $('auroraZoom').onclick=()=>setCameraMagnify(cameraMagnify<1.45?1.65:cameraMagnify<2.05?2.35:1);
  addEventListener('keydown',e=>{if(view?.aurora&&e.code==='Escape'){e.preventDefault();clearView();}});
+ const scopeRay=new T.Raycaster(),scopePointer=new T.Vector2();
+ let scopeTap=null;
+ cvEl.addEventListener('pointerdown',e=>{
+  if(closeEnoughToScope()&&!view?.aurora&&canCamera(e)&&cameraTouches.size===1)scopeTap={id:e.pointerId,x:e.clientX,y:e.clientY};
+  else scopeTap=null;
+ });
+ cvEl.addEventListener('pointercancel',()=>{scopeTap=null;});
+ cvEl.addEventListener('pointerup',e=>{
+  const tap=scopeTap;scopeTap=null;
+  if(!tap||tap.id!==e.pointerId||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7||!closeEnoughToScope()||view?.aurora||!cameraInputAllowed())return;
+  const b=cvEl.getBoundingClientRect();
+  scopePointer.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);
+  scopeRay.setFromCamera(scopePointer,cam);
+  if(scopeRay.intersectObject(scopeStand,true).length)ridgeView();
+ });
  function showAurora(cam,v){
-  cam.position.set(113,12,-256);
-  cam.lookAt(48+v.pan,108+v.tilt,-493);
+  aimScope(v.pan,v.tilt);
+  scopeEye.set(0,-1.65,0);scopeTube.localToWorld(scopeEye);
+  cam.position.copy(scopeEye);
+  cam.lookAt(scopeLook.copy(scopeEye).add(scopeDir));
+  // Fixed optics. Compensate for the circular mask on different screen shapes, not user zoom.
+  const optics=.34+1.52*Math.min(.89,innerWidth/innerHeight);
+  if(Math.abs(cam.zoom-optics)>.001){cam.zoom=optics;cam.updateProjectionMatrix();}
  }
  function travel(id){
   const d=districts.find(a=>a.id===id);if(!d)return;
@@ -4731,7 +4796,7 @@ const villageWorld=(()=>{
   }},
   {id:'grove',x:-187,z:116,r:9,l:'🏮 별빛 랜턴',f:()=>{lit=!lit;starGlow.visible=lit;lanternCore.material.color.setHex(lit?0xffdf9d:0x78615e);ring(lit?5:2);toast(lit?'별빛 랜턴을 켰어요':'별빛 랜턴을 껐어요');}},
   {id:'lake',x:176,z:-93,r:12,l:'🌙 호수 감상',f:()=>{view=view?null:{p:[181,10,-83],t:[113,2,-111]};}},
-  {id:'ridge',x:113,z:-254,r:12,l:'🌌 오로라멍',f:ridgeView}
+  {id:'ridge',x:scopeX,z:scopeZ,r:scopeRange,l:'🔭 망원경 사용',f:ridgeView}
  ];
  const mapPath=points=>points.map((q,i)=>(i?'L':'M')+(200+q[0]*.39).toFixed(1)+','+(158+q[1]*.39).toFixed(1)).join(' ');
  const mapMarks=districts.map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
