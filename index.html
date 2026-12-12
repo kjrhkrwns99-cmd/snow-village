@@ -2025,6 +2025,172 @@ const winterCast=(()=>{
   for(const [x,y,z] of [[.425,.083,.560],[.51,.099,.51],[.465,.150,.546]])ell(cap,ruby,x,y,z,.059,.059,.053,true);
   return {eyes,legs,arms,head:h,cap,scarf:sc,hand:arms[1]};
  }
+
+ // Chibi figure sculpt: closed 3D forms, independent joint pivots and shared materials.
+ const chRed=M(0xd52d3e,.80,0,grain,.018),chRedDark=M(0xa71e32,.77),chFur=M(0xfff3ed,.91,0,grain,.035),
+ chSkin=M(0xffd3b6,.62),chCheek=M(0xf49b9b,.78),chHair=M(0x754637,.52),chHairLight=M(0x8a5442,.58),
+ chBrown=M(0x61372a,.42),chPupil=M(0x38211e,.27),chBoot=M(0x30252c,.42),chGold=M(0xe9b34f,.34,.38),
+ chGreen=M(0x397d5a,.75),chSnow=M(0xfaf4f8,.85,0,grain,.023),chBlue=M(0x468eb7,.78,0,cloth,.023),
+ chFawn=M(0xbb8050,.83,0,grain,.015),chMuzzle=M(0xffd9ae,.82),chMouth=M(0x9b4b43,.6);
+ function tuft(g,m,points,width,depth){
+  const c=curve(points),pos=[],uv=[],idx=[],N=20,K=12;
+  for(let i=0;i<=N;i++){
+   const t=i/N,p=c.getPoint(t),tan=c.getTangent(t).normalize();
+   let u=tan.clone().cross(V(0,0,1));if(u.lengthSq()<.001)u=tan.clone().cross(V(1,0,0));u.normalize();
+   const v=tan.clone().cross(u).normalize(),f=.025+.975*Math.pow(Math.sin(PI*t),.58);
+   for(let j=0;j<=K;j++){
+    const a=j/K*TAU,q=p.clone().addScaledVector(u,Math.cos(a)*width*f).addScaledVector(v,Math.sin(a)*depth*f);
+    pos.push(q.x,q.y,q.z);uv.push(j/K,t);
+    if(i<N&&j<K){const k=i*(K+1)+j;idx.push(k,k+1,k+K+1,k+1,k+K+2,k+K+1);}
+   }
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+  return part(g,geo,m);
+ }
+ function chEye(h,s,x,y,z,deerKind=false){
+  const e=makeGroup(h,x,y,z);e.rotation.y=s*.25;
+  ell(e,white,0,0,0,.229,.254,.065);
+  ell(e,chBrown,.009*s,-.011,.050,.176,.229,.040);
+  ell(e,chPupil,.009*s,.021,.076,.130,.179,.024);
+  ell(e,white,-.058,.092,.096,.049,.057,.011,true);
+  ell(e,white,.067,-.105,.093,.022,.025,.008,true);
+  pipe(e,chPupil,[[-.222,.04,.023],[-.158,.199,.055],[0,.254,.057],[.145,.195,.055],[.218,.062,.021]],.023,16,8);
+  if(!deerKind)pipe(e,chPupil,[[s*.16,.17,.044],[s*.237,.211,.031],[s*.260,.23,.014]],.018,9,6);
+  return e;
+ }
+ function chBow(g,x,y,z,s=1){
+  const q=makeGroup(g,x,y,z);q.scale.setScalar(s);
+  for(const side of [-1,1]){
+   ell(q,chRed,side*.15,.036,0,.182,.115,.080).rotation.z=side*.26;
+   ell(q,chRedDark,side*.083,-.118,-.015,.073,.158,.047).rotation.z=-side*.29;
+  }
+  ell(q,chRed,0,.018,.060,.081,.090,.077);return q;
+ }
+ function chHat(h){
+  const q=makeGroup(h,0,.53,0);q.rotation.z=-.09;
+  sculpt(q,chRed,[[.03,.82],[.10,.88],[.29,.845],[.49,.729],[.65,.548],[.77,.36],[.80,.18],[.74,.06],[.70,.003]],.84,y=>[.79*Math.pow(Math.max(0,y),1.8),-.055*y],.018);
+  loop(q,chFur,.015,.83,.86,.145);
+  for(let i=0;i<24;i++){const a=i/24*TAU;ell(q,chFur,Math.sin(a)*.83,.015+Math.cos(a*4)*.012,Math.cos(a)*.714,.133,.13,.126,true);}
+  ell(q,chFur,.91,.68,-.045,.18,.18,.175);
+  const deco=makeGroup(q,.59,.082,.60);deco.rotation.y=.30;
+  for(const side of [-1,1]){
+   ell(deco,chGreen,side*.073,.103,0,.086,.164,.027).rotation.z=side*.62;
+   pipe(deco,chGreen,[[0,.006,.03],[side*.083,.105,.03],[side*.15,.20,.012]],.013,8,5);
+  }
+  for(const [x,y] of [[-.06,.004],[.055,.015],[.003,.092]])ell(deco,chRed,x,y,.049,.058,.058,.05);
+  chBow(q,.77,-.015,.51,.68);return q;
+ }
+ function chibi(g,b,kind){
+  const girl=kind===3,stag=kind===1,jacket=stag?chFawn:chRed;
+  const legs=[],arms=[],eyes=[];
+  sculpt(b,jacket,[[.51,.005],[.54,girl?.66:.59],[.66,girl?.69:.61],[.86,.55],[1.13,.48],[1.40,.45],[1.56,.38],[1.65,.005]],.79,y=>[0,0],girl?.022:.012);
+  loop(b,stag?chMuzzle:chFur,.59,girl?.65:.57,.80,.088);
+  for(const s of [-1,1]){
+   const leg=makeGroup(b,s*.27,.59,0);legs.push(leg);
+   ell(leg,stag?chFawn:girl?chSkin:chRed,0,-.15,0,.182,.235,.184);
+   ell(leg,stag?chBrown:chBoot,0,-.356,.063,.215,.225,.275);
+   ell(leg,chBoot,0,-.530,.08,.215,.046,.269);
+   ell(leg,stag?chMuzzle:chFur,0,-.168,.025,.218,.090,.212);
+   const arm=makeGroup(b,s*.46,1.41,.012);arms.push(arm);
+   ell(arm,jacket,s*.133,-.205,0,.188,.30,.199).rotation.z=s*.40;
+   ell(arm,stag?chMuzzle:chFur,s*.234,-.423,.015,.166,.099,.161).rotation.z=s*.28;
+   ell(arm,stag?chBrown:chSkin,s*.268,-.516,.034,.141,.133,.136);
+  }
+  let sc;
+  if(stag){
+   ell(b,chMuzzle,0,1.13,.356,.346,.401,.111);
+   ell(b,chFawn,0,.91,-.46,.181,.214,.173).rotation.x=-.4;
+   sc=scarf(b,spruce,mint,1.54,.414,.89,.15);
+   ell(sc,chGold,-.12,1.29,.51,.084,.085,.08);
+  }else{
+   sc=makeGroup(b);
+   loop(sc,chFur,1.49,.405,.94,.105);chBow(sc,0,1.37,.435,girl?1:.79);
+   loop(b,chBoot,.94,.53,.79,.064);
+   box(b,chGold,0,.94,.475,.235,.185,.065);box(b,chBoot,0,.94,.514,.145,.106,.022);
+   if(!girl)for(const y of [1.17,.76])ell(b,chGold,0,y,y>.9?.435:.505,.042,.044,.025,true);
+  }
+  const h=makeGroup(b,0,2.35,0);let cap=null,antlers=null;
+  if(stag){
+   ell(h,chFawn,0,.025,0,.91,.84,.71);
+   ell(h,chMuzzle,0,-.23,.50,.54,.34,.30);
+   for(const s of [-1,1]){
+    const e=makeGroup(h,s*.73,.48,-.04);e.rotation.z=-s*.89;
+    ell(e,chFawn,0,.19,0,.22,.35,.13);
+    ell(e,chCheek,0,.205,.09,.136,.24,.044);
+    eyes.push(chEye(h,s,s*.37,.07,.655,true));
+    ell(h,chCheek,s*.53,-.22,.55,.115,.055,.022).rotation.y=s*.45;
+    pipe(h,chBrown,[[s*.22,.37,.64],[s*.34,.42,.64],[s*.46,.38,.58]],.025,10,6);
+    for(let j=0;j<3;j++)ell(h,chMuzzle,s*(.53+j*.048),.29+j*.07,.55-j*.06,.025,.024,.014,true);
+   }
+   antlers=makeGroup(h);
+   for(const s of [-1,1]){
+    const A=[s*.43,.62,-.16],B=[s*.53,.91,-.16],C=[s*.69,1.19,-.18];
+    tuft(antlers,antler,[A,B,C,[s*.63,1.39,-.20]],.106,.083);
+    tuft(antlers,antler,[B,[s*.78,1.03,-.17],[s*.94,1.16,-.18]],.075,.063);
+    tuft(antlers,antler,[C,[s*.88,1.29,-.20]],.056,.048);
+   }
+   ell(h,cranberry,0,-.205,.804,.17,.133,.12);
+   ell(h,white,-.047,-.164,.913,.036,.024,.007,true);
+   smile(h,chMouth,.751,-.389,.115);
+  }else{
+   // A solid overlapping hair cap covers the entire back and crown from every viewing angle.
+   ell(h,chHair,0,.125,-.19,.98,.91,.68);
+   if(girl){
+    ell(h,chHair,0,-.40,-.41,.92,.85,.55);
+    for(const s of [-1,1]){
+     for(let j=0;j<3;j++){
+      const o=j*.085;
+      tuft(h,j===2?chHairLight:chHair,[[s*(.65-o),.55,-.19+o],[s*(.86+o),.01,-.34+o],[s*(.78+o),-.43,-.24+o],[s*(.97+o),-.91,-.21+o],[s*(.75+o),-1.18,-.09+o]],.21-j*.021,.20-j*.025);
+     }
+    }
+   }
+   ell(h,chSkin,0,-.035,.09,.88,.765,.67);
+   for(const s of [-1,1]){
+    ell(h,chSkin,s*.851,-.12,.015,.135,.17,.122);
+    ell(h,chCheek,s*.90,-.125,.102,.055,.075,.032,true);
+    eyes.push(chEye(h,s,s*.325,-.039,.683));
+    ell(h,chCheek,s*.535,-.285,.593,.132,.066,.026).rotation.y=s*.50;
+    ell(h,white,s*.586,-.261,.619,.021,.013,.005,true).rotation.y=s*.50;
+    pipe(h,chHair,[[s*.20,.255,.665],[s*.29,.284,.666],[s*.39,.267,.631]],.022,10,6);
+    tuft(h,chHair,[[s*.53,.68,.29],[s*.77,.35,.40],[s*.85,-.065,.27],[s*.68,-.35,.32]],.188,.165);
+   }
+   // Broad, tapered, interlocking fringe instead of exposed scalp or detached strands.
+   for(let i=0;i<5;i++){
+    const x=-.62+i*.30,sgn=x<0?-1:1;
+    tuft(h,i===2?chHairLight:chHair,[[x*.63,.79,.22],[x*.85,.59,.56],[x,.39,.704],[x+sgn*.13,.20+Math.abs(x)*.19,.684]],.199,.112);
+   }
+   ell(h,chSkin,0,-.205,.747,.067,.060,.042,true);
+   smile(h,chMouth,.678,-.386,.128);
+   cap=chHat(h);
+  }
+  return {eyes,legs,arms,head:h,cap,scarf:sc,antlers,hand:arms[1]};
+ }
+ function chibiSnow(g,b){
+  ell(b,chSnow,0,.71,0,.82,.71,.76);
+  ell(b,chSnow,0,1.44,.01,.70,.64,.65);
+  const h=makeGroup(b,0,2.48,0),eyes=[],arms=[];
+  ell(h,chSnow,0,0,0,.90,.80,.76);
+  for(const s of [-1,1]){
+   eyes.push(chEye(h,s,s*.32,.04,.681,true));
+   ell(h,chCheek,s*.51,-.25,.60,.118,.062,.026).rotation.y=s*.47;
+   const a=makeGroup(b,s*.57,1.52,0);arms.push(a);
+   pipe(a,wood,[[0,0,0],[s*.25,-.08,0],[s*.51,.035,.06]],.060,12,7);
+   ell(a,chBlue,s*.56,.035,.07,.16,.175,.14).rotation.z=s*.30;
+   ell(a,chFur,s*.43,-.035,.06,.08,.13,.11);
+   ell(a,chBlue,s*.50,.14,.15,.082,.095,.085,true);
+  }
+  const carrot=makeGroup(h,0,-.20,.735);carrot.rotation.x=PI/2;
+  sculpt(carrot,amber,[[0,.10],[.07,.12],[.17,.087],[.31,.04],[.38,.001]],.90,y=>[.04*y,0]);
+  smile(h,chMouth,.704,-.385,.135);
+  const cap=makeGroup(h,0,.52,0);cap.rotation.z=-.09;
+  sculpt(cap,chBlue,[[0,.77],[.14,.78],[.32,.69],[.47,.49],[.56,.21],[.59,.002]],.85);
+  loop(cap,chFur,.01,.76,.86,.122);ell(cap,chFur,-.035,.64,0,.169,.164,.166);
+  emblem(cap,white,.20,.17,.617,.085);
+  const sc=scarf(b,chBlue,iceL,1.93,.59,.9,.16);
+  for(const [y,z] of [[1.51,.647],[1.14,.667],[.82,.755]])ell(b,chBrown,0,y,z,.057,.062,.043,true);
+  return {eyes,arms,legs:[],head:h,cap,scarf:sc,hand:arms[1]};
+ }
+
  function pack(root){
   // Batch immobile details inside each articulation. No batching across a movable pivot.
   for(const group of root.children.filter(o=>o.isGroup))pack(group);
@@ -2055,16 +2221,16 @@ const winterCast=(()=>{
   }
  }
  const fit=[
-  {ny:1.78,rx:.665,rz:.558,drop:.62,h:2.91,hr:.665,hz:.92,back:-.54,by:1.88,shoulder:.65},
-  {ny:1.87,rx:.590,rz:.511,drop:.61,h:2.94,hr:.63,hz:.91,back:-.54,by:1.82,shoulder:.65},
-  {ny:2.065,rx:.677,rz:.598,drop:.57,h:3.10,hr:.657,hz:.91,back:-.73,by:1.84,shoulder:.78},
-  {ny:1.87,rx:.611,rz:.531,drop:.61,h:2.99,hr:.68,hz:.89,back:-.69,by:1.81,shoulder:.64}
+  {ny:1.49,rx:.49,rz:.45,drop:.52,h:2.90,hr:.83,hz:.86,back:-.47,by:1.40,shoulder:.46},
+  {ny:1.54,rx:.49,rz:.45,drop:.52,h:2.91,hr:.82,hz:.86,back:-.48,by:1.40,shoulder:.46},
+  {ny:1.93,rx:.68,rz:.59,drop:.57,h:3.00,hr:.76,hz:.86,back:-.65,by:1.55,shoulder:.58},
+  {ny:1.49,rx:.49,rz:.45,drop:.52,h:2.90,hr:.83,hz:.86,back:-.94,by:1.40,shoulder:.46}
  ];
  const masters=new Map(),shadow=ctex(64,64,(c,w)=>{const r=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,'#30355766');r.addColorStop(.43,'#30355745');r.addColorStop(1,'#30355700');c.fillStyle=r;c.fillRect(0,0,w,w);}),
  shade=new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false});
  function master(kind){
   const root=new T.Group(),b=makeGroup(root);b.name='rig:body';
-  const rig=kind===2?snowbody(root,b):parka(root,b,kind);
+  const rig=kind===2?chibiSnow(root,b):chibi(root,b,kind);
   rig.legs.forEach((x,i)=>x.name='rig:leg'+i);rig.arms.forEach((x,i)=>x.name='rig:arm'+i);rig.eyes.forEach((x,i)=>x.name='rig:eye'+i);
   for(const key of ['head','cap','scarf','antlers'])if(rig[key])rig[key].name='rig:'+key;
   pack(root);
@@ -2082,7 +2248,7 @@ const winterCast=(()=>{
  return {build};
 })();
 
-function buildChar(t){return t===2||t===3?winterCast.build(t):winterLook.actor(t===1?1:0)}
+function buildChar(t){return winterCast.build(t===1||t===2||t===3?t:0)}
 const rd=buildChar(1);rd.scale.setScalar(1.25);rd.position.set(38.5,0,27.5);rd.rotation.y=-.9;scene.add(rd);
 // 플레이어
 const STORY_SPAWN={x:-28.5,z:11.4,yaw:.16,pitch:.57,distance:16.5};
