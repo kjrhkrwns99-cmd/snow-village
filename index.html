@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스노우 빌리지 V61</title>
-<meta name="snow-village-build" content="snow-ridge-telescope-v61">
+<title>스노우 빌리지 V62 치비 테스트</title>
+<meta name="snow-village-build" content="chibi-preview-v62">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -421,7 +421,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <div class="m" id="intro" style="display:flex"><div class="g">
 <h2>❄️ 스노우 빌리지 ❄️</h2>
 <canvas id="pv" width="400" height="400"></canvas>
-<div class="row" id="cards"><button class="sel" data-c="0">🎅 산타</button><button class="sel" data-c="1">🦌 루돌프</button><button class="sel" data-c="2">⛄ 눈사람</button></div>
+<div class="row" id="cards"><button class="sel" data-c="0">🎅 산타</button><button class="sel" data-c="1">🦌 루돌프</button><button class="sel" data-c="2">⛄ 눈사람</button><button class="sel" data-c="3">🎀 카리나</button></div>
 <input id="ni" maxlength="8" placeholder="닉네임 (최대 8자)" style="width:100%;text-align:center">
 <button class="go" id="enter">마을 입장하기</button></div></div>
 
@@ -1675,7 +1675,7 @@ const winterLook=(()=>{
     sh.visible=cast.visible=false;
     g.userData.arm=form.arms[0];g.userData.outfit={kind,cap:form.cap,head:form.head,hand:form.arms[1]};g.userData.story={legs:[],arms:form.arms,eyes:form.eyes,sh,cast};return g;
    }
-   const legs=[],arms=[],eyes=[];const isDeer=kind===1;
+   const legs=[],arms=[],eyes=[];const isDeer=kind===1, girl=kind===3;
    const outer=isDeer?cocoa:coat;
    const scarf=isDeer?berry:fleece;
    const capMat=berry;
@@ -1693,24 +1693,42 @@ const winterLook=(()=>{
      blob(b,fleece,0,1.49,.469,.055,.60,.08);
    }
    blob(head,isDeer?caramel:peach,0,0,0,.84,.78,.681);
+   if(girl){
+    blob(head,chestnut,0,.05,-.34,.91,.87,.51);
+    for(const side of [-1,1]){
+     blob(head,chestnut,side*.72,-.48,-.12,.29,.88,.39).rotation.z=side*.13;
+     blob(head,chestnut,side*.38,.49,.48,.39,.25,.20).rotation.z=-side*.35;
+    }
+    mesh(b,new T.CylinderGeometry(.49,.87,.70,32),coat,0,.87,0);
+    mesh(b,torus(.84,.09),fleece,0,.52,0,1,1,1).rotation.x=PI/2;
+   }
    {
     for(const side of [-1,1]){
      blob(head,isDeer?cocoa:peach,side*.741,-.025,.037,.205,.253,.188);
      blob(head,isDeer?peach:blush,side*.846,-.021,.149,.09,.124,.037);
      if(!isDeer)blob(head,chestnut,side*.645,.295,.282,.20,.36,.26).rotation.z=-side*.34;
     }
-    if(!isDeer)for(let i=0;i<4;i++)blob(head,chestnut,-.39+i*.22,.50+.045*(i%2),.43,.22,.24,.174).rotation.z=.34;
+    if(!isDeer&&!girl)for(let i=0;i<4;i++)blob(head,chestnut,-.39+i*.22,.50+.045*(i%2),.43,.22,.24,.174).rotation.z=.34;
    }
    for(const side of [-1,1]){
      const brow=blob(head,ink,side*.275,.191,.633,.12,.032,.036);brow.rotation.z=side*.11;
      const e=new T.Group();head.add(e);e.position.set(side*.263,.063,.64);e.rotation.y=side*.21;eyes.push(e);
-     blob(e,ink,0,0,0,.078,.109,.036);blob(e,cream,-.019,.037,.035,.021,.024,.011);
+     blob(e,cream,0,0,.015,.165,.204,.065);
+     blob(e,chestnut,0,0,.066,.125,.174,.055);
+     blob(e,ink,0,0,.109,.083,.132,.028);
+     blob(e,cream,-.039,.065,.133,.039,.043,.016);
+     blob(e,cream,.044,-.059,.132,.018,.020,.012);
      blob(head,blush,side*.475,-.120,.554,.151,.069,.042).rotation.y=side*.48;
    }
 
    if(isDeer){blob(head,fleece,0,-.165,.584,.32,.214,.24);blob(head,clayRed,0,-.083,.803,.145,.12,.116);}
    else blob(head,peach,0,-.052,.685,.123,.112,.121);
    for(let i=-2;i<=2;i++)blob(head,ink,i*.045,-.245+.014*Math.abs(i),.646+(isDeer?.091:0),.024,.018,.022);
+   if(!isDeer){
+    mesh(b,torus(.66,.075),bootLeather,0,1.12,0,1,.78,1).rotation.x=PI/2;
+    mesh(b,new T.BoxGeometry(.27,.22,.10),gold,0,1.12,.58);
+    if(girl)for(const side of [-1,1])blob(b,coat,side*.15,1.64,.59,.19,.10,.08).rotation.z=side*.35;
+   }
    const scarfBase=new T.Group();b.add(scarfBase);
    mesh(scarfBase,torus(.523,.124),scarf,0,1.83,0,1.14,1,1).rotation.x=PI/2;
    blob(scarfBase,scarf,.31,1.54,.49,.187,.341,.108).rotation.z=.24;
@@ -2310,7 +2328,7 @@ function renderOnline(){
  }
  function row(n,c,note,actions=[]){
   const li=document.createElement('li'),face=document.createElement('div'),body=document.createElement('div'),name=document.createElement('strong');
-  face.className='socialAvatar';face.textContent=['🎅','🦌','⛄'][c]||'❄️';name.textContent=n;
+  face.className='socialAvatar';face.textContent=['🎅','🦌','⛄','🎀'][c]||'❄️';name.textContent=n;
   const status=document.createElement('small');status.textContent=note;
   body.className='socialName';body.append(name,status);li.append(face,body,...actions);children.push(li);
  }
@@ -2932,7 +2950,7 @@ const campSnack=(()=>{
   const bite=reduce.matches?(s>0?.88:0):Math.sin(Math.min(1,s*1.4)*PI/2);
   f.position.set(.81-.63*bite,1.60+.35*bite,.7+.12*bite);
   f.scale.setScalar(.71*(1-.99*Math.max(0,(s-.63)/.37)));
-  if(!reduce.matches&&me.c<2){
+  if(!reduce.matches&&me.c!==2){
    const arm=me.g.userData.story.arms[1];
    arm.rotation.x=-1.13-.70*bite;arm.rotation.z=-.35-.32*bite;
   }
@@ -5084,7 +5102,7 @@ const showPv=c=>{pc=c;if(pvG)pvS.remove(pvG);pvG=buildChar(c);pvS.add(pvG);docum
 document.querySelectorAll('#cards button').forEach(b=>b.onclick=()=>showPv(+b.dataset.c));
 try{const s=JSON.parse(localStorage.getItem('sv_me')||'{}');if(s.n)$('ni').value=s.n;showPv(s.c|0)}catch(e){showPv(0)}
 let started=false;
-$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=pc;setChar(me,pc,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=['🎅','🦌','⛄'][pc]+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:pc,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
+$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=pc;setChar(me,pc,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=['🎅','🦌','⛄','🎀'][pc]+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:pc,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
 $('chip').onclick=()=>{$('intro').style.display='flex'};$('ni').onkeydown=e=>e.stopPropagation();
 // 루프
 function resize(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.65?69:62;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
