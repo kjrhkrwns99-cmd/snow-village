@@ -1,0 +1,88 @@
+/* Full-bleed entry set, separate from the playable village and its HUD. */
+#intro {
+  overflow-x:hidden;
+  background:#222247 url('./snow-plaza-dusk.webp') center 54%/cover no-repeat;
+  isolation:isolate;
+  backdrop-filter:none;
+  padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+#intro::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 39%,#21132a34 100%),linear-gradient(180deg,#25182d30,transparent 33%,#31244922 70%,#2a1d3b5c);z-index:-1;pointer-events:none}
+#intro>.g{width:min(100%,1080px);background:none;border:0;border-radius:0;box-shadow:none;padding:10px 0 3px}
+#intro .snowTitle{
+  position:relative;isolation:isolate;margin:6px auto 18px;line-height:1.05;
+  padding:15px clamp(17px,4vw,51px) 14px;gap:5px;
+  color:#fff5e8;font-size:clamp(26px,4.6vw,50px);
+  border:2px solid #e3a15f;border-top:0!important;border-radius:22px 27px 20px 29px;
+  background:repeating-linear-gradient(3deg,#46212b37 0 1px,transparent 3px 12px),linear-gradient(173deg,#ba7651,#8c4538 57%,#602934);
+  text-shadow:0 2px 1px #582424,0 0 13px #ffc87877;
+  box-shadow:0 5px 0 #542c32,0 18px 26px -13px #160f2ac9,0 0 17px #ffd48492;
+}
+#intro .snowTitle::before{
+  content:'';position:absolute;top:-10px;left:-4px;right:-4px;height:18px;
+  background:radial-gradient(ellipse at 40% 10%,#fff 20%,#f7e9ff 67%,#c6aedd 100%);
+  border-radius:30% 24% 37% 18% / 75% 45% 64% 52%;
+  box-shadow:0 3px 5px #30123265;z-index:-1;
+  transform:rotate(-.6deg);
+}
+#intro .snowTitle::after{
+  content:'';position:absolute;bottom:-8px;left:14px;right:14px;height:9px;pointer-events:none;
+  background:radial-gradient(circle at center,#fffadd 15%,#ffd890 25%,#ffd89062 37%,transparent 63%) 0 center/23px 9px repeat-x;
+  filter:drop-shadow(0 0 4px #ffb36a);
+}
+.snowTitle small{font-size:clamp(9px,1.6vw,16px);color:#fff1d6;letter-spacing:.16em}
+.snowTitle .titleFlake{color:#fff0e6;font-size:.64em;vertical-align:14%;text-shadow:0 0 7px #ffe5b0}
+.snowTitle .titleBow{position:absolute;left:50%;top:-15px;width:30px;height:19px;transform:translateX(-50%);background:radial-gradient(ellipse,#ff8b79,#be3139 62%,#962e47);clip-path:polygon(0 0,45% 24%,55% 23%,100% 0,95% 72%,60% 59%,53% 100%,44% 68%,4% 87%);filter:drop-shadow(0 1px 1px #501a31)}
+#intro .lineupHint{margin:0 auto 5px;padding:5px 14px;border:1px solid #fff1e3;background:linear-gradient(180deg,#ffe3de,#f4b5c8);box-shadow:0 2px 8px #39203268;color:#5b2c43;font-size:clamp(12px,1.6vw,16px);white-space:normal;text-align:center}
+#intro #cards button{
+  border:2px solid transparent;border-radius:clamp(15px,2.2vw,35px);background:transparent;
+  box-shadow:none;aspect-ratio:.86;min-width:0;
+}
+#intro #cards button.on,#intro #cards.focus-girl button[data-c="3"]{
+  border-color:#ffd5ef!important;
+  background:radial-gradient(ellipse at 50% 69%,#ffa0d329 0%,#f47bb418 55%,#ff74c124 100%)!important;
+  box-shadow:0 0 2px #ffe4fa,0 0 16px #ff6cbfd2,inset 0 0 16px #ff6cbf65;
+}
+#intro .pedestalName{
+  position:relative;margin-bottom:1px;
+  height:26px;line-height:24px;border-radius:8px 8px 12px 12px;padding:0 clamp(7px,1.1vw,13px);
+  border-color:#e9a974;color:#fff1dd;
+  background:repeating-linear-gradient(2deg,#632f312e 0 1px,transparent 2px 7px),linear-gradient(#b77a59,#8d4b40);
+  box-shadow:0 2px 5px #341b36aa;
+  font-size:clamp(12px,1.6vw,16px);
+}
+#intro .pedestalName::after{content:'';position:absolute;top:-3px;left:7px;right:7px;height:4px;border-radius:56% 53% 39% 40%;background:#fff0f8;pointer-events:none}
+#intro #focusPortrait,#intro #avatarMoods button{
+  background:#40213dd9;color:#fff2ed;border:1px solid #f9b7c8;
+  box-shadow:0 2px 4px #341b3663;
+}
+#intro #avatarMoods button[aria-pressed="true"]{background:#f6b5c9;color:#5b263d;border-color:#fff2ed}
+#intro #ni{
+  margin:9px auto 0;border:2px solid #e4a779;background:#fff0e9;
+  min-height:40px;border-radius:23px;box-shadow:inset 0 2px 4px #974f4922,0 2px 9px #4c2d624f;
+  font-size:16px;color:#452838;
+}
+#intro #enter{
+  width:min(100%,330px);margin:10px auto 3px;min-height:47px;
+  color:#fff4dd;background:linear-gradient(172deg,#ee6f70 0%,#c53c53 48%,#9e2247 95%);
+  border:2px solid #ffce8f;border-top:4px solid #fff1f2;border-radius:26px;
+  font-size:clamp(17px,2.1vw,24px);box-shadow:inset 0 0 8px #ffd2a661,0 4px 0 #842f4d,0 6px 15px #3f204a92;
+}
+@media(max-width:660px){
+  #intro{background-position:65% 54%}
+  #intro .snowTitle{margin:5px auto 14px;padding-top:12px;padding-bottom:10px}
+  #intro #cards{gap:3px 8px}
+  #intro #cards button{aspect-ratio:auto;height:clamp(124px,22.1svh,184px);min-height:0}
+  #intro #cards.focus-girl button[data-c="3"]{height:clamp(190px,46svh,420px)}
+  #intro #enter{min-height:43px}
+}
+@media(max-height:530px) and (min-width:661px){
+  #intro #cards button{height:43svh;aspect-ratio:auto;min-height:115px}
+}
+#intro>.g{backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+
+@media(min-width:661px){
+ #intro #cards[data-cards="3"]:not(.focus-girl){grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px}
+}
+@media(max-width:660px){
+ #intro #cards[data-cards="3"] button[data-c="2"]{grid-column:1/-1;width:50%;justify-self:center}
+}
