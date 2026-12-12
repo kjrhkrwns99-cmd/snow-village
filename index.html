@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-sd-rudolph-v62">
+<meta name="snow-village-build" content="snow-village-public-santa-girl-v63">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -448,7 +448,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <div class="m" id="intro" style="display:flex"><div class="g">
 <h2 class="snowTitle"><i class="titleBow" aria-hidden="true"></i><span><i class="titleFlake" aria-hidden="true">❄</i> 스노우 빌리지 <i class="titleFlake" aria-hidden="true">❄</i></span><small>Snow Village</small></h2>
 <p class="lineupHint">캐릭터를 선택해 주세요 <span>· 좌우로 돌려보기</span></p>
-<style>#devPortrait[hidden]{display:none!important}</style><div class="lineup"><canvas id="pv" aria-hidden="true"></canvas><div class="row" id="cards" data-cards="3"><button class="sel" data-c="0"><span class="pedestalName">꼬마산타(남)</span></button><button class="sel" id="devPortrait" data-c="3" hidden type="button"><span class="pedestalName">꼬마산타(여)</span></button><button class="sel" data-c="1"><span class="pedestalName">루돌프</span></button><button class="sel" data-c="2"><span class="pedestalName">눈사람</span></button></div></div>
+<div class="lineup"><canvas id="pv" aria-hidden="true"></canvas><div class="row" id="cards" data-cards="4"><button class="sel" data-c="0"><span class="pedestalName">꼬마산타(남)</span></button><button class="sel" data-c="3" type="button"><span class="pedestalName">꼬마산타(여)</span></button><button class="sel" data-c="1"><span class="pedestalName">루돌프</span></button><button class="sel" data-c="2"><span class="pedestalName">눈사람</span></button></div></div>
 <button type="button" id="focusPortrait" hidden aria-pressed="false">🔍 꼬마산타 가까이 보기</button><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" maxlength="8" placeholder="닉네임 (최대 8자)" style="width:100%;text-align:center">
 <button class="go" id="enter">✦ 마을 입장하기 ✦</button></div></div>
 
@@ -2405,15 +2405,16 @@ const rd=buildChar(1);rd.scale.setScalar(1.25);rd.position.set(38.5,0,27.5);rd.r
 // 플레이어
 const STORY_SPAWN={x:-28.5,z:11.4,yaw:.16,pitch:.57,distance:16.5};
 const players=new Map();let me={c:0,n:'',x:STORY_SPAWN.x,z:STORY_SPAWN.z,y:0,gy:0,ry:.78,e:-1,et:0,eT:0,sit:0,ride:null,moving:0};
-function mk(c,n,portrait=false){const g=buildChar(portrait?3:publicActor(c)),nm=tsp(n||'?',{f:'bold 30px sans-serif',bg:'rgba(10,16,50,.6)',sx:3.3,h:58,w:256});nm.position.y=4.5;g.add(nm);g.userData.nickname=nm;const bu=new T.Group();g.add(bu);g.userData.bu=bu;scene.add(g);return g}
+function mk(c,n){const g=buildChar(publicActor(c)),nm=tsp(n||'?',{f:'bold 30px sans-serif',bg:'rgba(10,16,50,.6)',sx:3.3,h:58,w:256});nm.position.y=4.5;g.add(nm);g.userData.nickname=nm;const bu=new T.Group();g.add(bu);g.userData.bu=bu;scene.add(g);return g}
 function say(pl,t,y,sx){const bu=pl.g.userData.bu;bu.clear();const s=tsp(t.slice(0,28),{f:'bold 32px sans-serif',c:'#223',bg:'#fff',w:512,h:96,sx:sx||9});s.position.y=y||6.8;bu.add(s);pl.sayT=Date.now()+4000}
-function publicActor(c){return Number.isInteger(c)&&c>=0&&c<=2?c:0}
-function setChar(o,c,n,portrait=false){
+function publicActor(c){return Number.isInteger(c)&&c>=0&&c<=3?c:0}
+function actorIcon(c){return ['🎅','🦌','⛄','🎀'][publicActor(c)]}
+function setChar(o,c,n){
  c=publicActor(c);
- if(o.g&&o.cc===c&&o.nn===n&&!!o.localPortrait===portrait)return;
- o.cc=c;o.nn=n;o.localPortrait=portrait;
+ if(o.g&&o.cc===c&&o.nn===n)return;
+ o.cc=c;o.nn=n;
  if(o.g){const n=o.g.userData.nickname;scene.remove(o.g);if(n){n.material.map?.dispose();n.material.dispose();}}
- o.g=mk(c,n,portrait);
+ o.g=mk(c,n);
 }
 setChar(me,0,'');
 let rideSled=null;
@@ -2951,7 +2952,7 @@ function renderOnline(){
  }
  function row(n,c,note,actions=[]){
   const li=document.createElement('li'),face=document.createElement('div'),body=document.createElement('div'),name=document.createElement('strong');
-  face.className='socialAvatar';face.textContent=['🎅','🦌','⛄'][c]||'❄️';name.textContent=n;
+  face.className='socialAvatar';face.textContent=actorIcon(c);name.textContent=n;
   const status=document.createElement('small');status.textContent=note;
   body.className='socialName';body.append(name,status);li.append(face,body,...actions);children.push(li);
  }
@@ -3573,7 +3574,7 @@ const campSnack=(()=>{
   const bite=reduce.matches?(s>0?.88:0):Math.sin(Math.min(1,s*1.4)*PI/2);
   f.position.set(.81-.63*bite,1.60+.35*bite,.7+.12*bite);
   f.scale.setScalar(.71*(1-.99*Math.max(0,(s-.63)/.37)));
-  if(!reduce.matches&&me.c<2){
+  if(!reduce.matches&&me.c!==2){
    const arm=me.g.userData.story.arms[1];
    arm.rotation.x=-1.13-.70*bite;arm.rotation.z=-.35-.32*bite;
   }
@@ -4263,7 +4264,8 @@ function portrait(kind){
  '<path d="M17 17l-5-8m3 5-6-1m22 4 5-8m-3 5 6-1" stroke="#d89c61" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="27" rx="13" ry="11" fill="#d4a075"/><ellipse cx="24" cy="31" rx="9" ry="5" fill="#fee0ad"/><circle cx="24" cy="29" r="4" fill="#c54154"/><circle cx="19" cy="24" r="1.5" fill="#423135"/><circle cx="29" cy="24" r="1.5" fill="#423135"/>',
  '<circle cx="24" cy="33" r="10" fill="#e8f5f3"/><circle cx="24" cy="21" r="9" fill="#fcf8e6"/><path d="M14 28q10 6 20 0" fill="none" stroke="#b24555" stroke-width="4"/><path d="M25 22l8 3-8 2z" fill="#e68e4b"/><path d="M15 17h18l-3-7H19z" fill="#b95158"/><circle cx="21" cy="22" r="1.3" fill="#3b292d"/><circle cx="28" cy="21" r="1.3" fill="#3b292d"/>',
  '<rect x="11" y="16" width="26" height="21" rx="6" fill="#a8cddb"/><path d="M24 16v-6" stroke="#f2dd9f" stroke-width="2"/><circle cx="24" cy="8" r="3" fill="#f2dd9f"/><rect x="15" y="21" width="18" height="10" rx="3" fill="#354761"/><circle cx="20" cy="25" r="2" fill="#f9eabd"/><circle cx="28" cy="25" r="2" fill="#f9eabd"/>',
- '<circle cx="24" cy="19" r="7" fill="#86a69d"/><path d="M12 35q1-10 12-10t12 10z" fill="#6c8b82"/>'];
+ '<circle cx="24" cy="19" r="7" fill="#86a69d"/><path d="M12 35q1-10 12-10t12 10z" fill="#6c8b82"/>',
+ '<path d="M10 23q0-13 14-13 13 0 14 12v16q-5 6-14 1-10 5-14-1z" fill="#604034"/><circle cx="24" cy="26" r="11" fill="#f4c4a2"/><path d="M10 21q4-15 15-15 10 1 13 14z" fill="#c74760"/><path d="M10 22h27" stroke="#fff0dc" stroke-linecap="round" stroke-width="5"/><circle cx="20" cy="26" r="1.8" fill="#39232d"/><circle cx="28" cy="26" r="1.8" fill="#39232d"/><path d="M21 32q3 3 6 0" stroke="#8a4c50" fill="none" stroke-linecap="round"/>'];
  const raw='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#28433f" stroke="#cfac78" stroke-width="1.5"/>'+list[kind]+'</svg>';
  const img=document.createElement('img');img.className='svNoelAvatar';img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(raw);img.alt='';img.draggable=false;return img;
 }
@@ -4473,7 +4475,7 @@ function portrait(kind){
    const special=visibleRank?.[2]==='t'?'땡잡이 후보':visibleRank?.[2]==='a'?'암행어사 후보':visibleRank?.[1];
    const line=(open&&!readyResult&&k?'공개 중':open&&k&&d.result.names?.[k])||(k&&labels[d.bets?.[k]?.last])||special||(!k?'대기 중':playing?(own?'첫 번째 패':'패 비공개'):'패 대기');
    const look=k?d.seats[k].actor:null;
-   const actor=own?(me.cc|0):Number.isInteger(look)&&look>=0&&look<=(local?3:2)?look:4;
+   const actor=own?(me.cc===3?5:publicActor(me.cc)):!Number.isInteger(look)||look<0||look>3?4:look===3?(local?3:5):look;
    return {name:label,cards,empty:!k,turn:k&&k===d?.turn,actor,
     wallet:k?fmt((d.stack?.[k]??0)-(!readyResult&&phase==='result'&&d.result?.winner===k?(d.result.amount||0):0))+' 눈꽃':'—',
     wager:k?'건 눈꽃 '+fmt(d.bets?.[k]?.total||0):' ',line,win:k&&k===winner,lose:k&&winner&&k!==winner,award:winner&&k===winner?'✦ +'+fmt(d.result.amount)+' 눈꽃':''};
@@ -5757,7 +5759,7 @@ function stageActor(i){
  return stageModels.get(i);
 }
 const showPv=c=>{
- c=c===3&&devMode?3:publicActor(c);pc=c;pvG=stageActor(c);pvAngle=pvG.rotation.y;
+ c=publicActor(c);pc=c;pvG=stageActor(c);pvAngle=pvG.rotation.y;
  for(const [k,g] of stageModels)g.visible=k===c;
  moodBar.hidden=!pvG.userData.story.moods?.length;focusPortrait.hidden=c!==3;if(c!==3)setLabFocus(false);showMood(0);
  showReward({g:pvG,reward:equipped},0);
@@ -5806,7 +5808,7 @@ function drawLineup(){
 
 try{const s=JSON.parse(localStorage.getItem('sv_me')||'{}');if(s.n)$('ni').value=s.n;showPv(s.c|0)}catch(e){showPv(0)}
 let started=false;
-$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);const portrait=pc===3&&devMode;me.n=n;me.c=publicActor(pc);setChar(me,me.c,n,portrait);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=(portrait?'🎀':['🎅','🦌','⛄'][me.c])+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
+$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=publicActor(pc);setChar(me,me.c,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=actorIcon(me.c)+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
 $('chip').onclick=()=>{$('intro').style.display='flex'};$('ni').onkeydown=e=>e.stopPropagation();
 // 루프
 function resize(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.65?69:62;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
@@ -6003,11 +6005,7 @@ function setDevMode(allowed){
  if(allowed===devMode)return;
  if(allowed)normalEquip=equipped;
  else{equipped=normalEquip;me.reward=equipped}
- devMode=allowed;$('devPortrait').hidden=!allowed;stageGrid.dataset.cards=allowed?'4':'3';stageChanged=true;
- if(!allowed){
-  if(pc===3)showPv(me.c);
-  if(me.localPortrait){setChar(me,me.c,me.n);fitSled();$('chip').firstChild.textContent=['🎅','🦌','⛄'][me.c]+' ';}
- }
+ devMode=allowed;
  sutda.authChanged();
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  signOutButton.hidden=!allowed;
