@@ -89,19 +89,49 @@ input::placeholder{color:rgba(255,255,255,.55)}
 #err{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#0b1233;text-align:center;padding:30px;line-height:1.6}
 #ph{max-width:100%;border-radius:12px}
 #svPhotoTools[hidden],#svPhotoCount[hidden],#svPhotoGuide[hidden]{display:none!important}
-#svPhotoTools{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:5;width:min(94vw,420px);padding:10px 11px;border:1px solid #ddbd8480;border-radius:16px;background:#152634f4;color:#fff1d4;box-shadow:0 6px 20px #0c141b61;text-align:center}
-#svPhotoTools p,#photo .photoNote{margin:5px 0 9px;color:#dbe6ea;font-size:12px}
-#svPhotoTools .photoRow,#photo .photoRow{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
-#svPhotoTools button,#photo .photoRow :is(button,a){font:inherit;font-size:13px;font-weight:700;border:1px solid #bda77466;border-radius:9px;color:#fff4d8;background:#294252;padding:7px 10px;min-height:38px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-#svPhotoTools button[aria-pressed=true],#svPhotoShoot:not(:disabled),#photo #svPhotoSave:not([hidden]){background:#f1d294;color:#253441;border-color:#ffe3a5}
-#svPhotoTools button:disabled{opacity:.55}
+/* Kenney UI Pack 2.0, CC0: recolored vector button/panel art.
+   https://kenney.nl/assets/ui-pack · https://creativecommons.org/publicdomain/zero/1.0/ */
+#svPhotoTools,#photo>.g{
+ --pb-panel:url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjY0IiB2aWV3Qm94PSIwIDAgMTkyIDY0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KICA8ZGVmcy8+CiAgPGc+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiM0ODYxNmQiIGQ9Ik0xODYuNSAyLjA1IEw2IDIgNS45IDIgNS40IDIuMDUgUTIgMi4zIDIgNS45NSBMMiA1OCBRMiA2MiA2IDYyIEwxODYgNjIgUTE5MCA2MiAxOTAgNTggTDE5MCA1Ljk1IFExOTAgMi4yNSAxODYuNSAyLjA1IE0wIDU4LjI1IEwwIDUuOTUgUTAuMDUgMCA2IDAgTDE4NiAwIFExOTIgMCAxOTIgNS45NSBMMTkyIDU4LjI1IFExOTEuODUgNjQgMTg2IDY0IEw2IDY0IFEwLjE1IDY0IDAgNTguMjUgTTE4NCA4LjA1IEwxODQgNTYgOCA1NiA4IDggMTg0IDguMDUiLz4KICAgIDxwYXRoIHN0cm9rZT0ibm9uZSIgZmlsbD0iIzE0MjYzMiIgZD0iTTE4NCA4LjA1IEw4IDggOCA1NiAxODQgNTYgMTg0IDguMDUgTTE4Ni41IDIuMDUgUTE5MCAyLjI1IDE5MCA1Ljk1IEwxOTAgNTggUTE5MCA2MiAxODYgNjIgTDYgNjIgUTIgNjIgMiA1OCBMMiA1Ljk1IFEyIDIuMyA1LjQgMi4wNSBMNS45IDIgNiAyIDE4Ni41IDIuMDUgTTE4Ni40IDQuMDUgTDYuMSA0IDUuNiA0LjA1IDUuNTUgNC4wNSBRNCA0LjIgNCA1Ljk1IEw0IDU4IFE0IDYwIDYgNjAgTDE4NiA2MCBRMTg4IDYwIDE4OCA1OCBMMTg4IDUuOTUgUTE4OCA0LjIgMTg2LjQgNC4wNSBNNi4zIDYgTDE4NiA2LjA1IDE4NiA1OCA2IDU4IDYgNi4wNSA2LjMgNiIvPgogICAgPHBhdGggc3Ryb2tlPSJub25lIiBmaWxsPSIjMWQzNDQyIiBkPSJNNi4zIDYgTDYgNi4wNSA2IDU4IDE4NiA1OCAxODYgNi4wNSA2LjMgNiBNMTg2LjQgNC4wNSBRMTg4IDQuMiAxODggNS45NSBMMTg4IDU4IFExODggNjAgMTg2IDYwIEw2IDYwIFE0IDYwIDQgNTggTDQgNS45NSBRNCA0LjIgNS41NSA0LjA1IEw1LjYgNC4wNSA2LjEgNCAxODYuNCA0LjA1Ii8+CiAgPC9nPgo8L3N2Zz4=);--pb-blue:url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjY0IiB2aWV3Qm94PSIwIDAgMTkyIDY0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KICA8ZGVmcy8+CiAgPGc+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiM1MTZjN2EiIGQ9Ik0xODYuNSAyLjA1IEw2IDIgNS45IDIgNS40IDIuMDUgUTIgMi4zIDIgNS45NSBMMiA1NCBRMiA1OCA2IDU4IEwxODYgNTggUTE5MCA1OCAxOTAgNTQgTDE5MCA1Ljk1IFExOTAgMi4yNSAxODYuNSAyLjA1IE0wIDU0LjI1IEwwIDUuOTUgUTAuMDUgMCA2IDAgTDE4NiAwIFExOTIgMCAxOTIgNS45NSBMMTkyIDU0LjI1IFExOTEuODUgNjAgMTg2IDYwIEw2IDYwIFEwLjE1IDYwIDAgNTQuMjUiLz4KICAgIDxwYXRoIHN0cm9rZT0ibm9uZSIgZmlsbD0iIzQ0NjQ3MiIgZD0iTTE4Ni40IDQuMDUgTDYuMSA0IDUuNiA0LjA1IDUuNTUgNC4wNSBRNCA0LjIgNCA1Ljk1IEw0IDU0IFE0IDU2IDYgNTYgTDE4NiA1NiBRMTg4IDU2IDE4OCA1NCBMMTg4IDUuOTUgUTE4OCA0LjIgMTg2LjQgNC4wNSBNMTg2LjUgMi4wNSBRMTkwIDIuMjUgMTkwIDUuOTUgTDE5MCA1NCBRMTkwIDU4IDE4NiA1OCBMNiA1OCBRMiA1OCAyIDU0IEwyIDUuOTUgUTIgMi4zIDUuNCAyLjA1IEw1LjkgMiA2IDIgMTg2LjUgMi4wNSIvPgogICAgPHBhdGggc3Ryb2tlPSJub25lIiBmaWxsPSIjMmU0OTU5IiBkPSJNMTg2LjQgNC4wNSBRMTg4IDQuMiAxODggNS45NSBMMTg4IDU0IFExODggNTYgMTg2IDU2IEw2IDU2IFE0IDU2IDQgNTQgTDQgNS45NSBRNCA0LjIgNS41NSA0LjA1IEw1LjYgNC4wNSA2LjEgNCAxODYuNCA0LjA1Ii8+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiMxNDI1MzIiIGQ9Ik0xOTIgNTQuMjUgTDE5MiA1OCBRMTkyIDY0IDE4NiA2NCBMNiA2NCBRMCA2NCAwIDU4IEwwIDU0LjI1IFEwLjE1IDYwIDYgNjAgTDE4NiA2MCBRMTkxLjg1IDYwIDE5MiA1NC4yNSIvPgogIDwvZz4KPC9zdmc+);--pb-ice:url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjY0IiB2aWV3Qm94PSIwIDAgMTkyIDY0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KICA8ZGVmcy8+CiAgPGc+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiM3N2E4YjMiIGQ9Ik0xODYuNSAyLjA1IEw2IDIgNS45IDIgNS40IDIuMDUgUTIgMi4zIDIgNS45NSBMMiA1NCBRMiA1OCA2IDU4IEwxODYgNTggUTE5MCA1OCAxOTAgNTQgTDE5MCA1Ljk1IFExOTAgMi4yNSAxODYuNSAyLjA1IE0wIDU0LjI1IEwwIDUuOTUgUTAuMDUgMCA2IDAgTDE4NiAwIFExOTIgMCAxOTIgNS45NSBMMTkyIDU0LjI1IFExOTEuODUgNjAgMTg2IDYwIEw2IDYwIFEwLjE1IDYwIDAgNTQuMjUiLz4KICAgIDxwYXRoIHN0cm9rZT0ibm9uZSIgZmlsbD0iI2U0ZjRmMiIgZD0iTTE4Ni40IDQuMDUgTDYuMSA0IDUuNiA0LjA1IDUuNTUgNC4wNSBRNCA0LjIgNCA1Ljk1IEw0IDU0IFE0IDU2IDYgNTYgTDE4NiA1NiBRMTg4IDU2IDE4OCA1NCBMMTg4IDUuOTUgUTE4OCA0LjIgMTg2LjQgNC4wNSBNMTg2LjUgMi4wNSBRMTkwIDIuMjUgMTkwIDUuOTUgTDE5MCA1NCBRMTkwIDU4IDE4NiA1OCBMNiA1OCBRMiA1OCAyIDU0IEwyIDUuOTUgUTIgMi4zIDUuNCAyLjA1IEw1LjkgMiA2IDIgMTg2LjUgMi4wNSIvPgogICAgPHBhdGggc3Ryb2tlPSJub25lIiBmaWxsPSIjYzNlNGU5IiBkPSJNMTg2LjQgNC4wNSBRMTg4IDQuMiAxODggNS45NSBMMTg4IDU0IFExODggNTYgMTg2IDU2IEw2IDU2IFE0IDU2IDQgNTQgTDQgNS45NSBRNCA0LjIgNS41NSA0LjA1IEw1LjYgNC4wNSA2LjEgNCAxODYuNCA0LjA1Ii8+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiM0ZDc2ODQiIGQ9Ik0xOTIgNTQuMjUgTDE5MiA1OCBRMTkyIDY0IDE4NiA2NCBMNiA2NCBRMCA2NCAwIDU4IEwwIDU0LjI1IFEwLjE1IDYwIDYgNjAgTDE4NiA2MCBRMTkxLjg1IDYwIDE5MiA1NC4yNSIvPgogIDwvZz4KPC9zdmc+);--pb-gold:url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjY0IiB2aWV3Qm94PSIwIDAgMTkyIDY0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KICA8ZGVmcy8+CiAgPGc+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNiYzk2NWMiIGQ9Ik0xODYuNSAyLjA1IEw2IDIgNS45IDIgNS40IDIuMDUgUTIgMi4zIDIgNS45NSBMMiA1NCBRMiA1OCA2IDU4IEwxODYgNTggUTE5MCA1OCAxOTAgNTQgTDE5MCA1Ljk1IFExOTAgMi4yNSAxODYuNSAyLjA1IE0wIDU0LjI1IEwwIDUuOTUgUTAuMDUgMCA2IDAgTDE4NiAwIFExOTIgMCAxOTIgNS45NSBMMTkyIDU0LjI1IFExOTEuODUgNjAgMTg2IDYwIEw2IDYwIFEwLjE1IDYwIDAgNTQuMjUiLz4KICAgIDxwYXRoIHN0cm9rZT0ibm9uZSIgZmlsbD0iI2ZmZTViOSIgZD0iTTE4Ni40IDQuMDUgTDYuMSA0IDUuNiA0LjA1IDUuNTUgNC4wNSBRNCA0LjIgNCA1Ljk1IEw0IDU0IFE0IDU2IDYgNTYgTDE4NiA1NiBRMTg4IDU2IDE4OCA1NCBMMTg4IDUuOTUgUTE4OCA0LjIgMTg2LjQgNC4wNSBNMTg2LjUgMi4wNSBRMTkwIDIuMjUgMTkwIDUuOTUgTDE5MCA1NCBRMTkwIDU4IDE4NiA1OCBMNiA1OCBRMiA1OCAyIDU0IEwyIDUuOTUgUTIgMi4zIDUuNCAyLjA1IEw1LjkgMiA2IDIgMTg2LjUgMi4wNSIvPgogICAgPHBhdGggc3Ryb2tlPSJub25lIiBmaWxsPSIjZWVkMGEwIiBkPSJNMTg2LjQgNC4wNSBRMTg4IDQuMiAxODggNS45NSBMMTg4IDU0IFExODggNTYgMTg2IDU2IEw2IDU2IFE0IDU2IDQgNTQgTDQgNS45NSBRNCA0LjIgNS41NSA0LjA1IEw1LjYgNC4wNSA2LjEgNCAxODYuNCA0LjA1Ii8+CiAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiM4YTY5NDIiIGQ9Ik0xOTIgNTQuMjUgTDE5MiA1OCBRMTkyIDY0IDE4NiA2NCBMNiA2NCBRMCA2NCAwIDU4IEwwIDU0LjI1IFEwLjE1IDYwIDYgNjAgTDE4NiA2MCBRMTkxLjg1IDYwIDE5MiA1NC4yNSIvPgogIDwvZz4KPC9zdmc+);
+ border:9px solid transparent;border-image:var(--pb-panel) 9 fill stretch;
+ background:transparent;border-radius:0;color:#f2f5f3;
+ box-shadow:0 9px 24px #10192464;
+}
+#svPhotoTools{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:5;width:min(calc(100vw - 30px),360px);padding:4px 6px 5px;text-align:left}
+#svPhotoTools .pbHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#svPhotoTools strong,#photo .pbTitle{font-weight:850;letter-spacing:-.025em}
+#svPhotoTools strong{font-size:15px;white-space:nowrap}
+#svPhotoTools .pbBrand{color:#a7d5dc;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+#svPhotoTools p,#photo .photoNote{margin:5px 0 8px;color:#bed1d5;font-size:12px;line-height:1.4}
+#svPhotoTools .photoRow,#photo .photoRow{display:grid;align-items:stretch;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#svPhotoTools .pbActions{margin-top:5px;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr)}
+#svPhotoTools button,#photo .photoRow :is(button,a){
+ font:inherit;font-size:13px;font-weight:800;min-height:42px;
+ border:7px solid transparent;border-bottom-width:9px;border-image:var(--pb-blue) 8 8 11 8 fill stretch;
+ border-radius:0;background:transparent;color:#f3fafb;padding:0 2px;text-decoration:none;
+ box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;line-height:1.25;
+}
+#svPhotoTools [data-postcard-frame]{white-space:nowrap}
+#svPhotoTools [data-postcard-frame]::before{content:'';width:11px;height:11px;border-radius:2px;box-sizing:border-box;border:1px solid #fcfdfe9c;background:#d8edf5;flex:none}
+#svPhotoTools [data-postcard-frame="film"]::before{background:repeating-linear-gradient(0deg,#343f4b 0 2px,#e7bf7c 2px 3px,#343f4b 3px 5px)}
+#svPhotoTools [data-postcard-frame="cabin"]::before{background:repeating-linear-gradient(0deg,#8d5638 0 2px,#b07855 2px 4px)}
+#svPhotoTools button[aria-pressed=true]{border-image-source:var(--pb-ice);color:#1b343f}
+#svPhotoTools #svPhotoShoot:not(:disabled),#photo #svPhotoSave:not([hidden]){border-image-source:var(--pb-gold);color:#2f302e}
+#svPhotoTools button:disabled{opacity:.62;cursor:default}
+#svPhotoTools :focus-visible,#photo .photoRow :focus-visible{outline:2px solid #ffecbe;outline-offset:1px}
 #photo #svPhotoSave[hidden]{display:none}
+#photo>.g{width:min(92vw,460px);padding:8px 9px;max-height:94dvh;touch-action:pan-y;overscroll-behavior:contain;overflow:auto}
+#photo .pbTitle{margin:1px 0 9px}
+#photo #ph{display:block;width:auto;height:auto;max-width:100%;max-height:62dvh;object-fit:contain;margin:auto}
+@media(max-height:480px){
+ #svPhotoTools{top:calc(env(safe-area-inset-top,0px) + 48px)}
+ #svPhotoTools p{display:none}
+ #svPhotoTools .pbHead{margin-bottom:5px}
+ #photo #ph{max-height:47dvh}
+}
 #svPhotoCount{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff2cb;font-size:clamp(62px,19vmin,126px);line-height:1;text-shadow:0 3px 14px #101f2c,0 0 35px #151d26;pointer-events:none}
 #svPhotoGuide{position:fixed;inset:13px;z-index:2;border-radius:16px;border:1px solid #ffe5b69c;pointer-events:none}
-#photo .g{max-height:94dvh;touch-action:pan-y;overscroll-behavior:contain}
-#photo #ph{display:block;width:auto;height:auto;max-width:100%;max-height:62dvh;object-fit:contain;margin:auto}
 body:has(#photo[style*="flex"]){touch-action:auto}
-@media(max-height:440px){#svPhotoTools{top:48px}#svPhotoTools p{display:none}#photo #ph{max-height:47dvh}}
 
 #snowThrow{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 166px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:25px;display:grid;place-content:center;line-height:1.1;background:rgba(34,65,104,.8);border:2px solid #b9e8ff}#snowThrow small{font-size:11px}#snowThrow.cool{opacity:.45}#snowHit{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;box-shadow:inset 0 0 65px 20px #d9f5ff}
 #jb::after{content:' ×2';font-size:10px;color:#ffe1a6}/* Lower the HUD contrast against the scene, not the text inside it. */
@@ -415,14 +445,15 @@ body[data-sv-sled="hill"] :is(#jb,#snowThrow),body[data-sv-sled="ice"] #jb{visib
  </div>
 </section>
 <div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><section id="svPhotoTools" aria-label="눈꽃 사진관 촬영 설정" hidden>
- <strong>❄️ 눈꽃 사진관</strong><p>친구와 화면에 들어오게 구도를 잡아 보세요.</p>
+ <div class="pbHead"><strong>❄️ 눈꽃 사진관</strong><span class="pbBrand" aria-hidden="true">SNOW VILLAGE</span></div><p>친구와 화면에 들어오게 구도를 잡아 보세요.</p>
  <div class="photoRow" role="group" aria-label="엽서 액자">
   <button type="button" data-postcard-frame="snow" aria-pressed="true">눈꽃</button><button type="button" data-postcard-frame="film" aria-pressed="false">필름</button><button type="button" data-postcard-frame="cabin" aria-pressed="false">통나무</button>
+ </div><div class="photoRow pbActions">
   <button type="button" id="svPhotoShoot">3초 촬영</button><button type="button" id="svPhotoCancel">취소</button>
  </div>
 </section>
 <div id="svPhotoGuide" hidden></div><div id="svPhotoCount" aria-live="polite" hidden></div>
-<div class="m" id="photo" role="dialog" aria-modal="true" aria-labelledby="svPhotoTitle"><div class="g"><h2 id="svPhotoTitle">📷 눈꽃 엽서</h2><img id="ph" alt="날짜 도장이 찍힌 스노우빌리지 엽서"><p class="photoNote">저장 버튼을 누르거나 이미지를 길게 눌러 보세요.</p><div class="photoRow"><a id="svPhotoSave" hidden download>PNG 저장</a><button type="button" id="svPhotoRetake">다시 찍기</button><button type="button" id="px">닫기</button></div></div></div>
+<div class="m" id="photo" role="dialog" aria-modal="true" aria-labelledby="svPhotoTitle"><div class="g"><h2 class="pbTitle" id="svPhotoTitle">📷 눈꽃 엽서</h2><img id="ph" alt="날짜 도장이 찍힌 스노우빌리지 엽서"><p class="photoNote">저장 버튼을 누르거나 이미지를 길게 눌러 보세요.</p><div class="photoRow"><a id="svPhotoSave" hidden download>PNG 저장</a><button type="button" id="svPhotoRetake">다시 찍기</button><button type="button" id="px">닫기</button></div></div></div>
 
 <button id="svSutHint" class="sel" type="button" hidden>🂠 낡은 패 상자 열기</button>
 <dialog id="svSut" aria-labelledby="svSutTitle">
