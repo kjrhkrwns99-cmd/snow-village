@@ -421,7 +421,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <div class="m" id="intro" style="display:flex"><div class="g">
 <h2>❄️ 스노우 빌리지 ❄️</h2>
 <canvas id="pv" width="400" height="400"></canvas>
-<div class="row" id="cards"><button class="sel" data-c="0">🎅 산타</button><button class="sel" data-c="1">🦌 루돌프</button><button class="sel" data-c="2">⛄ 눈사람</button><button class="sel" data-c="3">🎀 카리나</button></div>
+<div class="row" id="cards"><button class="sel" data-c="0">🎅 산타</button><button class="sel" data-c="1">🦌 루돌프</button><button class="sel" data-c="2">⛄ 눈사람</button><button class="sel" data-c="3" hidden style="display:none">🎀 카리나</button></div>
 <input id="ni" maxlength="8" placeholder="닉네임 (최대 8자)" style="width:100%;text-align:center">
 <button class="go" id="enter">마을 입장하기</button></div></div>
 
@@ -5098,11 +5098,11 @@ let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(i
 let pvR=null,pvG=null,pc=0;const pvS=new T.Scene(),pvC=new T.PerspectiveCamera(40,1,.1,50);
 try{pvR=new T.WebGLRenderer({canvas:$('pv'),alpha:true,antialias:true});pvR.setSize(200,200,false)}catch(e){}
 pvC.position.set(0,2.4,9);pvC.lookAt(0,2,0);pvS.add(new T.HemisphereLight(0xf3f2ff,0x9e83a0,.86));const pd=new T.DirectionalLight(0xffe1c1,.60);pd.position.set(3,6,5);pvS.add(pd);
-const showPv=c=>{pc=c;if(pvG)pvS.remove(pvG);pvG=buildChar(c);pvS.add(pvG);document.querySelectorAll('#cards button').forEach(b=>b.classList.toggle('on',+b.dataset.c===c))};
+const showPv=c=>{if(c===3&&!devMode)c=0;pc=c;if(pvG)pvS.remove(pvG);pvG=buildChar(c);pvS.add(pvG);document.querySelectorAll('#cards button').forEach(b=>b.classList.toggle('on',+b.dataset.c===c))};
 document.querySelectorAll('#cards button').forEach(b=>b.onclick=()=>showPv(+b.dataset.c));
 try{const s=JSON.parse(localStorage.getItem('sv_me')||'{}');if(s.n)$('ni').value=s.n;showPv(s.c|0)}catch(e){showPv(0)}
 let started=false;
-$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=pc;setChar(me,pc,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=['🎅','🦌','⛄','🎀'][pc]+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:pc,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
+$('enter').onclick=()=>{if(pc===3&&!devMode)showPv(0);const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=pc;setChar(me,pc,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=['🎅','🦌','⛄','🎀'][pc]+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:pc,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
 $('chip').onclick=()=>{$('intro').style.display='flex'};$('ni').onkeydown=e=>e.stopPropagation();
 // 루프
 function resize(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.65?69:62;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
@@ -5275,7 +5275,7 @@ function setDevMode(allowed){
  if(allowed===devMode)return;
  if(allowed)normalEquip=equipped;
  else{equipped=normalEquip;me.reward=equipped}
- devMode=allowed;sutda.authChanged();
+ devMode=allowed;const karinaCard=document.querySelector('#cards [data-c="3"]');if(karinaCard){karinaCard.hidden=!allowed;karinaCard.style.display=allowed?"":"none";}if(!allowed){if(pc===3)showPv(0);if(me.c===3){me.c=0;setChar(me,0,me.n);fitSled();$('chip').firstChild.textContent="🎅 ";try{localStorage.setItem("sv_me",JSON.stringify({c:0,n:me.n}))}catch(e){}}}sutda.authChanged();
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  signOutButton.hidden=!allowed;
  if(!allowed)sync(true);
