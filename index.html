@@ -2082,7 +2082,7 @@ const winterCast=(()=>{
  return {build};
 })();
 
-function buildChar(t){return winterCast.build(Number.isInteger(t)&&t>=0&&t<=3?t:0)}
+function buildChar(t){return t===2||t===3?winterCast.build(t):winterLook.actor(t===1?1:0)}
 const rd=buildChar(1);rd.scale.setScalar(1.25);rd.position.set(38.5,0,27.5);rd.rotation.y=-.9;scene.add(rd);
 // 플레이어
 const STORY_SPAWN={x:-28.5,z:11.4,yaw:.16,pitch:.57,distance:16.5};
