@@ -1,0 +1,7 @@
+#svInstall[hidden]{display:none}
+#svInstall{display:block;margin:2px auto 0;padding:8px 16px;min-height:44px;border:0;background:transparent;color:#ffead0;text-decoration:underline;text-underline-offset:4px;font-size:13px;font-weight:700;cursor:pointer}
+#svInstallGuide{width:min(88vw,360px);max-height:85dvh;overflow:auto;border:1px solid #e8b789;border-radius:20px;background:#192340;color:#fff5e4;padding:20px;box-shadow:0 10px 60px #070b26a8;touch-action:pan-y;line-height:1.55}
+#svInstallGuide::backdrop{background:#090c25ba}
+#svInstallGuide h2{margin:0 0 8px;font-size:20px}
+#svInstallGuide p{margin:0 0 10px;font-size:14px}
+#svInstallGuide button{padding:9px 18px;min-height:44px;border:1px solid #e8b789;border-radius:11px;background:#392d49;color:#fff5e4}

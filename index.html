@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#171d3c">
+<link rel="apple-touch-icon" href="./install/icon-192.png">
+<link rel="stylesheet" href="./install/install.css">
 <title>스노우 빌리지</title>
 <meta name="snow-village-build" content="snow-village-boy-cap-v65">
 <style>
@@ -450,7 +454,8 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <p class="lineupHint">캐릭터를 선택해 주세요 <span>· 좌우로 돌려보기</span></p>
 <div class="lineup"><canvas id="pv" aria-hidden="true"></canvas><div class="row" id="cards" data-cards="4"><button class="sel" data-c="0"><span class="pedestalName">꼬마산타(남)</span></button><button class="sel" data-c="3" type="button"><span class="pedestalName">꼬마산타(여)</span></button><button class="sel" data-c="1"><span class="pedestalName">루돌프</span></button><button class="sel" data-c="2"><span class="pedestalName">눈사람</span></button></div></div>
 <button type="button" id="focusPortrait" hidden aria-pressed="false">🔍 꼬마산타 가까이 보기</button><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" maxlength="8" placeholder="닉네임 (최대 8자)" style="width:100%;text-align:center">
-<button class="go" id="enter">✦ 마을 입장하기 ✦</button></div></div>
+<button class="go" id="enter">✦ 마을 입장하기 ✦</button>
+<button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
 <div class="m" id="wish"><div class="g"><p id="wishPlace" style="color:#ffe8bb;font-size:13px"></p>
 <h2>🎄 소원 트리</h2>
@@ -6092,5 +6097,12 @@ signOutButton.onclick=async()=>{try{if(devAuth)await devAuth.signOut();setDevMod
 window.__sv={get me(){return me},SL,SLOPE,groundY,inHill,rideStart,buildSled,get sled(){return rideSled},get bgm(){return Music.on},get room(){return roomId},get cam(){return cam},get npcs(){return npcs.map(n=>({t:n.t,x:+n.g.position.x.toFixed(2),y:+n.g.position.y.toFixed(2),z:+n.g.position.z.toFixed(2),ry:n.ry,say:n.sayT||0}))},get players(){return [...players.keys()]},peers(){const o={};players.forEach((p,k)=>{o[k]={x:p.x,z:p.z,y:p.y,say:p.sayT||0,sled:p.sled|0,c:p.cc,n:p.nn}});return o},setCam:(y,p,d)=>{cy=y;cp=p;dist=d}};
 })();
 </script>
+<dialog id="svInstallGuide" aria-labelledby="svInstallTitle">
+<h2 id="svInstallTitle">홈 화면에 설치하기</h2>
+<p id="svInstallSteps"></p>
+<p>설치하면 홈 화면 아이콘으로 바로 열 수 있어요. 플레이에는 인터넷 연결이 필요해요.</p>
+<form method="dialog"><button autofocus>닫기</button></form>
+</dialog>
+<script src="./install/install.js" defer></script>
 </body></html>
 
