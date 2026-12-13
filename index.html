@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="./install/icon-192.png">
 <link rel="stylesheet" href="./install/install.css">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-peer-fishing-v66">
+<meta name="snow-village-build" content="snow-village-activity-views-v67">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -157,6 +157,9 @@ body:has(#photo[style*="flex"]){touch-action:auto}
 #menuRows>*{padding:9px 10px;border-radius:9px;color:var(--v-ink);background:#ffffff0f;text-align:left;border:1px solid var(--v-edge);font-size:13px;cursor:pointer}
 #menuRows #ad,#menuRows #netStatus,#menuRows #devLogin{grid-column:1/-1}
 #menuRows #ad,#menuRows #netStatus,#menuRows #festivalProgress{cursor:default}
+#menuRows #bgmTrack{min-width:0;min-height:42px;color:#fff0db;background:#202945;font-family:inherit;color-scheme:dark}
+#menuRows #bgmTrack:focus-visible,#menuRows #bgm:focus-visible{outline:2px solid #ffd69a;outline-offset:2px}
+
 #vMenuClose,#onlineClose{width:100%;margin-top:11px}
 #dock{display:flex;gap:3px;min-height:49px;box-shadow:0 4px 18px #0d1e2a66;padding:4px 6px}
 #dock button{width:44px;height:42px;font-size:19px;border-radius:9px}
@@ -298,6 +301,12 @@ body:has(#svSut[open]){touch-action:auto}
 #svRoast small,#svRoastStatus,#svRoastTime{color:#f0d2b1}
 #svRoastStatus{font-size:13px;margin:10px 0;min-height:1.2em}
 #svRoast button{min-height:42px;border-radius:12px;font-size:14px;border:1px solid #ffd39838;background:#543926;color:#fff3e3;padding:6px 11px}
+#svActivityView{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 171px);min-height:44px;z-index:3;border:1px solid #e9c69b7a;border-radius:999px;background:#19283de8;color:#fff1d8;padding:7px 13px;font-size:13px;font-weight:750;white-space:nowrap}
+#svActivityView[hidden]{display:none}
+#svActivityView:focus-visible,#svRoastView:focus-visible{outline:2px solid #ffe1a4;outline-offset:2px}
+#svRoast .svRoastViewControls{display:flex;align-items:center;gap:5px}
+#svRoast .svRoastViewControls button{font-size:12px;padding-inline:9px;white-space:nowrap}
+@media(max-height:520px) and (orientation:landscape){#svActivityView{left:auto;right:94px;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
 #svRoast button:focus-visible,#svSnackOpen:focus-visible{outline:2px solid #ffcf88;outline-offset:2px}
 #svRoastPicks:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #svRoastPicks button{display:flex;align-items:center;gap:6px;text-align:left}
@@ -412,7 +421,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
  <div id="hudSide" class="g"><button type="button" id="friendsOpen" aria-label="친구 목록 열기">친구<span id="friendBadge" hidden></span></button><button type="button" id="pc" aria-label="이 방에 있는 사람 보기">👥 1</button><button type="button" id="menuOpen" aria-label="마을 메뉴 열기">⋯</button></div>
 </div>
 <div class="m" id="vMenu" role="dialog" aria-label="마을 메뉴"><div class="g"><h2>마을 메뉴</h2>
- <div id="menuRows"><button type="button" id="lnk">🔗 친구 초대</button><button type="button" id="bgm" title="캐롤 배경음 켜기 / 끄기">🎵</button><button type="button" id="gc">🎁 0/10</button><button type="button" id="giftRankOpen" aria-haspopup="dialog">🏆 선물 랭킹</button><button type="button" id="svZoomReset" hidden>🔎 배율 초기화</button><div id="festivalProgress" title="마을 공동 선물 목표">🎆 0/100</div><div id="ad">🎄</div><button type="button" id="devLogin">🔐 개발자 로그인</button><div id="netStatus">◌ 대기 중</div></div>
+ <div id="menuRows"><button type="button" id="lnk">🔗 친구 초대</button><button type="button" id="bgm" title="캐롤 배경음 켜기 / 끄기">🎵</button><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">🔔 오르골</option><option value="piano">🎹 포근한 피아노</option><option value="jazz">🎷 겨울 재즈</option></select><button type="button" id="gc">🎁 0/10</button><button type="button" id="giftRankOpen" aria-haspopup="dialog">🏆 선물 랭킹</button><button type="button" id="svZoomReset" hidden>🔎 배율 초기화</button><div id="festivalProgress" title="마을 공동 선물 목표">🎆 0/100</div><div id="ad">🎄</div><button type="button" id="devLogin">🔐 개발자 로그인</button><div id="netStatus">◌ 대기 중</div></div>
  <button type="button" class="sel" id="vMenuClose">닫기</button></div></div>
 <dialog id="giftRank" aria-labelledby="giftRankTitle">
  <header><div><div class="gr-kicker">SNOW VILLAGE · GIFT HUNT</div><h2 id="giftRankTitle">🏆 오늘의 선물 랭킹</h2></div><button type="button" id="giftRankX" aria-label="랭킹판 닫기" autofocus>✕</button></header>
@@ -428,6 +437,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <div id="mapKey"><b>● 나</b><b>● 친구</b><span id="mapFriendStatus" role="status"></span></div><div id="mapFriendList" role="group" aria-label="지도에서 친구 찾기"></div>
 <div id="worldPlaces"></div><button class="sel" id="worldClose">지도 닫기</button></div></div>
 <div id="joy"><div id="knob"></div></div>
+<button id="svActivityView" type="button" hidden>📷 시점 · 기본</button>
 <button class="g" id="jb" style="position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;border-radius:50%;z-index:3;font-size:15px">점프</button>
 <button id="svBrake" type="button" hidden aria-label="브레이크, 길게 누르기 (스페이스바)" aria-pressed="false"><strong>브레이크</strong><small id="svBrakeHint">꾹 눌러 감속</small></button><button id="act"></button><button id="svSnackOpen" type="button" hidden>🍠 모닥불 간식</button><button class="g" id="snowThrow" aria-label="눈덩이 던지기">❄️<small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
 <div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
@@ -517,7 +527,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
  <p>섯다방 안에서만 쓰는 무료 눈꽃이에요. 결제·환전·아이템 교환은 없어요.</p></details>
 </dialog>
 <dialog id="svRoast" aria-labelledby="svRoastTitle">
- <header><div><small>모닥불 쉼터</small><h2 id="svRoastTitle">불 앞에서 한입</h2></div><button type="button" id="svRoastClose" aria-label="모닥불 간식 닫기" autofocus>닫기</button></header>
+ <header><div><small>모닥불 쉼터</small><h2 id="svRoastTitle">불 앞에서 한입</h2></div><div class="svRoastViewControls"><button type="button" id="svRoastView">📷 시점 · 기본</button><button type="button" id="svRoastClose" aria-label="모닥불 간식 닫기" autofocus>닫기</button></div></header>
  <p id="svRoastStatus" role="status">불에 올릴 간식을 골라 주세요.</p>
  <div id="svRoastPicks">
   <button type="button" data-roast="potato"><span aria-hidden="true">🍠</span><strong>고구마</strong><small>10초</small></button>
@@ -2832,6 +2842,7 @@ addEventListener('pointermove',e=>{
   a.pan=T.MathUtils.clamp(a.pan-dx*.35,-112,112);
   a.tilt=T.MathUtils.clamp(a.tilt+dy*.32,-40,73);return;
  }
+ if(activityView.mode()){activityView.drag(dx,dy);return;}
  clearTreeView();cy-=dx*.006;
  if(inside!==null)cy=T.MathUtils.clamp(cy,-1.03,1.03);
  cp=T.MathUtils.clamp(cp+dy*.0055,-1.01,1.30);
@@ -3363,10 +3374,16 @@ if(window.visualViewport){
 let AC=null;const F=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5],BC=['#ff5a5a','#ff9a4a','#ffd84a','#6adb6a','#4ad8d8','#5a8aff','#a06aff','#ff6ac8'];
 function ring(n){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);g.connect(AC.destination);[[1,1],[2.76,.25],[5.4,.1]].forEach(([m,v])=>{const o=AC.createOscillator(),h=AC.createGain();o.type='sine';o.frequency.value=F[n]*m;h.gain.value=v;o.connect(h);h.connect(g);o.start(t);o.stop(t+1.9)})}catch(e){}}
 F.forEach((f,i)=>{const b=document.createElement('button');b.textContent='🔔';b.style.background=BC[i];b.onclick=()=>{ring(i);floater('🎵',me.x,6.5,me.z);pushEvent('bell',{n:i})};$('bellp').appendChild(b)});
-// ===== 캐롤 배경음 — Web Audio 오르골 + 따뜻한 패드 (외부 파일 없음) =====
+// ===== 캐럴 배경음 — 같은 멜로디의 세 가지 Web Audio 편곡 (외부 파일 없음) =====
 const Music=(()=>{
- const VOL=.16,E8=60/96/2;let on=true,bus=null,master=null,timer=null,nextT=0,pos=0,started=false,cinemaMuted=false;
- try{on=localStorage.getItem('sv_bgm')!=='0'}catch(e){}
+ const VOL=.16,style=$('bgmTrack'),button=$('bgm');
+ const arrangements={
+  musicbox:{bpm:96,swing:.5,lead:1.0,parts:[['sine',1,.55],['sine',2,.20],['sine',3,.09],['sine',4.16,.04]],attack:.012},
+  piano:{bpm:77,swing:.5,lead:.78,parts:[['triangle',1,.50],['sine',2.002,.17],['sine',3.007,.037]],attack:.007},
+  jazz:{bpm:107,swing:.64,lead:.78,parts:[['sine',1,.64],['triangle',2,.10],['sine',3,.035]],attack:.018}
+ };
+ let on=true,current='musicbox',bus=null,master=null,timer=null,songAt=0,ix=0,cinemaMuted=false;
+ try{on=localStorage.getItem('sv_bgm')!=='0';const pref=localStorage.getItem('sv_bgm_track');if(Object.hasOwn(arrangements,pref))current=pref}catch(e){}
  const P={C3:48,F3:53,G3:55,A3:57,B3:59,C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79};
  const MEL=[['E5',2],['E5',2],['E5',4],['E5',2],['E5',2],['E5',4],['E5',2],['G5',2],['C5',2],['D5',2],['E5',8],
   ['F5',2],['F5',2],['F5',4],['F5',2],['E5',2],['E5',2],['E5',2],['E5',2],['D5',2],['D5',2],['E5',2],['D5',4],['G5',4],
@@ -3377,36 +3394,93 @@ const Music=(()=>{
   ['C4','E4','G4'],['C4','E4','G4'],['C4','E4','G4'],['C4','E4','G4'],
   ['F3','A3','C4'],['C4','E4','G4'],['G3','B3','D4'],['C4','E4','G4']];
  const BASS=['C3','C3','C3','C3','F3','C3','G3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];
- const hz=m=>440*Math.pow(2,(m-69)/12);
- function bell(t,m,v,d){[[1,.55],[2,.2],[3,.09],[4.16,.04]].forEach(([r,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=hz(m)*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.012);g.gain.exponentialRampToValueAtTime(.0006,t+d*(r>1?.55:1));o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)})}
- function pad(t,notes,d){notes.forEach(nm=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hz(P[nm]);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.7);g.gain.linearRampToValueAtTime(0,t+d+.9);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+1)})}
- function bass(t,nm,d){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=hz(P[nm]);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.05);g.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.05)}
- function sched(){
-  if(!AC||!bus)return;if(nextT<AC.currentTime)nextT=AC.currentTime+.04;
-  while(nextT<AC.currentTime+.9){
-   const bar=Math.floor(pos/8)%16,beat=pos%8;
-   if(beat===0&&on){pad(nextT,CH[bar],E8*8);bass(nextT,BASS[bar],E8*7)}
-   const [nm,len]=MEL[pos%MEL.length];
-   if(nm!=='R'&&on)bell(nextT,P[nm],.8,len*E8*1.8);
-   nextT+=len*E8;pos=(pos+len)%128;
+ let total=0;
+ const melody=MEL.map(([note,duration])=>{const start=total;total+=duration;return {note,duration,start};});
+ const bars=Math.ceil(total/8);
+ const steps=Array.from({length:bars*8},()=>[]);
+ for(const m of melody)if(m.note!=='R')steps[m.start].push(m);
+ const hz=m=>440*2**((m-69)/12);
+ const position=(i,a)=>((i>>1)+(i%2?a.swing:0))*60/a.bpm;
+ function voice(t,m,parts,level,d,attack,destination){
+  parts.forEach(([type,ratio,weight])=>{
+   const o=AC.createOscillator(),g=AC.createGain();
+   o.type=type;o.frequency.value=hz(m)*ratio;
+   const end=t+Math.max(attack+.04,d*(ratio>1?.61:1));
+   g.gain.setValueAtTime(.00005,t);g.gain.linearRampToValueAtTime(level*weight,t+attack);
+   g.gain.exponentialRampToValueAtTime(.00005,end);
+   o.connect(g);g.connect(destination);o.onended=()=>{o.disconnect();g.disconnect();};
+   o.start(t);o.stop(end+.018);
+  });
+ }
+ function playStep(t,i,a,destination){
+  const beat=i%8,bar=Math.floor(i/8)%CH.length,quarter=60/a.bpm;
+  const pitch=CH[bar].map(n=>P[n]),root=P[BASS[bar]];
+  const sine=[['sine',1,1]],triangle=[['triangle',1,1]];
+  for(const {note,duration} of steps[i]){
+   const m=P[note],length=quarter*duration/2;
+   const jazzAccent=current==='jazz'?Math.min(i%4===2?.045:.023,quarter*.09):0;
+   voice(t+jazzAccent,m,a.parts,a.lead,length*(current==='piano'?1.36:current==='jazz'?.76:1.67),a.attack,destination);
+  }
+  if(current==='musicbox'&&beat===0){
+   for(const m of pitch)voice(t,m,triangle,.052,quarter*4.6,.63,destination);
+   voice(t,root,sine,.11,quarter*3.5,.047,destination);
+  }else if(current==='piano'){
+   if(beat===0||beat===4)voice(t,root-12,sine,.14,quarter*1.92,.017,destination);
+   const m=pitch[[0,1,2,1,0,1,2,1][beat]];
+   voice(t,m,triangle,.076,quarter*.92,.015,destination);
+  }else if(current==='jazz'){
+   if(beat%2===0){
+    const next=P[BASS[(bar+1)%BASS.length]],line=[root-12,pitch[1]-12,pitch[2]-12,next-13];
+    voice(t,line[beat/2],sine,.22,quarter*.76,.009,destination);
+   }
+   if(beat===1||beat===4||beat===7){
+    for(const m of [...pitch,root+10])voice(t,m,triangle,.075,quarter*.63,.009,destination);
+   }
   }
  }
- function paint(){const b=$('bgm');if(!b)return;b.textContent=on?'🎵 배경음 켬':'🔇 배경음 끔';b.style.opacity=on?'1':'.55'}
- function setGain(v){if(master&&AC)master.gain.setTargetAtTime(v&&!cinemaMuted?VOL:0,AC.currentTime,.25)}
+ function sched(){
+  if(!master||!bus||!on||cinemaMuted||AC.state!=='running')return;
+  const a=arrangements[current];
+  if(songAt+position(ix,a)<AC.currentTime-.07)songAt=AC.currentTime+.03-position(ix,a);
+  while(songAt+position(ix,a)<AC.currentTime+.24){
+   playStep(Math.max(AC.currentTime,songAt+position(ix,a)),ix,a,bus);
+   if(++ix===steps.length){songAt+=position(ix,a);ix=0;}
+  }
+ }
+ function paint(){
+  button.textContent=on?'🎵 배경음 켬':'🔇 배경음 끔';button.style.opacity=on?'1':'.55';
+  button.setAttribute('aria-pressed',String(on));style.value=current;
+ }
+ function setGain(){if(master)master.gain.setTargetAtTime(on&&!cinemaMuted?VOL:0,AC.currentTime,.035);}
+ function changeBus(){
+  if(!master)return;
+  const old=bus;
+  bus=AC.createGain();bus.connect(master);ix=0;songAt=AC.currentTime+.05;
+  if(old){
+   old.gain.setTargetAtTime(0,AC.currentTime,.028);
+   setTimeout(()=>old.disconnect(),190);
+  }
+ }
  function start(){
   try{
    if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==='suspended')AC.resume();
-   if(!bus){master=AC.createGain();master.gain.value=on&&!cinemaMuted?VOL:0;master.connect(AC.destination);bus=AC.createGain();bus.gain.value=1;bus.connect(master)}
-   started=true;if(!timer){nextT=AC.currentTime+.15;pos=0;timer=setInterval(sched,220)}
-   paint();
+   if(AC.state==='suspended')AC.resume().catch(()=>{});
+   if(!master){master=AC.createGain();master.gain.value=on&&!cinemaMuted?VOL:0;master.connect(AC.destination);changeBus();}
+   if(timer===null)timer=setInterval(sched,90);
+   sched();
   }catch(e){}
  }
- function toggle(){on=!on;try{localStorage.setItem('sv_bgm',on?'1':'0')}catch(e){}paint();if(started)setGain(on);if(on&&!started)start()}
+ function toggle(){on=!on;try{localStorage.setItem('sv_bgm',on?'1':'0')}catch(e){}paint();setGain();if(on){start();sched();}}
+ function select(next){
+  if(!Object.hasOwn(arrangements,next)||next===current)return;
+  current=next;try{localStorage.setItem('sv_bgm_track',current)}catch(e){}
+  paint();changeBus();if(on&&!cinemaMuted)start();
+ }
  paint();
- return {start:start,toggle:toggle,muteForCinema(v){cinemaMuted=!!v;setGain(on)},get on(){return on}};
+ style.addEventListener('change',()=>select(style.value));
+ button.addEventListener('click',toggle);
+ return {start,toggle,muteForCinema(v){cinemaMuted=!!v;setGain();if(!cinemaMuted)sched();},get on(){return on},get arrangement(){return current}};
 })();
-$('bgm').onclick=()=>Music.toggle();
 // 소원
 let dsel=1;const sv=()=>{try{localStorage.setItem('sv_like',JSON.stringify(lk))}catch(e){}};
 document.querySelectorAll('#dec button').forEach(b=>b.onclick=()=>{dsel=+b.dataset.d;document.querySelectorAll('#dec button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -3663,7 +3737,7 @@ const campSnack=(()=>{
  next.onclick=advance;
  addEventListener('keydown',e=>{if(dialog.open)e.stopImmediatePropagation();},true);
  function conceal(){
-  if(!dialog.open||!me.g)return null;
+  if(!dialog.open||!me.g||activityView.variant()!==0)return null;
   const target=phase==='hold'||phase==='eat'?me.g.userData.nickname:me.g;
   if(!target?.visible)return null;
   target.visible=false;return target;
@@ -3829,6 +3903,74 @@ function chooseGear(){if(!me.ride&&!liftRide&&!attraction)$('gear').style.displa
 $('gearClose').onclick=()=>$('gear').style.display='none';
 document.querySelectorAll('[data-gear]').forEach(b=>b.onclick=()=>{me.gear=+b.dataset.gear;fitSled();$('gear').style.display='none';rideStart()});
 let attraction=null,inside=null;
+const activityView=(()=>{
+ const outside=$('svActivityView'),snack=$('svRoastView');
+ const labels=['기본','왼쪽','오른쪽','친구와 함께'];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let context='',variant=0,pan=0,tilt=0,shift=0,elevation=0,focusPeer=null;
+ const clamp=T.MathUtils.clamp;
+ function mode(){
+  if(!started||inside!==null||fishSession||liftRide||me.ride||me.iceRide||ledgeFlight||
+    treeView||zen||villageWorld.view)return '';
+  if(campSnack.open())return 'snack';
+  if(attraction)return attraction.type;
+  return me.sit&&Math.hypot(me.x+42,me.z-28)<12?'camp':'';
+ }
+ function sync(m){
+  if(m!==context){context=m;variant=pan=tilt=shift=elevation=0;focusPeer=null;refresh();}
+  const hidden=!m||m==='snack'||!cameraInputAllowed();
+  if(outside.hidden!==hidden)outside.hidden=hidden;
+ }
+ function refresh(){
+  for(const el of [outside,snack]){
+   el.textContent='📷 시점 · '+labels[variant];
+   el.setAttribute('aria-label','현재 시점 '+labels[variant]+', 다음 시점 '+labels[(variant+1)%labels.length]);
+  }
+ }
+ function choose(){
+  const m=mode();if(!m)return;
+  sync(m);variant=(variant+1)%labels.length;pan=tilt=0;focusPeer=null;refresh();
+ }
+ outside.onclick=snack.onclick=choose;
+ function drag(dx,dy){
+  pan=clamp(pan-dx*.006,-1.2,1.2);
+  tilt=clamp(tilt+dy*.016,-1.1,1.5);
+ }
+ function momentPeer(m){
+  if(!connected)return null;
+  const range=m==='train'?14:m==='carousel'?13:17;
+  const distance=p=>Math.hypot(p.x-me.x,p.z-me.z);
+  const allowed=p=>p.g?.visible&&!p.sled&&Math.abs(p.y-me.y)<4.5&&distance(p)<range;
+  if(focusPeer&&[...players.values()].includes(focusPeer)&&allowed(focusPeer))return focusPeer;
+  let best=null,dist=range;
+  for(const p of players.values()){const d=distance(p);if(d<dist&&allowed(p)){best=p;dist=d;}}
+  return focusPeer=best;
+ }
+ function draw(m,dt){
+  // Carousel cameras stay on the outside of the roof; the existing default for cooking remains.
+  if(m==='snack'&&!variant&&!pan&&!tilt){shift=elevation=0;campSnack.view();return;}
+  const ride=m==='carousel'||m==='train',narrow=cam.aspect<.82;
+  const anchor=m==='carousel'?Math.atan2(me.x-52,me.z-44):m==='train'?me.ry+PI*.77:Math.atan2(me.x+42,me.z-28);
+  const peer=variant===3?momentPeer(m):null;
+  const side=variant===1?-.75:variant===2?.75:0;
+  const limit=m==='carousel'?1.04:2.05,weight=reduce.matches?1:1-Math.exp(-14*dt);
+  shift+=(clamp(side+pan+(variant===3&&!peer ? .43 : 0),-limit,limit)-shift)*weight;
+  elevation+=(tilt-elevation)*weight;
+  const yaw=anchor+shift;
+  const spread=peer?Math.hypot(peer.x-me.x,peer.z-me.z):0;
+  let cx=me.x,cz=me.z,aimY=me.y+(ride?1.45:1.55);
+  if(peer){cx+=(peer.x-cx)*.5;cz+=(peer.z-cz)*.5;aimY+=(peer.y-me.y)*.35;}
+  else if(!ride&&variant!==3){cx+=( -42-cx)*.27;cz+=(28-cz)*.27;}
+  const reach=(m==='carousel'?11:m==='train'?(narrow?14:12):narrow?14:11.8)+spread*(narrow?.67:.4);
+  // Keep the eye outside the carousel ring even if the focus is between two seats.
+  const eyeX=(m==='carousel'?me.x:cx)+Math.sin(yaw)*reach;
+  const eyeZ=(m==='carousel'?me.z:cz)+Math.cos(yaw)*reach;
+  cam.position.set(eyeX,(m==='carousel'?4.3:m==='train'?me.y+3.05:5.25)+elevation,eyeZ);
+  cam.lookAt(cx,aimY,cz);
+ }
+ refresh();
+ return {mode,sync,draw,drag,variant:()=>variant,peer:()=>focusPeer};
+})();
 function leaveAttraction(){if(!attraction)return;const a=attraction;attraction=null;me.sit=0;me.x=a.type==='carousel'?63:30;me.z=a.type==='carousel'?44:74;me.y=me.gy=0;sync(true)}
 function boardAttraction(type){if(attraction){leaveAttraction();return}if(me.ride||liftRide||inside)return;attraction={type,seat:Math.floor(Math.random()*(type==='carousel'?6:tr.length))};me.sit=1;toast(type==='carousel'?'🎠 회전목마 출발!':'🚂 마을 기차 출발!')}
 const houseDefs=[[-36,-6,.35,'Joy'],[-96,-30,.5,'Love'],[38,-10,-.35,'Peace'],[58,-30,-.5,'Hope'],[-18,-46,.1,'Noel']];
@@ -6043,7 +6185,8 @@ smokes.forEach(s=>{if(Math.random()<.06)puff(s.x,s.y,s.z,rnd(.4,1),rnd(1.5,2.5),
 pool.forEach(p=>{if(!p.on)return;p.l-=dt;if(p.l<=0){p.on=0;p.m.visible=false;return}const k=p.l/p.L;p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.s*(p.m.material.blending===T.AdditiveBlending?k:2-k));p.m.material.opacity=.5*k});
 for(let i=flo.length-1;i>=0;i--){const f=flo[i];f.l-=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=Math.min(1,f.l);if(f.l<=0){scene.remove(f.s);flo.splice(i,1)}}
 if(treeView&&(inside!==null||attraction||liftRide||me.ride))clearTreeView();
-if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h.getWorldPosition(new T.Vector3()),c=car.getWorldPosition(new T.Vector3());const dx=p.x-c.x,dz=p.z-c.z,len=Math.hypot(dx,dz)||1;cam.position.set(p.x+dx/len*11,4.3,p.z+dz/len*11);cam.lookAt(p.x,p.y+1.7,p.z)}else if(treeView){
+const activityMode=activityView.mode();activityView.sync(activityMode);
+if(activityMode){activityView.draw(activityMode,dt);}else if(treeView){
  const d=cam.aspect<.75?101:104,a=.37;
  cam.position.set(Math.sin(a)*d,24,Math.cos(a)*d);cam.lookAt(0,39,0);
 }else if(inside!==null){
@@ -6087,7 +6230,7 @@ if(attraction&&attraction.type==='carousel'){const h=horses[attraction.seat],p=h
  cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,viewY+Math.sin(cpp)*cd+3,me.z+Math.cos(cy)*Math.cos(cpp)*cd);cam.lookAt(me.x,viewY+(skyV?2:inside!==null?4:7+cd*.25),me.z);
  }}
 const age=now-landImpactAt;
-if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!campSnack.open()){
+if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!activityMode){
  cam.position.y-=landImpactPower*Math.sin(age*.033)*Math.pow(1-age/230,2);
 }
 updateSignTags();
