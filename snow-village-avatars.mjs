@@ -85,23 +85,29 @@ export function makeSdCast(T,ctex,PI,makeFaceMoods=null) {
     addMesh(headGroup, new T.TorusGeometry(0.055, 0.014, 8, 14, PI), mouthM, 0, -0.21, 0.675, 1, 0.75, 0.8, 0.1, 0, PI);
   }
   function addSantaHat(headGroup, hatM, furM, roomy=false) {
+    const boyFit=roomy==='boy';roomy=roomy===true;
     const cap = new T.Group();
-    cap.position.set(0, roomy?.458:.42, roomy?-.056:-.04);
-    cap.rotation.x = roomy?-.078:-.16;
+    cap.position.set(0, roomy?.458:boyFit?.455:.42, roomy?-.056:boyFit?-.071:-.04);
+    cap.rotation.x = roomy?-.078:boyFit?-.068:-.16;
     // Keep the lower crown full enough to cover the tall hair shell from behind.
     const points=roomy?[[.001,.004],[.787,.008],[.855,.077],[.857,.188],[.817,.295],[.730,.404],[.591,.519],[.408,.603],[.206,.639],[.004,.629]]:
+      boyFit?[[.001,.004],[.77,.008],[.823,.074],[.843,.181],[.804,.292],[.729,.395],[.606,.49],[.424,.565],[.209,.60],[.004,.585]]:
       [[.001,.005],[.676,.008],[.721,.086],[.688,.205],[.577,.339],[.449,.435],[.314,.486],[.164,.514],[.004,.497]];
     const profile=new T.SplineCurve(points.map(([r,y])=>new T.Vector2(r,y)));
     const hood=new T.LatheGeometry(profile.getPoints(36).map(v=>new T.Vector2(Math.max(.001,v.x),v.y)),36);
     const verts=hood.attributes.position;
     for(let i=0;i<verts.count;i++){
-      const x=verts.getX(i),y=verts.getY(i),z=verts.getZ(i),u=Math.max(0,y)/(roomy?.64:.52);
-      verts.setXYZ(i,x+(roomy?.76:.60)*u*u,y-(roomy?.138:.12)*u*u,z*(roomy?1.008:.98)+(roomy?.033:.12)*u*u);
+      const x=verts.getX(i),y=verts.getY(i),z=verts.getZ(i),u=Math.max(0,y)/(roomy?.64:boyFit?.60:.52);
+      verts.setXYZ(i,x+(roomy?.76:boyFit?.66:.60)*u*u,y-(roomy?.138:.12)*u*u,z*(roomy?1.008:boyFit?1.03:.98)+(roomy?.033:boyFit?.03:.12)*u*u);
     }
     hood.computeVertexNormals();addMesh(cap,hood,hatM);
     if(roomy){
       addMesh(cap,new T.SphereGeometry(.197,24,18),furM,.812,.471,.048);
       addPuffRing(cap,.813,.805,23,.143,furM,.0);
+    }else if(boyFit){
+      // Keep the shorter boy silhouette; only fill out the crown over the scalp.
+      addMesh(cap,new T.SphereGeometry(.174,22,16),furM,.688,.431,.039);
+      addPuffRing(cap,.76,.76,22,.13,furM,0);
     }else {
       addMesh(cap,new T.SphereGeometry(.159,20,14),furM,.616,.384,.124,1,1,1);
       addPuffRing(cap,0.69,0.67,20,0.13,furM,0.0);
@@ -295,7 +301,7 @@ export function makeSdCast(T,ctex,PI,makeFaceMoods=null) {
         addMesh(head,new T.SphereGeometry(.18,18,12),hairM,i*.17,.34-Math.abs(i)*.016,.576-Math.abs(i)*.062,.90,1.30,.67,.22,i*.12,-.28+i*.16);
       }
       for (const side of [-1, 1]) addMesh(head, new T.SphereGeometry(0.19, 12, 10), hairM, side * 0.66, -0.08, 0.10, 0.75, 1.25, 0.9);
-      cap = addSantaHat(head, santaRedM, furM);
+      cap = addSantaHat(head, santaRedM, furM, 'boy');
     } else if (kind === 2) {
       const hairM = mat(0x623d30, { shininess: 18 });
       const hoodM = mat(0x9c6b43, { shininess: 10 });
