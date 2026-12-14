@@ -10,7 +10,8 @@
   "theme_color": "#171d3c",
   "background_color": "#0b1233",
   "icons": [
-    {"src":"./install/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./install/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+    {"src":"./install/santa-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./install/santa-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./install/santa-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }

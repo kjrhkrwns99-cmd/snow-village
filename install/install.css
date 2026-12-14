@@ -5,3 +5,6 @@
 #svInstallGuide h2{margin:0 0 8px;font-size:20px}
 #svInstallGuide p{margin:0 0 10px;font-size:14px}
 #svInstallGuide button{padding:9px 18px;min-height:44px;border:1px solid #e8b789;border-radius:11px;background:#392d49;color:#fff5e4}
+#svInstallGuide .sv-install-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+#svInstallGuide .sv-install-head img{flex:none;border-radius:13px;object-fit:cover}
+#svInstallGuide .sv-install-head h2{margin:0}
