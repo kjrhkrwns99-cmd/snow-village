@@ -407,7 +407,17 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 #intro #cards.focus-girl{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,430px)}
 #intro #cards.focus-girl button[data-c]:not([data-c="3"]){display:none}
 #intro #cards.focus-girl button[data-c="3"]{height:min(49svh,400px);min-height:195px;aspect-ratio:auto;background:radial-gradient(ellipse at 52% 65%,#db8a9c8e,#393558a3 81%)!important}
-</style><link rel="stylesheet" href="./winter-stage.css?v=v62"></head><body>
+</style><link rel="stylesheet" href="./winter-stage.css?v=v62"><style>
+#rewards .g{max-height:min(83dvh,720px);overflow:auto;overscroll-behavior:contain}
+#rewards .outfit-help{font-size:12px;margin:-1px 0 9px;opacity:.83}
+#rewardItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rewardItems .outfit-slot{padding:8px;background:#1019379c;border:1px solid #a2b8eb38;border-radius:11px;min-width:0}
+#rewardItems h4{margin:0 0 6px;font-size:12px;color:#fae3b8;overflow-wrap:anywhere}
+#rewardItems small{font-size:11px;opacity:.72}
+#rewardItems .sel{margin:2px 0;width:100%;white-space:normal;min-height:38px;text-align:left;font-size:12px}
+#rewardItems .sel[aria-pressed="true"]{border-color:#ffe0a4;background:#633d2f;color:#fff6e4}
+</style>
+</head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
  <div class="aurora-lens" aria-hidden="true"></div>
@@ -482,7 +492,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
  <p id="onlineSummary"></p><ul id="onlineRows"></ul>
  <button type="button" class="sel" id="onlineClose">닫기</button>
 </div></div>
-<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div>
+<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><p class="outfit-help">부위별로 하나씩 함께 입을 수 있어요. 같은 아이템을 다시 누르면 벗어요.</p><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div>
 <section id="fishModal" aria-label="빙어낚시 조작" hidden>
  <div class="fish-controls">
   <strong>🎣 빙어낚시</strong><span id="fishDex" aria-label="빙어 도감"></span>
@@ -2470,7 +2480,7 @@ function setChar(o,c,n){
  c=publicActor(c);
  if(o.g&&o.cc===c&&o.nn===n)return;
  o.cc=c;o.nn=n;
- if(o.g){const n=o.g.userData.nickname;scene.remove(o.g);if(n){n.material.map?.dispose();n.material.dispose();}}
+ if(o.g){const n=o.g.userData.nickname;clearReward(o.g);scene.remove(o.g);if(n){n.material.map?.dispose();n.material.dispose();}}
  o.g=mk(c,n);
 }
 setChar(me,0,'');
@@ -3060,10 +3070,10 @@ function join(){
    netStatus(connected?'● 서버 연결':'◌ 재연결 중');setChatStatus();friendRefresh();
   });
   roomRef().child('players').on('value',snap=>{
-   const v=snap.val()||{},now=Date.now();let n=1;onlinePeople=[];players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){dropPeerFishing(p);if(p.g)scene.remove(p.g);players.delete(k)}});
+   const v=snap.val()||{},now=Date.now();let n=1;onlinePeople=[];players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){dropPeerFishing(p);if(p.g){clearReward(p.g);scene.remove(p.g)}players.delete(k)}});
    Object.keys(v).forEach(k=>{
     const d=v[k]||{};if(k===myKey)return;
-    if(!d.ts||now-d.ts>20000){if(players.has(k)){const dead=players.get(k);dropPeerFishing(dead);if(dead.g)scene.remove(dead.g);players.delete(k)}return}
+    if(!d.ts||now-d.ts>20000){if(players.has(k)){const dead=players.get(k);dropPeerFishing(dead);if(dead.g){clearReward(dead.g);scene.remove(dead.g)}players.delete(k)}return}
     n++;onlinePeople.push({n:String(d.n||'손님').slice(0,8),c:d.c|0,fid:typeof d.fid==='string'&&friendKeyRx.test(d.fid)?d.fid:null});
     let pl=players.get(k);
     if(!pl){pl={x:+d.x||0,z:+d.z||0,y:+d.y||0,ry:+d.ry||0,e:-1,et:0,eT:0,sled:0,sayT:0};players.set(k,pl)}
@@ -3074,7 +3084,7 @@ function join(){
     pl.fishPresence=decodePeerFishing(d,serverNow);
     pl.mapPos=Number.isFinite(d.x)&&Number.isFinite(d.z)&&Number.isFinite(d.ts)&&typeof d.fid==='string'&&friendKeyRx.test(d.fid)?{x:d.x,z:d.z,ts:d.ts,fid:d.fid,name:Array.from(String(d.n||'친구')).slice(0,8).join('')}:null;
     if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=now;if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
-    pl.sit=d.sit|0;pl.gear=d.gear|0;pl.reward=Number.isInteger(d.reward)&&d.reward>=0&&d.reward<20?d.reward:-1;pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
+    pl.sit=d.sit|0;pl.gear=d.gear|0;pl.outfit=readOutfit(d.outfitV2,d.reward);pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
    });
    $('pc').textContent='👥 '+Math.max(1,n)+'명';if($('onlineList').style.display==='flex')renderOnline();
   },()=>netStatus('⚠ 플레이어 읽기 실패'));
@@ -3111,10 +3121,10 @@ let lastP=0,lastS='';
 function sync(force){
  if(!fdb||!joined||!pvRef||!connected)return;
  const fish=encodePeerFishing();
- const now=Date.now(),s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.gear|0,equipped,me.ride?1:0,friendIdentity?.id||'',chatTypingUntil,fish?.h,fish?.s,fish?.t,fish?.k].join('|');
+ const now=Date.now(),s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.gear|0,outfitCode(outfit),me.ride?1:0,friendIdentity?.id||'',chatTypingUntil,fish?.h,fish?.s,fish?.t,fish?.k].join('|');
  if(!force&&s===lastSentS&&now-lastSentT<4500)return;
  lastSentS=s;lastSentT=now;
- pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:equipped,sled:me.ride?1:0,ts:now,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{})}).catch(()=>{lastSentS='';netStatus('⚠ 위치 동기화 실패')});
+ pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:legacyReward(),outfitV2:outfitCode(outfit),sled:me.ride?1:0,ts:now,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{})}).catch(()=>{lastSentS='';netStatus('⚠ 위치 동기화 실패')});
 }
 // UI
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
@@ -4909,12 +4919,57 @@ function portrait(kind){
 
 const rewardCatalog=[{n:'빨간 산타 모자',r:0},{n:'포근한 목도리',r:0},{n:'눈꽃 왕관',r:1},{n:'별빛 후광',r:2},{n:'황금 왕관',r:3},{n:'오로라 날개',r:3},{n:'루돌프 뿔',r:1},{n:'별빛 지팡이',r:2},{n:'얼음 결정 날개',r:3},{n:'무지개 오로라 날개',r:4,dev:true},{n:'태양빛 황제 왕관',r:4,dev:true},{n:'창조자의 별빛 후광',r:4,dev:true},
 // 빙어낚시 전용 의상 (낚시로만 획득, 선물 상자에서는 안 나옴)
-{n:'빙어 모자',r:0,fish:true},{n:'빙어 목도리',r:0,fish:true},{n:'은빛 빙어 왕관',r:1,fish:true},{n:'은빛 빙어 후광',r:1,fish:true},{n:'황금 빙어 왕관',r:2,fish:true},{n:'황금빛 오로라 날개',r:2,fish:true},{n:'얼음용의 왕관',r:3,fish:true},{n:'얼음용 날개',r:3,fish:true}];
-let owned=[],equipped=-1;try{owned=JSON.parse(localStorage.getItem('sv_rewards')||'[]');equipped=+(localStorage.getItem('sv_equip')??-1)}catch(e){}
-function saveRewards(){if(devMode)return;try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip',String(equipped))}catch(e){}}
-if(!Number.isInteger(equipped)||equipped < -1||equipped>=rewardCatalog.length)equipped=-1;
-let devMode=false,devAuth=null,normalEquip=equipped;
-function rewardUI(){ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';$('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i));const list=$('rewardItems');list.textContent='';for(const i of (devMode?rewardCatalog.map((_,i)=>i):owned)){if(!rewardCatalog[i]||(!devMode&&rewardCatalog[i].dev))continue;const b=document.createElement('button');b.className='sel';b.textContent=['일반','희귀','영웅','전설','개발자 전용'][rewardCatalog[i].r]+' · '+rewardCatalog[i].n+(equipped===i?' ✓':'');b.onclick=()=>{equipped=equipped===i?-1:i;me.reward=equipped;if(!devMode)saveRewards();sync(true);rewardUI()};list.append(b)}}
+{n:'빙어 모자',r:0,fish:true},{n:'빙어 목도리',r:0,fish:true},{n:'은빛 빙어 왕관',r:1,fish:true},{n:'은빛 빙어 후광',r:1,fish:true},{n:'황금 빙어 왕관',r:2,fish:true},{n:'황금빛 오로라 날개',r:2,fish:true},{n:'얼음용의 왕관',r:3,fish:true},{n:'얼음용 날개',r:3,fish:true},{n:'눈꽃 망토',r:1}];
+const outfitSlots=[['head','모자·머리'],['neck','목도리'],['body','의상'],['back','날개'],['hand','손 장식'],['halo','후광']];
+const rewardSlot=['head','neck','head','halo','head','back','head','hand','back','back','head','halo','head','neck','head','halo','head','back','head','back','body'];
+const emptyOutfit=()=>Object.fromEntries(outfitSlots.map(([slot])=>[slot,-1]));
+const validReward=i=>Number.isInteger(i)&&i>=0&&i<rewardCatalog.length;
+const outfitCode=outfit=>outfitSlots.map(([slot])=>outfit[slot]).join(',');
+function readOutfit(raw,legacy,allowed=()=>true){
+ const out=emptyOutfit();
+ if(typeof raw==='string'&&/^(?:-1|[0-9]{1,2})(?:,(?:-1|[0-9]{1,2})){5}$/.test(raw)){
+  raw.split(',').forEach((v,index)=>{const i=Number(v),slot=outfitSlots[index][0];if(validReward(i)&&rewardSlot[i]===slot&&allowed(i))out[slot]=i;});
+ }else if(validReward(legacy)&&allowed(legacy))out[rewardSlot[legacy]]=legacy;
+ return out;
+}
+let devMode=false,devAuth=null,owned=[],outfit=emptyOutfit();
+try{
+ const saved=JSON.parse(localStorage.getItem('sv_rewards')||'[]');
+ if(Array.isArray(saved))owned=[...new Set(saved.filter(validReward))];
+}catch{}
+try{
+ outfit=readOutfit(localStorage.getItem('sv_equip_v2'),+(localStorage.getItem('sv_equip')??-1),i=>!rewardCatalog[i].dev&&owned.includes(i));
+}catch{}
+let normalOutfit=outfit;
+function legacyReward(wear=outfit){return [wear.back,wear.head,wear.neck,wear.hand,wear.halo].find(i=>validReward(i)&&i<20)??-1;}
+function saveRewards(){
+ if(devMode)return;
+ try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip_v2',outfitCode(outfit));localStorage.setItem('sv_equip',String(legacyReward()));}catch{}
+}
+function setReward(i,toggle){
+ if(!validReward(i)||(!devMode&&(!owned.includes(i)||rewardCatalog[i].dev)))return;
+ const slot=rewardSlot[i];outfit={...outfit,[slot]:toggle&&outfit[slot]===i?-1:i};saveRewards();sync(true);
+}
+function rewardUI(){
+ $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';
+ $('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i));
+ const list=$('rewardItems');list.replaceChildren();
+ const choices=devMode?rewardCatalog.map((_,i)=>i):owned.filter(i=>!rewardCatalog[i].dev);
+ for(const [slot,label] of outfitSlots){
+  const section=document.createElement('section');section.className='outfit-slot';
+  const row=document.createElement('h4');row.textContent=label+' · '+(validReward(outfit[slot])?rewardCatalog[outfit[slot]].n:'미착용');section.append(row);
+  const items=choices.filter(i=>rewardSlot[i]===slot);
+  if(!items.length){const empty=document.createElement('small');empty.textContent='아직 모은 아이템이 없어요';section.append(empty);}
+  for(const i of items){
+   const v=rewardCatalog[i],on=outfit[slot]===i,b=document.createElement('button');
+   b.className='sel';b.dataset.outfit=String(i);b.setAttribute('aria-pressed',String(on));
+   b.textContent=['일반','희귀','영웅','전설','개발자 전용'][v.r]+' · '+v.n+(on?' ✓':'');
+   b.onclick=()=>{setReward(i,true);rewardUI();list.querySelector('[data-outfit="'+i+'"]')?.focus({preventScroll:true});};
+   section.append(b);
+  }
+  list.append(section);
+ }
+}
 // ===== 빙어낚시: 입질 · 낚아 올리기 · 도감 =====
 // 확률 (합 100%): 일반 빙어 70% / 은빙어 20% / 황금빙어 8% / 전설의 얼음용 빙어 2%
 const FISH_RATES={common:70,silver:20,gold:8,legend:2};
@@ -5192,10 +5247,22 @@ addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fishSession&&(fishState==='waiting'||fishState==='bite'))fishReset('다시 던져서 낚시를 시작하세요.');});
 $('gc').onclick=()=>{rewardUI();$('rewards').style.display='flex'};$('rewardClose').onclick=()=>$('rewards').style.display='none';
-$('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);equipped=pick.i;me.reward=equipped;localStorage.setItem(gday+'_claimed','1');saveRewards();sync(true);ring(7);toast('🎁 '+rewardCatalog[equipped].n+' 획득!');rewardUI()};
+$('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);localStorage.setItem(gday+'_claimed','1');setReward(pick.i,false);ring(7);toast('🎁 '+rewardCatalog[pick.i].n+' 획득!');rewardUI()};
 const wardrobeFit=(()=>{
  const fleece=mat(0xffead9),wool=mat(0xa72e46,{side:T.DoubleSide}),woven=mat(0xda5366,{side:T.DoubleSide}),thread=mat(0xf4ca85,{side:T.DoubleSide}),plum=mat(0x71263b),red=mat(0xbd253b),bronze=mat(0x8f5739),gold=mat(0xcc932f),ice=mat(0x9fd6f3);
- const glowBlue=mb(0xb9e7ff),glowGold=mb(0xffdb78);
+ const knit=ctex(128,128,(ctx,w,h)=>{
+  ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,w,h);
+  ctx.lineCap='round';ctx.lineWidth=2;
+  for(let y=-10;y<h+10;y+=8)for(let x=-8;x<w+8;x+=8){
+   ctx.strokeStyle='#707070';ctx.beginPath();ctx.moveTo(x-2,y-2);ctx.quadraticCurveTo(x,y+3,x+2,y-2);ctx.stroke();
+   ctx.strokeStyle='#e1e1e1';ctx.beginPath();ctx.moveTo(x-2,y-3);ctx.quadraticCurveTo(x,y+2,x+2,y-3);ctx.stroke();
+  }
+ });
+ knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(3,2);
+ const textile=(color)=>new T.MeshPhongMaterial({color,shininess:7,specular:0x191919,bumpMap:knit,bumpScale:.027,side:T.DoubleSide});
+ const glowBlue=mb(0xb9e7ff),glowGold=mb(0xffdb78),capeCloth=textile(0x297478),capeTrim=textile(0xc2e9df),hatCloth=textile(0xb62540),blueHat=textile(0x398caf),
+       blueWool=textile(0x327caa),blueThread=mat(0xa6eaf9,{side:T.DoubleSide}),blueRim=mat(0x255783),moss=mat(0x326f4e),berries=mat(0xb8223c);
+
  // +Z is front in actor space. Fit the neck, top of head and shoulders independently.
  const sizes=[
   {ny:1.77,rx:.646,rz:.518,drop:.65,h:2.87,hr:.73,hz:.87,back:-.47,by:1.87,shoulder:.61},
@@ -5209,14 +5276,16 @@ const wardrobeFit=(()=>{
   const o=add(g,new T.CylinderGeometry(rb,ra,d.length(),8),m,...a.clone().lerp(b,.5).toArray());
   o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;
  }
- function scarf(g,f,kind){
-  ring(g,wool,f.rx,.125,f.ny,0,f.rz/f.rx);
-  ring(g,woven,f.rx+.067,.036,f.ny+.065,0,f.rz/f.rx);
-  ring(g,plum,f.rx+.043,.028,f.ny-.071,0,f.rz/f.rx);
-  const z=f.rz+.078,x=.28;
-  ball(g,woven,x,f.ny-.072,z,.162,.137,.095);
+ function scarf(g,f,kind,fish=false){
+  const band=fish?blueWool:wool,edge=fish?blueThread:woven,bottom=fish?blueRim:plum;
+  const collar=kind===2?.108:kind===1?.083:.101;
+  ring(g,band,f.rx,collar,f.ny,0,f.rz/f.rx);
+  ring(g,edge,f.rx+collar*.49,.022,f.ny+collar*.56,0,f.rz/f.rx);
+  ring(g,bottom,f.rx+collar*.41,.023,f.ny-collar*.60,0,f.rz/f.rx);
+  const z=f.rz+.075,x=.22;
+  ball(g,edge,x,f.ny-.067,z,.127,.109,.077);
   for(const side of [-1,1]){
-   const len=f.drop*(side===1?1:.63),w=side===1?.275:.225;
+   const len=f.drop*(side===1?.93:.59),w=(kind===1?.77:1)*(side===1?.232:.178);
    const sample=(t,u)=>{
     const wiggle=Math.sin(t*2.6)*.012;
     const cx=x+side*(.025+t*.137),cy=f.ny-.155-t*len;
@@ -5228,19 +5297,33 @@ const wardrobeFit=(()=>{
     for(let i=0;i<8;i++)for(let c=0;c<2;c++){const k=i*3+c;idx.push(k,k+3,k+1,k+1,k+3,k+4);}
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();add(g,geo,m);
    };
-   ribbon(0,.78,wool);ribbon(.78,.815,woven);ribbon(.815,.849,thread);ribbon(.849,1,wool);
-   for(let i=0;i<6;i++){const a=sample(1,(i-2.5)/6);branch(g,woven,a,[a[0]+(i-2.5)*.009,a[1]-.071,a[2]+.012],.014,.009);}
+   ribbon(0,.72,band);ribbon(.72,.755,edge);ribbon(.755,.79,fish?fleece:thread);ribbon(.79,.845,band);ribbon(.845,.877,edge);ribbon(.877,1,band);
+   for(let i=0;i<6;i++){const a=sample(1,(i-2.5)/6);branch(g,edge,a,[a[0]+(i-2.5)*.008,a[1]-.052,a[2]+.012],.010,.006);}
   }
  }
- function hat(g,f){
-  const cap=new T.Group();cap.position.y=f.h;cap.rotation.z=-.105;g.add(cap);
-  ring(cap,fleece,f.hr,.109,0,0,f.hz);
-  const profile=[[.015,.83],[.19,.72],[.32,.55],[.48,.32],[.60,.16],[f.hr,.02],[f.hr*.90,-.05]].reverse().map(v=>new T.Vector2(...v));
-  const h=add(cap,new T.LatheGeometry(profile,26),red);h.scale.z=f.hz;
-  ball(cap,fleece,.015,.87,0,.162,.151,.157);
+ function hat(g,f,kind,fish=false){
+  const cap=new T.Group();cap.position.set(0,f.h,kind===3?-.04:-.025);cap.rotation.z=kind===1?-.045:-.075;g.add(cap);
+  const R=f.hr*(kind===3?1.10:kind===1?1.08:1.045),H=kind===1?.83:1;
+  ring(cap,fleece,R,.085,0,0,f.hz);
+  ring(cap,fish?blueThread:woven,R*.985,.022,.086,0,f.hz);
+  const profile=new T.SplineCurve([[R*.93,-.024],[R*1.02,.06],[R*.99,.18],[R*.82,.33],[R*.60,.47],[R*.43,.58],[R*.29,.64],[R*.15,.62],[.004,.562]].map(([r,h])=>new T.Vector2(r,h*H)));
+  const geo=new T.LatheGeometry(profile.getPoints(29).map(p=>new T.Vector2(Math.max(.004,p.x),p.y)),32);
+  const positions=geo.attributes.position;
+  for(let i=0;i<positions.count;i++){
+   const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i),w=Math.max(0,y/H);
+   positions.setXYZ(i,x+1.14*w*w,y,z*f.hz-.16*w);
+  }
+  geo.computeVertexNormals();add(cap,geo,fish?blueHat:hatCloth);
+  ball(cap,fleece,.55,.54*H,-.085,.145,.140,.139);
+  if(!fish&&kind!==2){
+   const x=R*.49,z=R*f.hz*.89;
+   ball(cap,moss,x+.055,.108,z,.092,.034,.021).rotation.z=.56;
+   ball(cap,moss,x-.022,.136,z,.077,.028,.023).rotation.z=-.69;
+   for(const [dx,dy] of [[0,0],[.055,.018],[.016,.063]])ball(cap,berries,x+dx,.072+dy,z+.018,.033,.032,.029);
+  }
  }
  function crowns(g,f,k){
-  const r=f.hr+(k===10?.07:0),y=f.h+.035,trim=k===2?ice:gold,gem=k===2?glowBlue:glowGold;
+  const r=f.hr+(k===10?.07:0),y=f.h-.015,trim=k===2?ice:gold,gem=k===2?glowBlue:glowGold;
   ring(g,trim,r,.055,y,0,f.hz);ring(g,trim,r*.99,.039,y+.14,0,f.hz);
   for(let i=0;i<8;i++){
    const th=(i+.5)*PI/4,x=Math.sin(th)*r,z=Math.cos(th)*r*f.hz,H=(i===7||i===0?1.19:1)*(k===10?.44:.29);
@@ -5256,27 +5339,69 @@ const wardrobeFit=(()=>{
    branch(g,bronze,b,[s*(f.hr+.35),f.h+.44,-.13],.052,.022);
   }
  }
- function wings(g,f,k){
-  const palette=k===9?[0xf3a2be,0xa9d9ff,0xe7d694]:k===8?[0xb9f2ff,0xe7fbff,0x8edbfd]:[0x888efc,0xc99bfd,0x9cdaf4];
+ const wingTint={
+  aurora:[0x92def1,0xc09fea,0x87adc9],
+  ice:[0xc7f5ff,0x86c9e5,0xa6e9ed],
+  rainbow:[0xf7a6bc,0xb4b7ee,0x91dcd3],
+  gold:[0xffe7a9,0xedb191,0xe4be75],
+  dragon:[0x9cdbe9,0x699bbd,0xd4faff]
+ };
+ function wings(g,f,k,kind){
+  const key={5:'aurora',8:'ice',9:'rainbow',17:'gold',19:'dragon'}[k],pal=wingTint[key],gem=k===8||k===19;
+  const membranes=pal.map(color=>new T.MeshPhongMaterial({color,shininess:32,specular:0x424861,transparent:true,opacity:.86,depthWrite:false}));
   for(const side of [-1,1]){
-   const group=new T.Group();group.position.set(side*f.shoulder*.55,f.by,f.back);group.rotation.y=side*.23;g.add(group);
+   const group=new T.Group();group.position.set(side*f.shoulder*.53,f.by+.025,f.back-(kind===3?.20:kind===2?.15:.10));group.rotation.y=side*.23;g.add(group);
    for(let j=0;j<5;j++){
-    const a=side*(.32+j*.18),b=.40-j*.22;
-    const o=ball(group,mb(palette[j%3],{transparent:true,opacity:.77,depthWrite:false}),a,b,-.115,.23,.64-j*.045,.085);
-    o.rotation.z=-side*(.54+j*.16);
+    const a=side*(.30+j*.138),b=.35-j*.165,L=.49-j*.050,m=membranes[j%3];
+    const o=gem?add(group,new T.OctahedronGeometry(1),m,a,b,0):ball(group,m,a,b,0,.138,L,.061);
+    if(gem)o.scale.set(.132,L,.060);
+    o.rotation.z=-side*(.40+j*.16);o.userData.disposableOutfitMaterial=true;
+    const vein=ball(group,gem?glowBlue:capeTrim,a+side*.024,b+.035,-.039,.026,L*.69,.016);vein.rotation.z=o.rotation.z;
+   }
+   ball(group,capeTrim,0,-.017,.036,.108,.145,.062);
+  }
+  const mountZ=f.back-(kind===3?.20:kind===2?.15:.10),mountY=f.by+.025,wingWidth=f.shoulder*.53;
+  for(const side of [-1,1])branch(g,capeTrim,[0,mountY-.13,f.back+.06],[side*wingWidth,mountY,mountZ],.047,.059);
+  ball(g,gold,0,mountY-.11,f.back+.035,.113,.081,.071);
+ }
+ function cape(g,f,o){
+  // Short front-opening mantle: leave shoulders free and keep cloth ahead of the wings.
+  const large=o.kind===2,deer=o.kind===1, width=f.shoulder*(large?1.15:deer?1.31:1.43), depth=large?.89:deer?.55:o.kind===3?.62:.60;
+  function garment(from,to,m){
+   const xyz=[],faces=[],n=30,rows=6;
+   for(let i=0;i<=rows;i++){
+    const l=from+(to-from)*i/rows;
+    for(let j=0;j<=n;j++){
+     const a=.42+(2*PI-.84)*j/n,flare=1+.15*l+.024*l*Math.cos(a*5);
+     const r=(.82+.27*l)*flare;
+     const y=f.ny-.14-(large?.67:deer?.47:.55)*l-.081*l*(1-Math.cos(a));
+     xyz.push(width*Math.sin(a)*r,y,(depth*Math.cos(a)+.05)*r);
+    }
+   }
+   for(let i=0;i<rows;i++)for(let j=0;j<n;j++){const q=i*(n+1)+j;faces.push(q,q+n+1,q+1,q+1,q+n+1,q+n+2);}
+   const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geom.setIndex(faces);geom.computeVertexNormals();add(g,geom,m);
+  }
+  garment(0,.96,capeCloth);garment(.96,1.06,capeTrim);
+  for(const side of [-1,1])ball(g,gold,.23*side,f.ny-.34,depth*.95,.041,.048,.038);
+  branch(g,thread,[-.23,f.ny-.34,depth*.93],[.23,f.ny-.34,depth*.93],.012,.012);
+  // Embroidered snowflakes at the two visible front corners, not on the wing mounts.
+  for(const side of [-1,1]){
+   const x=width*.60*side,y=f.ny-(deer?.49:.55),z=depth*.79;
+   for(let j=0;j<3;j++){const a=j*PI/3,dx=Math.cos(a)*.046,dy=Math.sin(a)*.046;
+    branch(g,capeTrim,[x-dx,y-dy,z],[x+dx,y+dy,z],.006,.006);
    }
   }
  }
  function make(g,k,o){
   const f=o.fit||sizes[o.kind]||sizes[0];
-  if(k===0)hat(g,f);
+  if(k===0)hat(g,f,o.kind);
   if(k===1)scarf(g,f,o.kind);
   if([2,4,10].includes(k))crowns(g,f,k);
   if(k===3||k===11){
    const y=f.h+1.13;ring(g,glowGold,k===11?1.01:.83,.048,y);
    if(k===11)for(let i=0;i<10;i++){const t=i*PI/5;add(g,new T.OctahedronGeometry(.11),glowGold,Math.sin(t)*1.06,y+.23,Math.cos(t)*1.06);}
   }
-  if([5,8,9].includes(k))wings(g,f,k);
+  if([5,8,9,17,19].includes(k))wings(g,f,k,o.kind);
   if(k===6)antlers(g,f);
   if(k===7){
    const x=o.kind===2?.97:.29,y=o.kind===2?.37:-.57,z=.16;
@@ -5284,43 +5409,64 @@ const wardrobeFit=(()=>{
    ring(g,gold,.118,.028,y+.72,z,1,x+.115);
    add(g,new T.OctahedronGeometry(.25),glowGold,x+.115,y+.95,z);
   }
-  if(k>=12){ // 빙어낚시 전용 의상 (12~19)
-   const fishCharm=(color,y)=>{const b=add(g,new T.ConeGeometry(.16,.5,6),mat(color),0,y,.3);b.rotation.x=PI/2;const t=add(g,new T.ConeGeometry(.14,.34,4),mat(color),0,y-.02,.02);t.rotation.x=-PI/2;};
-   if(k===12){hat(g,f);fishCharm(0x5aa9e6,f.h+.95);}
-   if(k===13){scarf(g,f,o.kind);fishCharm(0x5aa9e6,f.ny-.35);}
+  if(k===20)cape(g,f,o);
+  if(k>=12&&k<=19){ // 빙어낚시 전용 의상 (12~19)
+   const fishCharm=(color,y,x=0,z=.28)=>{
+    const m=mat(color),seal=new T.Group();seal.position.set(x,y,z);g.add(seal);
+    ball(seal,m,.018,0,0,.105,.052,.028);
+    const tail=add(seal,new T.ConeGeometry(.044,.083,3),m,-.091,0,0);tail.rotation.z=-PI/2;
+    ball(seal,plum,.069,.013,.026,.012,.012,.009);
+   };
+   if(k===12){hat(g,f,o.kind,true);fishCharm(0x9cdaff,f.h+.17,.34,f.hr*f.hz*.86);}
+   if(k===13){scarf(g,f,o.kind,true);fishCharm(0x91d9ec,f.ny-.11,.19,f.rz+.15);}
    if(k===14){crowns(g,f,2);fishCharm(0xd7e6f2,f.h+1.05);}
    if(k===15){const y=f.h+1.13;ring(g,glowBlue,.83,.048,y);}
    if(k===16){crowns(g,f,4);fishCharm(0xffc93c,f.h+1.05);}
-   if(k===17)wings(g,f,9);
    if(k===18){crowns(g,f,10);fishCharm(0x9fd6f3,f.h+1.15);}
-   if(k===19)wings(g,f,8);
   }
-  if([9,10,11].includes(k)){const l=tsp('DEVELOPER',{w:256,h:64,sx:3.4,c:'#ffdf80',bg:'#473019'});l.position.y=f.h+1.69;g.add(l);}
  }
  return {make};
 })();
+const noRewards=emptyOutfit();
+function clearReward(g){
+ const meshes=g.userData.rewardMeshes;
+ if(!meshes)return;
+ const ownedMaterials=new Set();
+ for(const mesh of Object.values(meshes)){
+  if(mesh.parent)mesh.parent.remove(mesh);mesh.traverse(e=>{
+   if(e.isMesh){e.geometry.dispose();if(e.userData.disposableOutfitMaterial)ownedMaterials.add(e.material);}
+   if(e.isSprite){e.material.map?.dispose();e.material.dispose();}
+  });
+ }
+ for(const material of ownedMaterials)material.dispose();
+ g.userData.rewardMeshes=null;
+}
 function showReward(pl,t){
- const g=pl.g,k=pl.reward??-1,o=g.userData.outfit;
+ const g=pl.g,o=g.userData.outfit,wear=pl.outfit||noRewards;
  if(!o)return;
- if(g.userData.rewardKey!==k){
-  const prev=g.userData.rewardMesh;
-  if(prev){if(prev.parent)prev.parent.remove(prev);prev.traverse(e=>{if(e.isMesh)e.geometry.dispose();else if(e.isSprite){e.material.map?.dispose();e.material.dispose();}});}
-  g.userData.rewardKey=k;g.userData.rewardMesh=null;
-  if(o.scarf)o.scarf.visible=k!==1;
-  if(o.cap)o.cap.visible=![0,2,4,6,10,12,14,16,18].includes(k);
-  if(o.antlers)o.antlers.visible=![0,2,4,6,10,12,14,16,18].includes(k);
-  if(k>=0&&k<rewardCatalog.length){
-   const a=new T.Group();a.name='wardrobe-'+k;
-   (k===7?o.hand:g.userData.b).add(a);g.userData.rewardMesh=a;wardrobeFit.make(a,k,o);
+ const state=g.userData;
+ if(state.rewardState!==wear){
+  state.rewardState=wear;const k=outfitCode(wear);
+  if(state.rewardKey!==k){
+   clearReward(g);state.rewardKey=k;state.rewardMeshes={};
+   if(o.scarf)o.scarf.visible=wear.neck<0;
+   if(o.cap)o.cap.visible=wear.head<0;
+   if(o.antlers)o.antlers.visible=wear.head<0;
+   for(const [slot] of outfitSlots){
+    const id=wear[slot];if(!validReward(id))continue;
+    const a=new T.Group();a.name='wardrobe-'+id;
+    (slot==='hand'&&o.hand?o.hand:g.userData.b).add(a);state.rewardMeshes[slot]=a;wardrobeFit.make(a,id,o);
+   }
+   if(outfitSlots.some(([slot])=>rewardCatalog[wear[slot]]?.dev)){
+    const badge=tsp('DEVELOPER',{w:256,h:64,sx:3.4,c:'#ffdf80',bg:'#473019'});
+    badge.position.y=(o.fit?.h||3)+1.78;g.userData.b.add(badge);state.rewardMeshes.badge=badge;
+   }
   }
  }
- const a=g.userData.rewardMesh;
- if(a){
-  if(k===3||k===11||k===15)a.position.y=Math.sin(t*2)*.067;
-  if([5,8,9,17,19].includes(k)){a.children.slice(0,2).forEach((w,i)=>w.rotation.y=(i?1:-1)*(.28+Math.sin(t*(pl.glide?7:2.5))*(pl.glide?.32:.10)));}
- }
+ const parts=state.rewardMeshes;
+ if(parts?.halo)parts.halo.position.y=(wear.head>=0?.22:0)+Math.sin(t*2)*.067;
+ if(parts?.back)parts.back.children.slice(0,2).forEach((w,i)=>w.rotation.y=(i?1:-1)*(.28+Math.sin(t*(pl.glide?7:2.5))*(pl.glide?.32:.10)));
 }
-
 
 const giftRankDialog=$('giftRank'),giftKeyPattern=/^p[a-z0-9]{5,18}$/;
 let giftPlayerKey=myKey;
@@ -6000,7 +6146,7 @@ const showPv=c=>{
  c=publicActor(c);pc=c;pvG=stageActor(c);pvAngle=pvG.rotation.y;
  for(const [k,g] of stageModels)g.visible=k===c;
  moodBar.hidden=!pvG.userData.story.moods?.length;focusPortrait.hidden=c!==3;if(c!==3)setLabFocus(false);showMood(0);
- showReward({g:pvG,reward:equipped},0);
+ showReward({g:pvG,outfit},0);
  stageCards.forEach(b=>{const on=+b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  stageChanged=true;
 };
@@ -6057,7 +6203,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('onlineList').style.displa
 $('chip').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();$('chip').click();}});
 $('lnk').onclick=()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('🔗 링크를 복사했어요! 친구에게 보내 보세요'),()=>toast('주소창의 링크를 친구에게 공유해 주세요'))};
 let last=performance.now(),lastLandscape=-Infinity;
-function anim(pl,t,now){if(pl===me)pl.reward=equipped;showReward(pl,t);const g=pl.g,b=g.userData.b,arm=g.userData.arm;b.position.y=0;b.rotation.z=0;b.rotation.y=0;arm.rotation.z=0;let jy=0;const el=now-(pl.eT||0);
+function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.g,b=g.userData.b,arm=g.userData.arm;b.position.y=0;b.rotation.z=0;b.rotation.y=0;arm.rotation.z=0;let jy=0;const el=now-(pl.eT||0);
  avatarMood(g,el<1850?({2:3,3:1,5:2}[pl.e]??0):0);
  const story=g.userData.story,walk=pl.moving&&!pl.ride&&!pl.sled&&!pl.sit&&!(pl.jh>.12),stride=walk?Math.sin(t*11.8):0;
  if(story){if(story.hairFlow)story.hairFlow.rotation.z=(walk?.048:.012)*Math.sin(t*(walk?9.4:2.9));const [a,d]=story.arms;a.rotation.x=-stride*.44;d.rotation.x=stride*.44;
@@ -6158,7 +6304,7 @@ if(il>.08){
  if(Math.hypot(dx,dz)>.001){me.ry+=ang(me.ry,Math.atan2(dx,dz))*Math.min(1,dt*12);me.moving=1;}
 }
 if(inside!==null){const r=rooms[inside];me.x=Math.max(r.x-9,Math.min(r.x+9,me.x));me.z=Math.max(-8,Math.min(9,me.z))}const rr=Math.hypot(me.x,me.z);if(inside===null&&rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr}
-if(jumpHeld&&me.jh>0&&[5,8,9].includes(equipped)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);me.x+=Math.sin(me.ry)*14*dt;me.z+=Math.cos(me.ry)*14*dt;me.jv=0;}}else if(me.glideUsed){me.glide=0;}if(!spiralStep&&!(inside===null&&me.gy>0&&spiralWish.surface(me.x,me.z,me.gy)))cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});let floor=spiralStep?.y??groundY(me.x,me.z,inside===null?(me.gy||0):undefined);
+if(jumpHeld&&me.jh>0&&validReward(outfit.back)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);me.x+=Math.sin(me.ry)*14*dt;me.z+=Math.cos(me.ry)*14*dt;me.jv=0;}}else if(me.glideUsed){me.glide=0;}if(!spiralStep&&!(inside===null&&me.gy>0&&spiralWish.surface(me.x,me.z,me.gy)))cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});let floor=spiralStep?.y??groundY(me.x,me.z,inside===null?(me.gy||0):undefined);
 if(me.jh>0){
  const priorFeet=(me.gy||0)+me.jh;
  // Keep the higher double jump limited to the area immediately beside the bottom turn.
@@ -6242,8 +6388,8 @@ requestAnimationFrame(frame);
 const devButton=$('devLogin');
 function setDevMode(allowed){
  if(allowed===devMode)return;
- if(allowed)normalEquip=equipped;
- else{equipped=normalEquip;me.reward=equipped}
+ if(allowed){normalOutfit=outfit;outfit={...outfit};}
+ else{outfit=normalOutfit;me.outfit=outfit}
  devMode=allowed;
  sutda.authChanged();
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
