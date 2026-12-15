@@ -177,10 +177,10 @@
   box-shadow:0 2px #4124378c;
 }
 #intro .on .pedestalName{background:linear-gradient(#fff2be,#ffc478);color:#652c29;border-color:#fff7ce}
-#intro #cards.focus-girl{grid-template-columns:minmax(0,1fr);width:min(100%,430px);margin-inline:auto}
-#intro #cards.focus-girl button:not([data-c="3"]){display:none}
-#intro #cards.focus-girl button[data-c="3"]{height:clamp(194px,47svh,420px);aspect-ratio:auto}
-#focusPortrait,#avatarMoods button {
+#intro #cards.portrait{grid-template-columns:minmax(0,1fr);width:min(100%,430px);margin-inline:auto}
+#intro #cards.portrait button:not(.on){display:none}
+#intro #cards.portrait button.on{height:clamp(194px,47svh,420px);aspect-ratio:auto}
+.portraitTools button,#avatarMoods button {
   font-size:.875rem;
   padding:6px 11px;
   border:1px solid #ffded695;
@@ -190,7 +190,10 @@
   background:#292044da;
   box-shadow:0 2px 4px #21183138;
 }
-#focusPortrait:not([hidden]){display:block;margin:10px auto 0}
+.portraitTools{display:flex;justify-content:center;gap:7px;margin-top:9px}
+.portraitTools button[aria-pressed=true]{color:#342340;background:#ffe3af}
+#intro .portraitTools button{font-size:.875rem;min-width:92px}
+#intro .portraitTools button:focus-visible{outline:3px solid #fff3b1;outline-offset:3px}
 #avatarMoods:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px auto 0}
 #avatarMoods button[aria-pressed="true"]{background:#ffe3af;color:#623139;border-color:#fff2dc}
 #intro #ni,#intro #enter{
@@ -223,7 +226,7 @@
 #intro #svInstall{font-size:.875rem;color:#fff5d8;margin-top:7px;text-shadow:0 1px 3px #302044}
 #intro button:focus-visible,#intro input:focus-visible,#dock button:focus-visible{outline:3px solid #fff3b1;outline-offset:3px}
 @media (hover:hover) {
-  #intro #enter:hover,#intro #cards button:hover,#avatarMoods button:hover,#focusPortrait:hover{filter:brightness(1.12)}
+  #intro #enter:hover,#intro #cards button:hover,#avatarMoods button:hover,.portraitTools button:hover{filter:brightness(1.12)}
 }
 @media(max-width:660px){
   #intro{background-position:65% 54%}
@@ -315,3 +318,75 @@
 }
 #worldPlaces #placeSwitch{background:#503f56;color:#ffdf9f;border:1px solid #efbd7773}
 #placeSwitch small{color:#ffe9ca}
+
+/* Fitting room */
+#rewards{z-index:16;background:#0c0c29bd;touch-action:pan-y}
+#rewards>.g{
+  width:min(880px,100%);max-height:95svh;overflow:auto;overscroll-behavior:contain;
+  text-align:left;color:#fff7ec;border:1px solid #ffd59c91;border-radius:24px;
+  background:linear-gradient(137deg,#382943,#191937 60%,#251f3e);
+  box-shadow:inset 0 0 0 4px #ffedb20a,0 20px 72px #10081b99;
+}
+#rewards header,#rewards .mirrorTools,#closetSlots{display:flex;align-items:center;gap:8px}
+#rewards header{margin-bottom:15px}
+#rewards header>div{flex:1}
+#rewards h2{font-size:1.44rem;font-weight:800;margin:0 0 4px;color:#fff0c6}
+#rewardStatus,#outfitSummary{font-size:.875rem;line-height:1.5;color:#ddd7f4;margin:0}
+#rewards button{
+  font-size:.875rem;min-height:38px;border-radius:13px;background:#51446870;
+  border:1px solid #fff1d340;color:#fff8ef;padding:7px 13px;font-weight:650;
+}
+#rewards button:disabled{opacity:.58;cursor:default}
+#rewards button:focus-visible,#turntable:focus-visible{outline:3px solid #ffe0a4;outline-offset:1px}
+#rewards #claimGift:not(:disabled),#rewards #tryLook,#intro #wardrobeOpen[data-dev]{
+  background:linear-gradient(#ffeab6,#ffbf72);border-color:#fff1cb;color:#592531;
+}
+#rewards .fitting{display:grid;gap:18px;grid-template-columns:42% 1fr}
+#rewards .mirror{
+  background:radial-gradient(ellipse at 50% 55%,#7a7095aa,#2a1f46bb 86%),
+    url('./snow-plaza-dusk.webp') center/cover;
+  border:1px solid #fff3d743;border-radius:17px;overflow:hidden;
+  display:flex;flex-direction:column;min-width:0;
+}
+#turntable{flex:1;position:relative;touch-action:none;cursor:grab;min-height:240px}
+#turntable:active{cursor:grabbing}
+#turntable #pv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rewards .mirrorTools{justify-content:center;padding:8px 4px 12px}
+#rewards .mirrorTools button{padding-inline:10px;background:#181332d9}
+#rewards .closetList{display:flex;flex-direction:column;min-width:0;height:clamp(300px,59svh,484px)}
+#closetSlots{gap:5px;margin:0 0 12px}
+#closetSlots button{flex:1;padding:7px 0;white-space:nowrap;font-size:.875rem;border-radius:18px}
+#closetSlots button[aria-pressed=true]{color:#50253c;background:#ffdf9c;border-color:#fff1bb}
+#rewardItems{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
+  padding:3px 6px 6px 3px;flex:1;min-height:0;gap:8px;overflow:auto;
+  overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#9a84af #170f28;
+}
+#rewardItems .item{
+  display:flex;align-items:flex-start;flex-direction:column;gap:4px;text-align:left;
+  min-height:72px;padding:10px 12px;position:relative;
+  background:linear-gradient(120deg,#453957,#312945);font-size:.94rem;line-height:1.3;
+}
+#rewardItems .item small{font-size:.775rem;color:var(--rarity);font-weight:700}
+#rewardItems .item[aria-pressed=true]{border-color:#ffe49a;background:#70404d;box-shadow:inset 0 0 0 1px #ffe49a}
+#rewardItems .item[aria-pressed=true]::after{content:'✓';position:absolute;top:8px;right:11px;color:#ffe49a}
+#rewardItems .empty{grid-column:1/-1;line-height:1.7;color:#d0c6e1;word-break:keep-all;font-size:.94rem}
+#outfitSummary{border-top:1px solid #ffffff23;padding-top:10px;color:#ffe3ad}
+@media(max-width:700px){
+  #rewards{padding:7px}
+  #rewards>.g{padding:12px;max-height:97svh;border-radius:18px}
+  #rewards header{gap:5px;margin:0 0 9px}
+  #rewards h2{font-size:1.15rem}
+  #rewards header button{padding-inline:9px}
+  #rewardStatus{font-size:.8125rem}
+  #rewards .fitting{grid-template-columns:1fr;gap:10px}
+  #rewards .mirrorTools{padding:3px 0 7px}
+  #turntable{height:clamp(154px,34svh,310px);min-height:0;flex:none}
+  #rewards .closetList{height:clamp(218px,calc(57svh - 92px),374px)}
+  #closetSlots{margin-bottom:5px;gap:3px}
+  #rewardItems{gap:6px}
+  #rewardItems .item{padding:8px;min-height:64px;font-size:.875rem}
+  #outfitSummary{padding-top:5px}
+  #intro .portraitTools{gap:5px}
+  #intro .portraitTools button{min-width:0;padding-inline:11px}
+}

@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="./install/storybook-192.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-neighbors-v69">
+<meta name="snow-village-build" content="snow-village-winter-wardrobe-1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -50,7 +50,7 @@ button{font-family:inherit;color:#fff;border:0;background:none;font-size:22px;cu
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
 .p{position:fixed;z-index:4;display:none;padding:10px}
 #emo{bottom:calc(env(safe-area-inset-bottom,0px) + 70px);left:50%;transform:translateX(-50%);gap:2px}
-#emo button{width:46px;height:46px}
+#emo button{width:min(46px,14vw);height:46px}
 #bellp{bottom:calc(env(safe-area-inset-bottom,0px) + 70px);left:50%;transform:translateX(-50%);width:min(94vw,420px);flex-wrap:wrap;justify-content:center;gap:6px}
 #bellp button{width:46px;height:46px;border-radius:50%;font-size:20px}
 
@@ -387,16 +387,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 #jb:not([data-jump="normal"])::after{content:none}
 #jb[data-jump="drop"]{font-size:12px!important;background:#6d4726f5;border-color:#ffdd99;color:#fff4dc}
 
-</style><link rel="stylesheet" href="./winter-stage.css?v=v69"><style>
-#rewards .g{max-height:min(83dvh,720px);overflow:auto;overscroll-behavior:contain}
-#rewards .outfit-help{font-size:12px;margin:-1px 0 9px;opacity:.83}
-#rewardItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#rewardItems .outfit-slot{padding:8px;background:#1019379c;border:1px solid #a2b8eb38;border-radius:11px;min-width:0}
-#rewardItems h4{margin:0 0 6px;font-size:12px;color:#fae3b8;overflow-wrap:anywhere}
-#rewardItems small{font-size:11px;opacity:.72}
-#rewardItems .sel{margin:2px 0;width:100%;white-space:normal;min-height:38px;text-align:left;font-size:12px}
-#rewardItems .sel[aria-pressed="true"]{border-color:#ffe0a4;background:#633d2f;color:#fff6e4}
-</style>
+</style><link rel="stylesheet" href="./winter-stage.css?v=closet1">
 <style>#svRoastView[hidden]{display:none!important}</style>
 </head><body>
 <canvas id="cv"></canvas>
@@ -442,7 +433,7 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
  <strong id="npcName"></strong><span id="npcNext"></span>
  <span id="npcLine" aria-live="polite"></span>
 </button><button id="svSnackOpen" type="button" hidden>🍠 모닥불 간식</button><button class="g" id="snowThrow" aria-label="눈덩이 던지기"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg><small>눈 던지기</small></button><div id="snowHit" aria-hidden="true"></div>
-<div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button></div>
+<div class="p g" id="emo"><button data-e="0">👋</button><button data-e="1">🦘</button><button data-e="2">❤️</button><button data-e="3">😄</button><button data-e="4">😇</button><button data-e="5" aria-label="삐침">😗</button></div>
 <div class="p g" id="bellp"></div>
 
 <section class="p g" id="chat" aria-label="이번 접속의 방 채팅">
@@ -470,7 +461,11 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <span><svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg>스노우 빌리지<svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg></span><small>Snow Village</small></h2>
 <p class="lineupHint">캐릭터 선택 <span>좌우로 드래그해 돌려보세요</span></p>
 <div class="lineup"><canvas id="pv" aria-hidden="true"></canvas><div class="row" id="cards" data-cards="4"><button class="sel" data-c="0"><span class="pedestalName">꼬마산타(남)</span></button><button class="sel" data-c="3" type="button"><span class="pedestalName">꼬마산타(여)</span></button><button class="sel" data-c="1"><span class="pedestalName">루돌프</span></button><button class="sel" data-c="2"><span class="pedestalName">눈사람</span></button></div></div>
-<button type="button" id="focusPortrait" hidden aria-pressed="false">🔍 꼬마산타 가까이 보기</button><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
+<div class="portraitTools">
+ <button type="button" id="wardrobeOpen" aria-haspopup="dialog">옷장</button>
+ <button type="button" id="focusPortrait" hidden aria-pressed="false" aria-controls="cards">크게 보기</button>
+ <button type="button" id="walkPreview" hidden aria-pressed="false">걸어 보기</button>
+</div><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
@@ -488,7 +483,26 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
  <p id="onlineSummary"></p><ul id="onlineRows"></ul>
  <button type="button" class="sel" id="onlineClose">닫기</button>
 </div></div>
-<div class="m" id="rewards"><div class="g"><h2>🎁 크리스마스 선물 상자</h2><p id="rewardStatus"></p><button class="go" id="claimGift">✨ 선물 상자 열기</button><h3>내 꾸미기 아이템</h3><p class="outfit-help">부위별로 하나씩 함께 입을 수 있어요. 같은 아이템을 다시 누르면 벗어요.</p><div id="rewardItems" style="max-height:32vh;overflow:auto"></div><button class="sel" id="rewardClose">닫기</button></div></div>
+<div class="m" id="rewards" role="dialog" aria-modal="true" aria-labelledby="closetTitle"><div class="g">
+ <header><div><h2 id="closetTitle">겨울 옷장</h2><p id="rewardStatus"></p></div>
+ <button type="button" id="claimGift">선물 상자 열기</button>
+ <button id="rewardClose" type="button">닫기</button></header>
+ <div class="fitting">
+  <div class="mirror">
+   <div id="turntable" tabindex="0" role="group" aria-label="의상 미리보기. 드래그하거나 좌우 방향키로 돌리기"></div>
+   <div class="mirrorTools">
+    <button type="button" id="reverseView">뒷모습</button>
+    <button type="button" id="unequipAll">모두 벗기</button>
+    <button type="button" id="tryLook" hidden>다음 코디</button>
+   </div>
+  </div>
+  <div class="closetList">
+   <div id="closetSlots" role="group" aria-label="착용 부위"></div>
+   <div id="rewardItems"></div>
+   <p id="outfitSummary" role="status"></p>
+  </div>
+ </div>
+</div></div>
 <section id="fishModal" aria-label="빙어낚시 조작" hidden>
  <div class="fish-controls">
   <strong>🎣 빙어낚시</strong><span id="fishDex" aria-label="빙어 도감"></span>
@@ -593,7 +607,7 @@ const cozyVillage=new URLSearchParams(location.search).get('look')!=='before';
 const scopeUpgraded=new URLSearchParams(location.search).get('scope')!=='before';
 const homeModule=import('./village-homes.mjs?v=69').catch(e=>{console.warn('Cabin decorations unavailable',e);return null});
 const effectsModule=cozyVillage?import('./winter-lights.mjs?v=69').catch(e=>{console.warn('Winter lights unavailable',e);return null}):null;
-const sdModule=await import('./snow-village-avatars.mjs?v=boy-cap-v65').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
+const avatarModule=await import('./snow-village-avatars.mjs?v=winter-wardrobe-1').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
 const FB_URL='https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 // Firebase public web configuration; authentication and database share the default app.
 const FB_CONFIG={apiKey:'AIzaSyAsj31YfzS-MixET_VtHIRY-EFnwxajG6E',authDomain:'healing-pet-ranking.firebaseapp.com',databaseURL:FB_URL,projectId:'healing-pet-ranking',appId:'1:786120340332:web:6a87d4c37ed9d5c32ef949'};
@@ -2068,7 +2082,6 @@ function cabin(x,z,ry,name,lamp,idx){
 }
 houseDefs.forEach((h,i)=>cabin(...h,i===0||i===2,i));
 winterLook.storyLane();
-const greeter=winterLook.snowman(-34.8,6.3,1.02,.56);
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
@@ -2717,13 +2730,11 @@ const winterCast=(()=>{
  return {build,faceMoods};
 })();
 
-const sdTrial=sdModule?.makeSdCast(T,ctex,PI,winterCast.faceMoods);
+const villageCast=avatarModule?.makeVillageCast(T,ctex);
 function buildChar(t){
- // SD keeps its Santa pair; the snowman uses the previous three-snowball rig.
- if(sdTrial&&t===2)return winterCast.build(2);
- if(sdTrial&&[0,1,3].includes(t)){const g=sdTrial.build([1,2,3,0][t]);g.userData.avatarOrigin='avatar-sd-trial';return g;}
- return t===2||t===3?winterCast.build(t):winterLook.actor(t===1?1:0);
+ return (villageCast||winterCast).build(publicActor(t));
 }
+const greeter=buildChar(2);greeter.position.set(-34.8,groundY(-34.8,6.3),6.3);greeter.rotation.y=.56;scene.add(greeter);
 const rd=buildChar(1);rd.scale.setScalar(1.25);rd.position.set(38.5,0,27.5);rd.rotation.y=-.9;scene.add(rd);
 // 플레이어
 const STORY_SPAWN={x:-28.5,z:11.4,yaw:twilight?(innerWidth<innerHeight?.14:.025):.16,pitch:twilight?.092:.57,distance:twilight?12.5:16.5};
@@ -4484,6 +4495,7 @@ const rooms=(()=>{
   g.add(new T.Line(new T.BufferGeometry().setFromPoints(wire),new T.LineBasicMaterial({color:0x8b6e5e})));
   glowAt(0xffd6a1,-4.9,5.97,-4.5,3.9,.28);glowAt(0xffddaa,4.9,5.97,-4.5,3.9,.28);
   const npc=buildChar(theme?.actor??i%3);
+  if(theme)villageCast?.dressHost(npc,i);
   npc.position.set(2.86,0,-3.31);npc.rotation.y=-.24;g.add(npc);
   const host={g:npc,n:theme?.host||h[3]+' 주인',line:theme?.lines||['따뜻한 차를 준비했어요.','벽난로 곁에서 쉬어 가세요.'],height:theme?.actor===2?4.16:3.56};
   for(const {geo,m,poses} of batches.values()){
@@ -5290,26 +5302,103 @@ function setReward(i,toggle){
  if(!validReward(i)||(!devMode&&(!owned.includes(i)||rewardCatalog[i].dev)))return;
  const slot=rewardSlot[i];outfit={...outfit,[slot]:toggle&&outfit[slot]===i?-1:i};saveRewards();sync(true);
 }
+const closet=$('rewards'),mirror=$('turntable'),closetButton=$('wardrobeOpen');
+const slotLabels={head:'머리',neck:'목',body:'몸',back:'날개',hand:'손',halo:'후광'};
+let selectedSlot='head',mirrorDrag=null,mirrorAngle=.12,closetFocus=null,lookIndex=0;
 function rewardUI(){
- $('rewardStatus').textContent=devMode?'👑 DEVELOPER · 모든 아이템 사용 가능':'선물 '+got.length+'/10 · 하루 한 상자';
- $('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i));
- const list=$('rewardItems');list.replaceChildren();
  const choices=devMode?rewardCatalog.map((_,i)=>i):owned.filter(i=>!rewardCatalog[i].dev);
- for(const [slot,label] of outfitSlots){
-  const section=document.createElement('section');section.className='outfit-slot';
-  const row=document.createElement('h4');row.textContent=label+' · '+(validReward(outfit[slot])?rewardCatalog[outfit[slot]].n:'미착용');section.append(row);
-  const items=choices.filter(i=>rewardSlot[i]===slot);
-  if(!items.length){const empty=document.createElement('small');empty.textContent='아직 모은 아이템이 없어요';section.append(empty);}
-  for(const i of items){
-   const v=rewardCatalog[i],on=outfit[slot]===i,b=document.createElement('button');
-   b.className='sel';b.dataset.outfit=String(i);b.setAttribute('aria-pressed',String(on));
-   b.textContent=['일반','희귀','영웅','전설','개발자 전용'][v.r]+' · '+v.n+(on?' ✓':'');
-   b.onclick=()=>{setReward(i,true);rewardUI();list.querySelector('[data-outfit="'+i+'"]')?.focus({preventScroll:true});};
-   section.append(b);
-  }
-  list.append(section);
+ $('rewardStatus').textContent=devMode?'개발자 모드 · 전 품목 '+choices.length+'개':'선물 '+got.length+'/10 · 보유 '+choices.length+'개';
+ $('claimGift').hidden=devMode;
+ $('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i));
+ $('tryLook').hidden=!devMode;
+ $('unequipAll').disabled=!Object.values(outfit).some(validReward);
+ for(const b of $('closetSlots').children)b.setAttribute('aria-pressed',String(b.dataset.slot===selectedSlot));
+ const list=$('rewardItems'),scroll=list.scrollTop;
+ list.replaceChildren();
+ const items=choices.filter(i=>rewardSlot[i]===selectedSlot);
+ if(!items.length){
+  const empty=document.createElement('p');empty.className='empty';
+  empty.textContent='이 부위에 착용할 아이템이 없어요. 마을에서 선물 10개를 모으거나 호수에서 빙어를 낚아 보세요.';
+  list.append(empty);
  }
+ for(const i of items){
+  const v=rewardCatalog[i],on=outfit[selectedSlot]===i,b=document.createElement('button');
+  b.type='button';b.className='item';b.dataset.outfit=String(i);b.setAttribute('aria-pressed',String(on));
+  const tag=document.createElement('small');
+  tag.textContent=['일반','희귀','영웅','전설','개발자 전용'][v.r]+(v.fish?' · 낚시':'');
+  b.style.setProperty('--rarity',['#c7d2ea','#91eeef','#deb2ff','#ffca6f','#ff9daf'][v.r]);
+  b.append(tag,v.n);
+  b.onclick=()=>{
+   setReward(i,true);rewardUI();
+   list.querySelector('[data-outfit="'+i+'"]')?.focus({preventScroll:true});
+  };
+  list.append(b);
+ }
+ list.scrollTop=scroll;
+ const active=rewardCatalog[outfit[selectedSlot]];
+ $('outfitSummary').textContent=active?active.n+' 착용 중 · 다시 누르면 벗어요':'아이템을 누르면 바로 착용해요';
+ stageChanged=true;
 }
+function faceMirror(back){
+ mirrorAngle=back?Math.PI+.1:.12;
+ $('reverseView').textContent=back?'앞모습':'뒷모습';
+ stageChanged=true;
+}
+for(const [slot,label] of outfitSlots){
+ const b=document.createElement('button');b.type='button';b.dataset.slot=slot;
+ b.textContent=slotLabels[slot];b.setAttribute('aria-label',label);
+ b.onclick=()=>{
+  selectedSlot=slot;faceMirror(slot==='back');rewardUI();$('rewardItems').scrollTop=0;
+ };
+ $('closetSlots').append(b);
+}
+function openCloset(){
+ if(closet.style.display==='flex')return;
+ closetFocus=document.activeElement;
+ if($('intro').style.display==='none')showPv(me.c);
+ mirror.append(pCanvas);closet.style.display='flex';
+ faceMirror(selectedSlot==='back');rewardUI();$('rewardClose').focus({preventScroll:true});
+}
+function closeCloset(){
+ closet.style.display='none';mirrorDrag=null;
+ stageGrid.before(pCanvas);stageChanged=true;
+ closetFocus?.focus({preventScroll:true});
+}
+closetButton.onclick=openCloset;
+$('reverseView').onclick=()=>faceMirror(Math.cos(mirrorAngle)>0);
+$('unequipAll').onclick=()=>{
+ outfit=emptyOutfit();saveRewards();sync(true);rewardUI();
+};
+$('tryLook').onclick=()=>{
+ if(!devMode)return;
+ const looks=[[4,1,20,5,7,3],[18,13,20,19,7,15],[10,1,20,9,7,11],[14,13,20,8,-1,15],[16,13,-1,17,7,3]];
+ outfit=readOutfit(looks[lookIndex++%looks.length].join(','),-1);
+ sync(true);rewardUI();
+};
+mirror.onpointerdown=e=>{
+ mirror.setPointerCapture(e.pointerId);mirrorDrag={id:e.pointerId,x:e.clientX};
+};
+function turnMirror(amount){
+ mirrorAngle+=amount;stageChanged=true;
+ $('reverseView').textContent=Math.cos(mirrorAngle)>0?'뒷모습':'앞모습';
+}
+mirror.onpointermove=e=>{
+ if(e.pointerId!==mirrorDrag?.id)return;
+ turnMirror((e.clientX-mirrorDrag.x)*.02);mirrorDrag.x=e.clientX;
+};
+mirror.onlostpointercapture=()=>{mirrorDrag=null;};
+closet.onkeydown=e=>{
+ e.stopPropagation();
+ if(e.key==='Escape'){e.preventDefault();closeCloset();}
+ if(e.target===mirror&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();turnMirror(e.key==='ArrowRight'?.3:-.3);
+ }
+ if(e.key==='Tab'){
+  const stops=Array.from(closet.querySelectorAll('button:not(:disabled):not([hidden]),[tabindex="0"]'));
+  const edge=e.shiftKey?0:stops.length-1;
+  if(e.target===stops[edge]){e.preventDefault();stops[stops.length-1-edge].focus();}
+ }
+};
 // ===== 빙어낚시: 입질 · 낚아 올리기 · 도감 =====
 // 확률 (합 100%): 일반 빙어 70% / 은빙어 20% / 황금빙어 8% / 전설의 얼음용 빙어 2%
 const FISH_RATES={common:70,silver:20,gold:8,legend:2};
@@ -5586,204 +5675,24 @@ addEventListener('keydown',e=>{
  else if(e.code==='Space'&&!e.repeat&&!['INPUT','TEXTAREA','BUTTON'].includes(e.target?.tagName)){e.preventDefault();$('fishCast').click();}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fishSession&&(fishState==='waiting'||fishState==='bite'))fishReset('다시 던져서 낚시를 시작하세요.');});
-$('gc').onclick=()=>{rewardUI();$('rewards').style.display='flex'};$('rewardClose').onclick=()=>$('rewards').style.display='none';
+$('gc').onclick=openCloset;$('rewardClose').onclick=closeCloset;
 $('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);localStorage.setItem(gday+'_claimed','1');setReward(pick.i,false);ring(7);toast('🎁 '+rewardCatalog[pick.i].n+' 획득!');rewardUI()};
-const wardrobeFit=(()=>{
- const fleece=mat(0xffead9),wool=mat(0xa72e46,{side:T.DoubleSide}),woven=mat(0xda5366,{side:T.DoubleSide}),thread=mat(0xf4ca85,{side:T.DoubleSide}),plum=mat(0x71263b),red=mat(0xbd253b),bronze=mat(0x8f5739),gold=mat(0xcc932f),ice=mat(0x9fd6f3);
- const knit=ctex(128,128,(ctx,w,h)=>{
-  ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,w,h);
-  ctx.lineCap='round';ctx.lineWidth=2;
-  for(let y=-10;y<h+10;y+=8)for(let x=-8;x<w+8;x+=8){
-   ctx.strokeStyle='#707070';ctx.beginPath();ctx.moveTo(x-2,y-2);ctx.quadraticCurveTo(x,y+3,x+2,y-2);ctx.stroke();
-   ctx.strokeStyle='#e1e1e1';ctx.beginPath();ctx.moveTo(x-2,y-3);ctx.quadraticCurveTo(x,y+2,x+2,y-3);ctx.stroke();
-  }
- });
- knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(3,2);
- const textile=(color)=>new T.MeshPhongMaterial({color,shininess:7,specular:0x191919,bumpMap:knit,bumpScale:.027,side:T.DoubleSide});
- const glowBlue=mb(0xb9e7ff),glowGold=mb(0xffdb78),capeCloth=textile(0x297478),capeTrim=textile(0xc2e9df),hatCloth=textile(0xb62540),blueHat=textile(0x398caf),
-       blueWool=textile(0x327caa),blueThread=mat(0xa6eaf9,{side:T.DoubleSide}),blueRim=mat(0x255783),moss=mat(0x326f4e),berries=mat(0xb8223c);
-
- // +Z is front in actor space. Fit the neck, top of head and shoulders independently.
- const sizes=[
-  {ny:1.77,rx:.646,rz:.518,drop:.65,h:2.87,hr:.73,hz:.87,back:-.47,by:1.87,shoulder:.61},
-  {ny:1.75,rx:.65,rz:.529,drop:.65,h:2.89,hr:.74,hz:.88,back:-.47,by:1.86,shoulder:.62},
-  {ny:1.87,rx:.746,rz:.666,drop:.68,h:3.02,hr:.77,hz:.93,back:-.74,by:1.77,shoulder:.79}
- ];
- const ball=(g,m,x,y,z,sx,sy,sz)=>{const o=add(g,new T.SphereGeometry(1,12,8),m,x,y,z);o.scale.set(sx,sy,sz);return o;};
- function ring(g,m,r,t,y,z=0,scale=1,x=0){const o=add(g,new T.TorusGeometry(r,t,8,36),m,x,y,z);o.rotation.x=PI/2;o.scale.y=scale;return o;}
- function branch(g,m,A,B,ra,rb){
-  const a=new T.Vector3(...A),b=new T.Vector3(...B),d=b.clone().sub(a);
-  const o=add(g,new T.CylinderGeometry(rb,ra,d.length(),8),m,...a.clone().lerp(b,.5).toArray());
-  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;
- }
- function scarf(g,f,kind,fish=false){
-  const band=fish?blueWool:wool,edge=fish?blueThread:woven,bottom=fish?blueRim:plum;
-  const collar=kind===2?.108:kind===1?.083:.101;
-  ring(g,band,f.rx,collar,f.ny,0,f.rz/f.rx);
-  ring(g,edge,f.rx+collar*.49,.022,f.ny+collar*.56,0,f.rz/f.rx);
-  ring(g,bottom,f.rx+collar*.41,.023,f.ny-collar*.60,0,f.rz/f.rx);
-  const z=f.rz+.075,x=.22;
-  ball(g,edge,x,f.ny-.067,z,.127,.109,.077);
-  for(const side of [-1,1]){
-   const len=f.drop*(side===1?.93:.59),w=(kind===1?.77:1)*(side===1?.232:.178);
-   const sample=(t,u)=>{
-    const wiggle=Math.sin(t*2.6)*.012;
-    const cx=x+side*(.025+t*.137),cy=f.ny-.155-t*len;
-    const cz=z+.015+Math.sin(t*1.35)*(kind===2?.326:.08)+wiggle;
-    return [cx+u*w*(.88+t*.12),cy+(u*.04)*side,cz+(1-4*u*u)*.023+(side===1?.018:-.025)];
-   };
-   const ribbon=(a,b,m)=>{
-    const pos=[],idx=[];for(let i=0;i<=8;i++)for(const u of [-.5,0,.5])pos.push(...sample(a+(b-a)*i/8,u));
-    for(let i=0;i<8;i++)for(let c=0;c<2;c++){const k=i*3+c;idx.push(k,k+3,k+1,k+1,k+3,k+4);}
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();add(g,geo,m);
-   };
-   ribbon(0,.72,band);ribbon(.72,.755,edge);ribbon(.755,.79,fish?fleece:thread);ribbon(.79,.845,band);ribbon(.845,.877,edge);ribbon(.877,1,band);
-   for(let i=0;i<6;i++){const a=sample(1,(i-2.5)/6);branch(g,edge,a,[a[0]+(i-2.5)*.008,a[1]-.052,a[2]+.012],.010,.006);}
-  }
- }
- function hat(g,f,kind,fish=false){
-  const cap=new T.Group();cap.position.set(0,f.h,kind===3?-.04:-.025);cap.rotation.z=kind===1?-.045:-.075;g.add(cap);
-  const R=f.hr*(kind===3?1.10:kind===1?1.08:1.045),H=kind===1?.83:1;
-  ring(cap,fleece,R,.085,0,0,f.hz);
-  ring(cap,fish?blueThread:woven,R*.985,.022,.086,0,f.hz);
-  const profile=new T.SplineCurve([[R*.93,-.024],[R*1.02,.06],[R*.99,.18],[R*.82,.33],[R*.60,.47],[R*.43,.58],[R*.29,.64],[R*.15,.62],[.004,.562]].map(([r,h])=>new T.Vector2(r,h*H)));
-  const geo=new T.LatheGeometry(profile.getPoints(29).map(p=>new T.Vector2(Math.max(.004,p.x),p.y)),32);
-  const positions=geo.attributes.position;
-  for(let i=0;i<positions.count;i++){
-   const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i),w=Math.max(0,y/H);
-   positions.setXYZ(i,x+1.14*w*w,y,z*f.hz-.16*w);
-  }
-  geo.computeVertexNormals();add(cap,geo,fish?blueHat:hatCloth);
-  ball(cap,fleece,.55,.54*H,-.085,.145,.140,.139);
-  if(!fish&&kind!==2){
-   const x=R*.49,z=R*f.hz*.89;
-   ball(cap,moss,x+.055,.108,z,.092,.034,.021).rotation.z=.56;
-   ball(cap,moss,x-.022,.136,z,.077,.028,.023).rotation.z=-.69;
-   for(const [dx,dy] of [[0,0],[.055,.018],[.016,.063]])ball(cap,berries,x+dx,.072+dy,z+.018,.033,.032,.029);
-  }
- }
- function crowns(g,f,k){
-  const r=f.hr+(k===10?.07:0),y=f.h-.015,trim=k===2?ice:gold,gem=k===2?glowBlue:glowGold;
-  ring(g,trim,r,.055,y,0,f.hz);ring(g,trim,r*.99,.039,y+.14,0,f.hz);
-  for(let i=0;i<8;i++){
-   const th=(i+.5)*PI/4,x=Math.sin(th)*r,z=Math.cos(th)*r*f.hz,H=(i===7||i===0?1.19:1)*(k===10?.44:.29);
-   const o=add(g,new T.CylinderGeometry(0,.115,H,4),trim,x,y+.11+H*.45,z);o.rotation.y=th;
-   ball(g,gem,x,y+.10+H,z,.041,.056,.041);
-  }
- }
- function antlers(g,f){
-  for(const s of [-1,1]){
-   const a=[s*.51,f.h-.04,-.11],b=[s*(f.hr+.055),f.h+.28,-.15],c=[s*(f.hr+.21),f.h+.68,-.15];
-   branch(g,bronze,a,b,.10,.07);branch(g,bronze,b,c,.07,.035);
-   branch(g,bronze,[s*.67,f.h+.18,-.14],[s*.58,f.h+.55,-.155],.058,.029);
-   branch(g,bronze,b,[s*(f.hr+.35),f.h+.44,-.13],.052,.022);
-  }
- }
- const wingTint={
-  aurora:[0x92def1,0xc09fea,0x87adc9],
-  ice:[0xc7f5ff,0x86c9e5,0xa6e9ed],
-  rainbow:[0xf7a6bc,0xb4b7ee,0x91dcd3],
-  gold:[0xffe7a9,0xedb191,0xe4be75],
-  dragon:[0x9cdbe9,0x699bbd,0xd4faff]
- };
- function wings(g,f,k,kind){
-  const key={5:'aurora',8:'ice',9:'rainbow',17:'gold',19:'dragon'}[k],pal=wingTint[key],gem=k===8||k===19;
-  const membranes=pal.map(color=>new T.MeshPhongMaterial({color,shininess:32,specular:0x424861,transparent:true,opacity:.86,depthWrite:false}));
-  for(const side of [-1,1]){
-   const group=new T.Group();group.position.set(side*f.shoulder*.53,f.by+.025,f.back-(kind===3?.20:kind===2?.15:.10));group.rotation.y=side*.23;g.add(group);
-   for(let j=0;j<5;j++){
-    const a=side*(.30+j*.138),b=.35-j*.165,L=.49-j*.050,m=membranes[j%3];
-    const o=gem?add(group,new T.OctahedronGeometry(1),m,a,b,0):ball(group,m,a,b,0,.138,L,.061);
-    if(gem)o.scale.set(.132,L,.060);
-    o.rotation.z=-side*(.40+j*.16);o.userData.disposableOutfitMaterial=true;
-    const vein=ball(group,gem?glowBlue:capeTrim,a+side*.024,b+.035,-.039,.026,L*.69,.016);vein.rotation.z=o.rotation.z;
-   }
-   ball(group,capeTrim,0,-.017,.036,.108,.145,.062);
-  }
-  const mountZ=f.back-(kind===3?.20:kind===2?.15:.10),mountY=f.by+.025,wingWidth=f.shoulder*.53;
-  for(const side of [-1,1])branch(g,capeTrim,[0,mountY-.13,f.back+.06],[side*wingWidth,mountY,mountZ],.047,.059);
-  ball(g,gold,0,mountY-.11,f.back+.035,.113,.081,.071);
- }
- function cape(g,f,o){
-  // Short front-opening mantle: leave shoulders free and keep cloth ahead of the wings.
-  const large=o.kind===2,deer=o.kind===1, width=f.shoulder*(large?1.15:deer?1.31:1.43), depth=large?.89:deer?.55:o.kind===3?.62:.60;
-  function garment(from,to,m){
-   const xyz=[],faces=[],n=30,rows=6;
-   for(let i=0;i<=rows;i++){
-    const l=from+(to-from)*i/rows;
-    for(let j=0;j<=n;j++){
-     const a=.42+(2*PI-.84)*j/n,flare=1+.15*l+.024*l*Math.cos(a*5);
-     const r=(.82+.27*l)*flare;
-     const y=f.ny-.14-(large?.67:deer?.47:.55)*l-.081*l*(1-Math.cos(a));
-     xyz.push(width*Math.sin(a)*r,y,(depth*Math.cos(a)+.05)*r);
-    }
-   }
-   for(let i=0;i<rows;i++)for(let j=0;j<n;j++){const q=i*(n+1)+j;faces.push(q,q+n+1,q+1,q+1,q+n+1,q+n+2);}
-   const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geom.setIndex(faces);geom.computeVertexNormals();add(g,geom,m);
-  }
-  garment(0,.96,capeCloth);garment(.96,1.06,capeTrim);
-  for(const side of [-1,1])ball(g,gold,.23*side,f.ny-.34,depth*.95,.041,.048,.038);
-  branch(g,thread,[-.23,f.ny-.34,depth*.93],[.23,f.ny-.34,depth*.93],.012,.012);
-  // Embroidered snowflakes at the two visible front corners, not on the wing mounts.
-  for(const side of [-1,1]){
-   const x=width*.60*side,y=f.ny-(deer?.49:.55),z=depth*.79;
-   for(let j=0;j<3;j++){const a=j*PI/3,dx=Math.cos(a)*.046,dy=Math.sin(a)*.046;
-    branch(g,capeTrim,[x-dx,y-dy,z],[x+dx,y+dy,z],.006,.006);
-   }
-  }
- }
- function make(g,k,o){
-  const f=o.fit||sizes[o.kind]||sizes[0];
-  if(k===0)hat(g,f,o.kind);
-  if(k===1)scarf(g,f,o.kind);
-  if([2,4,10].includes(k))crowns(g,f,k);
-  if(k===3||k===11){
-   const y=f.h+1.13;ring(g,glowGold,k===11?1.01:.83,.048,y);
-   if(k===11)for(let i=0;i<10;i++){const t=i*PI/5;add(g,new T.OctahedronGeometry(.11),glowGold,Math.sin(t)*1.06,y+.23,Math.cos(t)*1.06);}
-  }
-  if([5,8,9,17,19].includes(k))wings(g,f,k,o.kind);
-  if(k===6)antlers(g,f);
-  if(k===7){
-   const x=o.kind===2?.97:.29,y=o.kind===2?.37:-.57,z=.16;
-   branch(g,bronze,[x,y-.75,z],[x+.115,y+.73,z],.047,.05);
-   ring(g,gold,.118,.028,y+.72,z,1,x+.115);
-   add(g,new T.OctahedronGeometry(.25),glowGold,x+.115,y+.95,z);
-  }
-  if(k===20)cape(g,f,o);
-  if(k>=12&&k<=19){ // 빙어낚시 전용 의상 (12~19)
-   const fishCharm=(color,y,x=0,z=.28)=>{
-    const m=mat(color),seal=new T.Group();seal.position.set(x,y,z);g.add(seal);
-    ball(seal,m,.018,0,0,.105,.052,.028);
-    const tail=add(seal,new T.ConeGeometry(.044,.083,3),m,-.091,0,0);tail.rotation.z=-PI/2;
-    ball(seal,plum,.069,.013,.026,.012,.012,.009);
-   };
-   if(k===12){hat(g,f,o.kind,true);fishCharm(0x9cdaff,f.h+.17,.34,f.hr*f.hz*.86);}
-   if(k===13){scarf(g,f,o.kind,true);fishCharm(0x91d9ec,f.ny-.11,.19,f.rz+.15);}
-   if(k===14){crowns(g,f,2);fishCharm(0xd7e6f2,f.h+1.05);}
-   if(k===15){const y=f.h+1.13;ring(g,glowBlue,.83,.048,y);}
-   if(k===16){crowns(g,f,4);fishCharm(0xffc93c,f.h+1.05);}
-   if(k===18){crowns(g,f,10);fishCharm(0x9fd6f3,f.h+1.15);}
-  }
- }
- return {make};
-})();
+const wardrobeFit=villageCast?.wardrobe;
 const noRewards=emptyOutfit();
 function clearReward(g){
  const meshes=g.userData.rewardMeshes;
  if(!meshes)return;
- const ownedMaterials=new Set();
- for(const mesh of Object.values(meshes)){
-  if(mesh.parent)mesh.parent.remove(mesh);mesh.traverse(e=>{
-   if(e.isMesh){e.geometry.dispose();if(e.userData.disposableOutfitMaterial)ownedMaterials.add(e.material);}
-   if(e.isSprite){e.material.map?.dispose();e.material.dispose();}
-  });
+ // Wardrobe geometry and materials are shared across all players and previews.
+ for(const mesh of Object.values(meshes))mesh.parent?.remove(mesh);
+ if(meshes.badge){
+  meshes.badge.material.map?.dispose();
+  meshes.badge.material.dispose();
  }
- for(const material of ownedMaterials)material.dispose();
  g.userData.rewardMeshes=null;
 }
 function showReward(pl,t){
  const g=pl.g,o=g.userData.outfit,wear=pl.outfit||noRewards;
- if(!o)return;
+ if(!o||!wardrobeFit)return;
  const state=g.userData;
  if(state.rewardState!==wear){
   state.rewardState=wear;const k=outfitCode(wear);
@@ -5795,17 +5704,22 @@ function showReward(pl,t){
    for(const [slot] of outfitSlots){
     const id=wear[slot];if(!validReward(id))continue;
     const a=new T.Group();a.name='wardrobe-'+id;
-    (slot==='hand'&&o.hand?o.hand:g.userData.b).add(a);state.rewardMeshes[slot]=a;wardrobeFit.make(a,id,o);
+    if(slot==='head'&&o.headHeight){
+     // Wardrobe pieces use body space. Mount them relative to the resting head.
+     o.head.add(a);a.position.set(0,-o.headHeight,-o.head.position.z);
+    }else (slot==='hand'&&o.hand?o.hand:g.userData.b).add(a);
+    state.rewardMeshes[slot]=a;wardrobeFit.make(a,id,o);
    }
-   if(outfitSlots.some(([slot])=>rewardCatalog[wear[slot]]?.dev)){
+   const devItem=outfitSlots.some(([slot])=>rewardCatalog[wear[slot]]?.dev);
+   const labelY=o.fit.h+(wear.halo>=0?1.93:1.48);
+   if(state.nickname)state.nickname.position.y=labelY+(devItem?.61:0);
+   if(devItem&&state.nickname){
     const badge=tsp('DEVELOPER',{w:256,h:64,sx:3.4,c:'#ffdf80',bg:'#473019'});
-    badge.position.y=(o.fit?.h||3)+1.78;g.userData.b.add(badge);state.rewardMeshes.badge=badge;
+    badge.position.y=labelY;g.userData.b.add(badge);state.rewardMeshes.badge=badge;
    }
   }
  }
- const parts=state.rewardMeshes;
- if(parts?.halo)parts.halo.position.y=(wear.head>=0?.22:0)+Math.sin(t*2)*.067;
- if(parts?.back)parts.back.children.slice(0,2).forEach((w,i)=>w.rotation.y=(i?1:-1)*(.28+Math.sin(t*(pl.glide?7:2.5))*(pl.glide?.32:.10)));
+ wardrobeFit.animate(state.rewardMeshes,reduceLandingMotion.matches?0:t,pl.glide);
 }
 
 const giftRankDialog=$('giftRank'),giftKeyPattern=/^p[a-z0-9]{5,18}$/;
@@ -6560,33 +6474,43 @@ winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
 let pvR=null,pvG=null,pc=0;const pvS=new T.Scene(),pvC=new T.PerspectiveCamera(40,1,.1,50);
 try{pvR=new T.WebGLRenderer({canvas:$('pv'),alpha:true,antialias:true});pvR.setClearColor(0x101324,0);pvR.setPixelRatio(Math.min(2,Math.max(1.4,window.devicePixelRatio||1)));pvR.autoClear=false;}catch(e){}
 pvC.position.set(0,2.4,6.9);pvC.lookAt(0,1.90,0);
-pvS.add(new T.HemisphereLight(0xfff1ff,0x997395,.59));
+pvS.add(new T.HemisphereLight(0xffeffa,0xc5aed4,.58));
 const pd=new T.DirectionalLight(0xffdbb8,.46);pd.position.set(-3.7,5.6,5.8);pvS.add(pd);
-const faceFill=new T.DirectionalLight(0xffc4c3,.14);faceFill.position.set(3.5,1.8,5.5);pvS.add(faceFill);
+const faceFill=new T.DirectionalLight(0xffe3dd,.18);faceFill.position.set(2.5,-1.9,5.5);pvS.add(faceFill);
 const rim=new T.DirectionalLight(0xa7c4ff,.42);rim.position.set(3,4,-4);pvS.add(rim);
 const moodBar=$('avatarMoods');let pvMood=0;
 function avatarMood(g,v){const o=g?.userData.story;if(!o?.moods?.length||o.moodState===v)return;o.moodState=v;o.moods.forEach((m,i)=>{m.visible=i===v;});}
 function showMood(v){pvMood=v;avatarMood(pvG,v);for(const b of moodBar.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.mood===v));}
 moodBar.addEventListener('click',e=>{const b=e.target.closest('button[data-mood]');if(b)showMood(+b.dataset.mood);});
 const pCanvas=$('pv'),stageGrid=$('cards'),stageCards=Array.from(stageGrid.querySelectorAll('button[data-c]')),stageModels=new Map();
-let pvAngle=.18,pvDrag=null,stageChanged=true,labFocus=false;
-if('ResizeObserver' in window)new ResizeObserver(()=>{stageChanged=true;}).observe(stageGrid);
-pCanvas.addEventListener('webglcontextrestored',()=>{stageChanged=true;});
-const focusPortrait=$('focusPortrait');
-function setLabFocus(on){
- labFocus=on&&pc===3;stageGrid.classList.toggle('focus-girl',labFocus);
- focusPortrait.textContent=labFocus?'캐릭터 선택으로 돌아가기':'🔍 꼬마산타 가까이 보기';
- focusPortrait.setAttribute('aria-pressed',String(labFocus));stageChanged=true;
+let pvDrag=null,stageChanged=true,portrait=false,walking=false,lastPreview=-Infinity;
+reduceLandingMotion.addEventListener?.('change',()=>{stageChanged=true;});
+if('ResizeObserver' in window){
+ const resizePreview=new ResizeObserver(()=>{stageChanged=true;});
+ resizePreview.observe(stageGrid);resizePreview.observe(mirror);
 }
-focusPortrait.addEventListener('click',()=>setLabFocus(!labFocus));
+pCanvas.addEventListener('webglcontextrestored',()=>{stageChanged=true;});
+const focusPortrait=$('focusPortrait'),walkPreview=$('walkPreview');
+function setPortrait(on){
+ portrait=on;stageGrid.classList.toggle('portrait',on);
+ focusPortrait.textContent=on?'전체 보기':'크게 보기';
+ focusPortrait.setAttribute('aria-pressed',String(on));stageChanged=true;
+}
+focusPortrait.addEventListener('click',()=>setPortrait(!portrait));
+walkPreview.addEventListener('click',()=>{
+ walking=!walking;stageChanged=true;
+ walkPreview.setAttribute('aria-pressed',String(walking));
+ walkPreview.textContent=walking?'멈추기':'걸어 보기';
+});
 const stageFrost=new T.MeshStandardMaterial({color:0xf2dff7,roughness:.86}),stageWood=new T.MeshStandardMaterial({color:0xae786e,roughness:.78});
 const stageGold=new T.MeshStandardMaterial({color:0xe2a66d,roughness:.43,metalness:.20});
-add(pvS,new T.CylinderGeometry(1.28,1.37,.24,48),stageWood,0,-.185,0);
-const stageGilt=add(pvS,new T.TorusGeometry(1.32,.034,8,48),stageGold,0,-.205,0);stageGilt.rotation.x=Math.PI*.5;
+const basePlate=new T.Group();pvS.add(basePlate);basePlate.scale.set(.88,.77,.88);
+add(basePlate,new T.CylinderGeometry(1.28,1.37,.24,48),stageWood,0,-.185,0);
+const stageGilt=add(basePlate,new T.TorusGeometry(1.32,.034,8,48),stageGold,0,-.205,0);stageGilt.rotation.x=Math.PI*.5;
 const stageSnow=new T.LatheGeometry([new T.Vector2(.001,-.087),new T.Vector2(1.24,-.13),new T.Vector2(1.36,-.095),new T.Vector2(1.40,-.043),new T.Vector2(1.35,.019),new T.Vector2(1.22,.037),new T.Vector2(.001,.036)],52);
 const stageSnowPoints=stageSnow.getAttribute('position');
 for(let j=0;j<stageSnowPoints.count;j++){const x=stageSnowPoints.getX(j),y=stageSnowPoints.getY(j),z=stageSnowPoints.getZ(j),a=Math.atan2(z,x),r=Math.hypot(x,z);if(r>1){const m=1+.012*Math.sin(a*7)+.008*Math.cos(a*12);stageSnowPoints.setXYZ(j,x*m,y+.020*Math.sin(a*9),z*m);}}
-stageSnow.computeVertexNormals();add(pvS,stageSnow,stageFrost,0,-.024,0);
+stageSnow.computeVertexNormals();add(basePlate,stageSnow,stageFrost,0,-.024,0);
 // A painted contact shadow avoids an expensive shadow pass in the four live viewports.
 const footCanvas=document.createElement('canvas');footCanvas.width=footCanvas.height=64;
 const footCtx=footCanvas.getContext('2d'),footGradient=footCtx.createRadialGradient(32,32,1,32,32,31);
@@ -6598,9 +6522,12 @@ function stageActor(i){
  return stageModels.get(i);
 }
 const showPv=c=>{
- c=publicActor(c);pc=c;pvG=stageActor(c);pvAngle=pvG.rotation.y;
+ c=publicActor(c);if(c!==pc&&pvG){
+  avatarMood(pvG,0);showReward({g:pvG,outfit:noRewards},0);
+ }
+ pc=c;pvG=stageActor(c);
  for(const [k,g] of stageModels)g.visible=k===c;
- moodBar.hidden=!pvG.userData.story.moods?.length;focusPortrait.hidden=c!==3;if(c!==3)setLabFocus(false);showMood(0);
+ moodBar.hidden=!pvG.userData.story.moods?.length;focusPortrait.hidden=false;walkPreview.hidden=false;showMood(0);
  showReward({g:pvG,outfit},0);
  stageCards.forEach(b=>{const on=+b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  stageChanged=true;
@@ -6612,7 +6539,7 @@ stageGrid.addEventListener('pointerdown',e=>{
 stageGrid.addEventListener('pointermove',e=>{
  const d=pvDrag;if(!d||e.pointerId!==d.id)return;
  if(!d.moved&&Math.abs(e.clientX-d.first)>6){d.moved=true;if(+d.b.dataset.c!==pc)showPv(+d.b.dataset.c);d.b.setPointerCapture(e.pointerId);}
- if(d.moved&&pvG){pvG.rotation.y+=(e.clientX-d.x)*.021;pvAngle=pvG.rotation.y;stageChanged=true;}
+ if(d.moved&&pvG){pvG.rotation.y+=(e.clientX-d.x)*.021;stageChanged=true;}
  d.x=e.clientX;
 });
 let suppressTap=0;
@@ -6621,25 +6548,52 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])stageGrid.a
  if(pvDrag.moved)suppressTap=performance.now()+300;
  pvDrag=null;
 });
-stageCards.forEach(b=>b.onclick=e=>{if(e.detail&&performance.now()<suppressTap)return;showPv(+b.dataset.c);});
+stageCards.forEach(b=>{
+ b.onclick=e=>{if(e.detail&&performance.now()<suppressTap)return;showPv(+b.dataset.c);};
+ b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(+b.dataset.c!==pc)showPv(+b.dataset.c);
+  pvG.rotation.y+=e.key==='ArrowLeft'?-.32:.32;stageChanged=true;
+ };
+});
+$('intro').addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&portrait){e.stopPropagation();setPortrait(false);focusPortrait.focus();}
+});
 moodBar.addEventListener('click',()=>{stageChanged=true;});
-function drawLineup(){
- if(!stageChanged)return;
+function drawLineup(t){
+ const calm=reduceLandingMotion.matches,fitting=closet.style.display==='flex';
+ if(!stageChanged&&((calm&&!walking)||t-lastPreview<1/(walking||portrait?24:16)||document.hidden))return;
+ lastPreview=t;
  stageChanged=false;
  const rect=pCanvas.getBoundingClientRect(),w=Math.round(rect.width),h=Math.round(rect.height);if(w<2||h<2)return;
  const current=pvR.getSize(new T.Vector2());
  if(current.x!==w||current.y!==h)pvR.setSize(w,h,false);
  pvR.setScissorTest(false);pvR.setViewport(0,0,w,h);pvR.clear();pvR.setScissorTest(true);
  for(const button of stageCards){
-  if(button.hidden||labFocus&&+button.dataset.c!==3)continue;
-  const id=+button.dataset.c,model=stageActor(id),f=button.getBoundingClientRect(),left=Math.round(f.x-rect.x+2),
-   top=f.y-rect.y+3,width=Math.max(1,Math.round(f.width-4)),height=Math.max(1,Math.round(f.height-38)),bottom=Math.round(h-top-height);
+  if(button.hidden||(portrait||fitting)&&+button.dataset.c!==pc)continue;
+  const id=+button.dataset.c,model=stageActor(id),f=button.getBoundingClientRect();
+  const left=fitting?0:Math.round(f.x-rect.x+2),top=fitting?0:f.y-rect.y+3;
+  const width=fitting?w:Math.max(1,Math.round(f.width-4)),height=fitting?h:Math.max(1,Math.round(f.height-38));
+  const bottom=Math.round(h-top-height);
   for(const g of stageModels.values())g.visible=g===model;
   pvC.aspect=width/height;pvC.fov=35;
-  const wideEnough=Math.max(1,.69/pvC.aspect);
-  pvC.position.set(0,labFocus?2.35:2.51,(labFocus?6.85:7.42)*wideEnough);
-  const smallSd=sdTrial&&id!==2;if(smallSd)pvC.position.z*=.90;pvC.lookAt(0,smallSd?1.35:1.70,0);pvC.updateProjectionMatrix();
-  pvR.setViewport(left,bottom,width,height);pvR.setScissor(left,bottom,width,height);pvR.clearDepth();pvR.render(pvS,pvC);
+  const rig=model.userData.story,active=id===pc;
+  if(active)showReward({g:model,outfit},t);
+  const savedAngle=model.rotation.y;
+  if(fitting)model.rotation.y=mirrorAngle;
+  const stride=walking&&active&&!fitting?Math.sin(t*9):0;
+  rig.arms.forEach((arm,i)=>arm.rotation.set((i?1:-1)*stride*.48,0,0));
+  rig.legs.forEach((leg,i)=>leg.rotation.x=(i?-1:1)*stride*.55);
+  model.userData.b.position.y=rig.stepHeight?.(stride)??0;
+  rig.pose?.(t,stride,active?pvMood:0,false,calm);
+  const tall=id===2;
+  const span=active&&outfit.back>=0?(outfit.back===19?1.04:.97):(tall?.86:.72);
+  const zoom=Math.max(1,span/pvC.aspect);
+  const extra=active?(outfit.halo>=0?.8:outfit.head>=0?.22:0):0;
+  pvC.position.set(0,(tall?2.43:2.18)+extra*.5,((tall?7.87:6.93)+extra*1.6)*zoom);
+  pvC.lookAt(0,(tall?1.712:1.428)+extra*.5,0);pvC.updateProjectionMatrix();
+  pvR.setViewport(left,bottom,width,height);pvR.setScissor(left,bottom,width,height);pvR.clearDepth();pvR.render(pvS,pvC);model.rotation.y=savedAngle;
  }
  pvR.setScissorTest(false);pvR.setViewport(0,0,w,h);
  for(const [k,g] of stageModels)g.visible=k===pc;
@@ -6648,7 +6602,9 @@ function drawLineup(){
 try{const s=JSON.parse(localStorage.getItem('sv_me')||'{}');if(s.n)$('ni').value=s.n;showPv(s.c|0)}catch(e){showPv(0)}
 let started=false;
 $('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=publicActor(pc);setChar(me,me.c,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=actorIcon(me.c)+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=twilight?.35:.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
-$('chip').onclick=()=>{stageChanged=true;$('intro').style.display='flex'};$('ni').onkeydown=e=>e.stopPropagation();
+$('chip').onclick=()=>{
+ setPortrait(false);showPv(me.c);$('intro').style.display='flex';
+};$('ni').onkeydown=e=>e.stopPropagation();
 // 루프
 function resize(){stageChanged=true;ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.65?69:62;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 const ang=(a,b)=>{let d=b-a;while(d>PI)d-=PI*2;while(d<-PI)d+=PI*2;return d};
@@ -6664,11 +6620,11 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
  if(story){if(story.hairFlow)story.hairFlow.rotation.z=(walk?.048:.012)*Math.sin(t*(walk?9.4:2.9));const [a,d]=story.arms;a.rotation.x=-stride*.44;d.rotation.x=stride*.44;
  story.arms.forEach((o,i)=>{o.rotation.z=pl===me&&ledgeFlight?(i===0?.42:-.42):0;});
  story.legs.forEach((o,i)=>{o.rotation.x=pl===me&&ledgeFlight?(i===0?.28:-.36):pl.ride||pl.sled?((pl.gear|0)===0?-.77:-.20):pl.sit?-.88:stride*(i?-.59:.59);});
- if(story.uprightDeer){
-  story.tail.rotation.y=Math.sin(t*(walk?12:3))*(walk?.26:.09);
-  story.head.rotation.x=walk?-.157+.019*Math.sin(t*11.8):pl.ride||pl.sled?-.06:-.13;
+ if(story.pose)story.pose(t,stride,story.moodState,pl.ride||pl.sled,reduceLandingMotion.matches);
+ else{
+  const blinkPhase=(t+(pl===me?0:1.7))%4.37;
+  story.eyes.forEach(o=>{o.scale.y=blinkPhase>4.21?.14+.86*Math.abs(blinkPhase-4.29)/.08:1;});
  }
- const blinkPhase=(t+(pl===me?0:1.7))%4.37;story.eyes.forEach(o=>{o.scale.y=blinkPhase>4.21?.14+.86*Math.abs(blinkPhase-4.29)/.08:1;});
  const y0=groundY(pl.x,pl.z);
  let shadeY=y0;
  if(winterLights&&inside===null&&y0===0){
@@ -6683,17 +6639,15 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
  story.cast.position.set(1.36*c+.81*s,.022-drop,1.36*s-.81*c);story.cast.rotation.z=-.57-pl.ry;
  story.sh.position.y=.024-drop;
  }}
- if(pl.ride||pl.sled)b.position.y=pl.gear?.25:1.02;else if(pl.sit){b.position.y=atCampSeat(pl.x,pl.z)&&inside===null&&!attraction?(pl.c===2?.65:.22):(Math.abs(pl.x-137)<=9&&pl.z>=95&&pl.z<=112)?.63:-.55;b.rotation.z=Math.sin(t*1.4)*.025}else if(pl.moving)b.position.y=Math.abs(stride)*.135;
- if(story?.uprightDeer){
-  if(pl.sit&&!(pl.ride||pl.sled))b.position.y=Math.max(b.position.y,-.18);
-  if(walk){
-   // Keep the lower of the two rear hooves at the snow surface through the gait.
-   const soleY=story.legs.map(o=>{const a=o.rotation.x,c=Math.cos(a),s=Math.sin(a);
-    return o.position.y-.422*c-.079*s-Math.hypot(.103*c,.185*s);});
-   b.position.y=.008-Math.min(...soleY);
-  }
- }
-b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=1.2+Math.sin(t*16)*.5;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3)b.rotation.z=Math.sin(t*30)*.12}
+ if(pl.ride||pl.sled)b.position.y=pl.gear?.25:1.02;
+ else if(pl.sit){
+  const camp=atCampSeat(pl.x,pl.z)&&inside===null&&!attraction;
+  const cinema=Math.abs(pl.x-137)<=9&&pl.z>=95&&pl.z<=112;
+  const kind=g.userData.outfit.kind;
+  b.position.y=camp?(kind===2?.65:.22):cinema?.63:kind===1?-.18:-.55;
+  b.rotation.z=Math.sin(t*1.4)*.025;
+ }else if(walk)b.position.y=story?.stepHeight?.(stride)??Math.abs(stride)*.135;
+b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=(g.userData.outfit.kind===2?-.61:-1.37)+Math.sin(t*13)*.34;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3&&!reduceLandingMotion.matches)b.rotation.z=Math.sin(t*14)*.078}
 g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 // Only scenery may react to occlusion; this hook never changes the camera.
 function followView(_dt,active,onTree){
@@ -6769,15 +6723,25 @@ const talk=(()=>{
   point.copy(foot);point.y+=n.height;point.project(cam);
   return true;
  }
+ function greet(g,t,speaking){
+  const rig=g.userData.story;
+  if(!rig?.pose)return;
+  const mood=speaking?1:0;
+  avatarMood(g,mood);
+  for(const arm of rig.arms)arm.rotation.set(0,0,0);
+  rig.pose(t,0,mood,false,reduceLandingMotion.matches);
+ }
  function step(t,dt,allowed){
   const now=Date.now(),indoor=inside!==null;
+  if(!indoor){
+   for(const actor of [greeter,rd])greet(actor,t,speaker?.g===actor&&speaker.sayT-now>4800);
+  }
   let chosen=null,best=12.5;
   if(indoor){
    const host=rooms[inside].host,g=host.g;
    g.getWorldPosition(foot);
    g.rotation.y+=ang(g.rotation.y,Math.atan2(me.x-foot.x,me.z-foot.z))*Math.min(1,dt*4);
-   if(g.userData.b)g.userData.b.position.y=.024*Math.sin(t*2.2);
-   if(g.userData.arm)g.userData.arm.rotation.z=host.sayT>now?.16+.13*Math.sin(t*4.4):0;
+   greet(g,t,host.sayT-now>4800);
    if(allowed&&Math.hypot(me.x-foot.x,me.z-foot.z)<14&&project(host))chosen=host;
   }else if(allowed&&me.gy<1.3){
    for(const n of villagers){
@@ -6827,11 +6791,11 @@ function drawSharedWalkCamera(){
 }
 
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
-if($('intro').style.display!=='none'){
- if(pvR)drawLineup();
+if(closet.style.display==='flex'||$('intro').style.display!=='none'){
+ if(pvR)drawLineup(t);
  if(!started)return;
 }
-let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
 me.moving=0;
 if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3.10;me.gy=me.y;me.ry=PI;liftModelAt(occupiedLift,p,Math.sin(t*2.1)*.023);if(f>=1){liftRide=null;occupiedLift.visible=false;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){
 const R=me.ride,k=me.gear|0,steering=-ix,brake=Math.max(sledBrakeActive()?1:0,Math.max(0,-iz));
@@ -6934,7 +6898,7 @@ renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt);if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
-gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!ledgeFlight&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
+gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!ledgeFlight&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){openCloset()}}});
 giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
 fire.forEach((f,i)=>{f.scale.set(1,.8+.4*Math.sin(t*9+i*2),1);f.position.y=1.5+.2*Math.sin(t*7+i)});fl2.intensity=.49+.11*Math.sin(t*11);
@@ -7006,6 +6970,9 @@ function setDevMode(allowed){
  if(allowed){normalOutfit=outfit;outfit={...outfit};}
  else{outfit=normalOutfit;me.outfit=outfit}
  devMode=allowed;
+ closetButton.textContent=allowed?'개발자 옷장':'옷장';
+ closetButton.toggleAttribute('data-dev',allowed);
+ stageChanged=true;
  sutda.authChanged();
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  signOutButton.hidden=!allowed;
@@ -7029,15 +6996,12 @@ try{
  }
 }catch(e){devAuth=null}
 devButton.onclick=async()=>{
+ if(devMode){openCloset();return;}
  if(!devAuth){toast('Firebase 구글 인증 설정이 필요합니다');return}
- if(devMode){
-  rewardUI();$('rewards').style.display='flex';
-  return;
- }
  devButton.disabled=true;
  try{
   const {user}=await devAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-  if(await checkDevAccount(user)){rewardUI();$('rewards').style.display='flex'}
+  if(await checkDevAccount(user)){openCloset()}
   else {if(devAuth.currentUser===user)await devAuth.signOut();toast('개발자 계정이 아닙니다')}
  }catch(e){
   const t={'auth/popup-blocked':'팝업 차단을 해제한 뒤 다시 시도해 주세요','auth/popup-closed-by-user':'로그인 창을 닫았습니다','auth/unauthorized-domain':'Firebase 승인 도메인 설정을 확인해 주세요','auth/operation-not-allowed':'Firebase에서 Google 로그인을 사용 설정해 주세요'};
