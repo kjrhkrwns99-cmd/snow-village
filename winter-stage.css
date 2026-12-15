@@ -288,3 +288,30 @@
   #hudSide button,#hudMain button,#hudMain #chip{padding-inline:4px}
   #act{max-width:calc(100% - 142px)}
 }
+
+/* Project one dialogue bubble above the closest visible neighbour. */
+#npcTalk {
+  position:fixed;left:0;top:0;z-index:2;
+  max-width:min(310px,calc(100vw - 18px));padding:10px 15px;
+  color:#362740;background:linear-gradient(#fffdf2,#ffefd5);
+  border:2px solid #ffcf88;border-radius:17px;
+  box-shadow:0 3px 0 #814455,0 7px 16px #1f162b52;
+  font-size:15px;line-height:1.45;font-weight:650;
+  text-align:left;word-break:keep-all;touch-action:manipulation;
+}
+#npcTalk:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px}
+#npcTalk::after {
+  content:"";position:absolute;left:var(--tail,50%);top:100%;
+  width:13px;height:13px;transform:translate(-50%,-45%) rotate(45deg);
+  background:#ffefd5;border:solid #ffcf88;border-width:0 2px 2px 0;
+  box-shadow:2px 2px 0 #814455;
+}
+#npcName{font-size:13px;color:#923e45;font-weight:850}
+#npcNext{font-size:12px;color:#2e6561;font-weight:800}
+#npcLine:not(:empty){grid-column:1/-1;margin-top:3px}
+#npcTalk:focus-visible{outline:3px solid #83fff7;outline-offset:4px}
+@media(max-width:580px),(max-height:510px){
+  #npcTalk{padding:7px 12px;font-size:14px;max-width:min(258px,calc(100vw - 18px))}
+}
+#worldPlaces #placeSwitch{background:#503f56;color:#ffdf9f;border:1px solid #efbd7773}
+#placeSwitch small{color:#ffe9ca}

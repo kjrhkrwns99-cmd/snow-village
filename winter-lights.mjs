@@ -1,5 +1,5 @@
 // The diorama uses the game's world units. All new props are decorative.
-export function makeTwilight(T, scene, ctex, seed, grain, ground, sl) {
+export function makeTwilight(T, scene, ctex, seed, grain, ground, sl, ringLayout) {
   const tau = 2 * Math.PI;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock = {value: 0};
@@ -58,9 +58,9 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl) {
       }
       for (let j=0;j<12;j++){
         const a = j*tau/12;
-        for(const r of [24,29]){
+        for(const r of [ringLayout.candy,ringLayout.lamps]){
           const x = Math.cos(a)*r, z = Math.sin(a)*r;
-          if(r===29 && j===5)continue;
+          if(r===ringLayout.lamps && ringLayout.omit.includes(j))continue;
           wash(x,z,1.15,.79,'#36224ec8');
           wash(x+1.22,z-.9,3.1,.49,'#49235d91',-.62);
         }
@@ -223,12 +223,12 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl) {
     piece(sphere,solid,0xffb74e,x,y,z,s*.43,s*.45,s*.41);
   }
 
-  function chalet(g) {
+  function chalet(g,theme) {
     cabins.push(g);
     const a = g.rotation.y, cos = Math.cos(a), sin = Math.sin(a);
     const at = (x,y,z) => [g.position.x+x*cos+z*sin, y, g.position.z+z*cos-x*sin];
     // A round attic light set into a pair of snowy dormer eaves.
-    const chestnut = 0x603040, red = 0xbd3b45, gilt = 0xf6ac55;
+    const chestnut = 0x603040, red = theme?.accent ?? 0xbd3b45, gilt = 0xf6ac55;
     piece(box,solid,chestnut,...at(0,9.53,4.92),4.12,2.36,2.7,0,a);
     for(let i=-8;i<=8;i++){
       const h = 2.12 - Math.abs(i)*.222;
@@ -247,8 +247,8 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl) {
     disc(1.20,6.34,solid,chestnut);
     disc(1.08,6.45,solid,gilt);
     disc(.97,6.53,lit,0xffbc58);
-    piece(starG,lit,0xfff7c5,...at(0,10.55,6.61),.86,.86,.38,0,a);
-    sparkle(...at(0,10.55,6.86),6.7);
+    if(!theme) piece(starG,lit,0xfff7c5,...at(0,10.55,6.61),.86,.86,.38,0,a);
+    sparkle(...at(0,10.55,6.86),theme?3.0:6.7);
     // Snow pillows along the leading edge of each roof.
     for (let j=0;j<2;j++) {
       const n = j ? 15 : 35;
@@ -332,15 +332,15 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl) {
     for(let j=0;j<12;j++){
       const a=j*tau/12, cos=Math.cos(a), sin=Math.sin(a);
       for(let k=0;k<3;k++){
-        piece(sphere,solid,snow,cos*24+.32*Math.cos(2*k),.027,sin*24+.32*Math.sin(2*k),.59,.22,.46);
+        piece(sphere,solid,snow,cos*ringLayout.candy+.32*Math.cos(2*k),.027,sin*ringLayout.candy+.32*Math.sin(2*k),.59,.22,.46);
       }
-      if(j===5)continue;
-      lantern(29*cos,29*sin,4);
+      if(ringLayout.omit.includes(j))continue;
+      lantern(ringLayout.lamps*cos,ringLayout.lamps*sin,4);
     }
     // The outer string has a real cable, brass lamp fittings and pendants.
     for(let i=0;i<8;i++){
-      const a=tau*i/8, x=27*Math.cos(a), z=27*Math.sin(a);
-      const dx=27*Math.cos(a+tau/8)-x, dz=27*Math.sin(a+tau/8)-z;
+      const r=ringLayout.wire, a=tau*i/8, x=r*Math.cos(a), z=r*Math.sin(a);
+      const dx=r*Math.cos(a+tau/8)-x, dz=r*Math.sin(a+tau/8)-z;
       const line=[];
       for (let j=0;j<=22;j++){
         const f=j/22, h=7-Math.sin(f*Math.PI)*1.6, X=x+dx*f, Z=z+dz*f;
