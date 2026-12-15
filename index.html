@@ -365,6 +365,15 @@ body.sv-fishing :is(#top,#dock,#joy,#act,#snowThrow,#jb,#svSnackOpen,#emo,#bellp
 .aurora-label,.aurora-controls,#auroraClose{z-index:1}
 .aurora-controls{padding:7px 11px;border-radius:24px;background:#081626db;color:#c8d9e3;letter-spacing:.02em}
 body.aurora-focus :is(#top,#dock,#joy,#jb,#act,#snowThrow,#svSnackOpen,#emo,#bellp,#toast){display:none!important}
+#scopePowers[hidden]{display:none!important}
+#scopePowers{display:flex;gap:5px;padding:3px;align-items:center;border-radius:24px;background:#0c1630;border:1px solid #a4d9d85a}
+#auroraHUD #scopePowers button{min-width:49px;padding:0 10px;border-color:transparent;font-variant-numeric:tabular-nums;font-size:16px;font-weight:800}
+#auroraHUD #scopePowers button[aria-pressed=true]{color:#172538;background:#c6f5e5;border-color:#c6f5e5;box-shadow:0 0 10px #89efd649}
+body.scope-walk.aurora-focus #joy{display:block!important;z-index:8;left:max(14px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom,0px) + 96px);background:#182d4c9c;border-color:#a4d9d881;touch-action:none}
+body.scope-walk.aurora-focus #joy::after{content:'↔';position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);color:#d5ecea;font-weight:800;pointer-events:none}
+body.scope-walk .aurora-controls{flex-direction:column;gap:6px;white-space:normal;width:max-content;max-width:calc(100vw - 18px);text-align:center;padding:8px 10px}
+@media(orientation:landscape) and (max-height:500px){body.scope-walk.aurora-focus #joy{bottom:calc(env(safe-area-inset-bottom,0px) + 35px)}body.scope-walk .aurora-controls{bottom:5px;left:auto;right:10px;transform:none;max-width:32vw}}
+
 </style>
 <style>
 #svBrake{position:fixed;z-index:5;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:68px;height:68px;display:grid;place-content:center;gap:3px;text-align:center;border:1px solid #d5eaf785;border-radius:50%;color:#f5fbff;background:#203b53ee;box-shadow:0 3px 18px #1025398c;font:bold 15px/1.1 system-ui,sans-serif;touch-action:none;user-select:none}
@@ -388,13 +397,20 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 #rewardItems .sel{margin:2px 0;width:100%;white-space:normal;min-height:38px;text-align:left;font-size:12px}
 #rewardItems .sel[aria-pressed="true"]{border-color:#ffe0a4;background:#633d2f;color:#fff6e4}
 </style>
+<style>#svRoastView[hidden]{display:none!important}</style>
 </head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
  <div class="aurora-lens" aria-hidden="true"></div>
  <div class="aurora-label"><small>SNOW VILLAGE</small><strong>오로라 관측</strong></div>
  <button id="auroraClose" type="button">✕ 망원경 닫기</button>
- <div class="aurora-controls">화면을 드래그해 하늘 둘러보기</div>
+ <div class="aurora-controls"><span id="scopeHelp">화면을 드래그해 하늘 둘러보기</span>
+  <div id="scopePowers" role="group" aria-label="망원경 배율" hidden>
+   <button type="button" data-optic="2" aria-label="2배" aria-pressed="false">2×</button>
+   <button type="button" data-optic="4" aria-label="4배" aria-pressed="true">4×</button>
+   <button type="button" data-optic="8" aria-label="8배" aria-pressed="false">8×</button>
+  </div>
+ </div>
 </section>
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
 
@@ -538,7 +554,26 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
+const {makeRideDragCamera}=await import('./ride-camera.mjs?v=23');
+const rideDrag=makeRideDragCamera(T);
+const campX=-42,campZ=28;
+const useRideDrag=new URLSearchParams(location.search).get('ridecam')!=='before';
+const sameWalkCamera=new URLSearchParams(location.search).get('orbit')!=='before';
+function useWalkCameraForActivity(){
+ if(!useRideDrag||!sameWalkCamera||!started||inside!==null||fishSession||liftRide||me.ride||me.iceRide||ledgeFlight||treeView||zen||villageWorld.view)return false;
+ if(campSnack.open())return true;
+ if(attraction)return attraction.type==='train';
+ return !!me.sit&&Math.hypot(me.x-campX,me.z-campZ)<12;
+}
+function dragRideMode(){
+ if(!useRideDrag||!started||inside!==null||fishSession||liftRide||me.ride||me.iceRide||ledgeFlight||treeView||zen||villageWorld.view||campSnack.open())return '';
+ if(useWalkCameraForActivity())return '';
+ if(attraction&&(attraction.type==='carousel'||attraction.type==='train'))return attraction.type;
+ return me.sit&&Math.hypot(me.x-campX,me.z-campZ)<12?'camp':'';
+}
+
 const cozyVillage=new URLSearchParams(location.search).get('look')!=='before';
+const scopeUpgraded=new URLSearchParams(location.search).get('scope')!=='before';
 const effectsModule=cozyVillage?import('./winter-lights.mjs?v=68').catch(e=>{console.warn('Winter lights unavailable',e);return null}):null;
 const sdModule=await import('./snow-village-avatars.mjs?v=boy-cap-v65').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
 const FB_URL='https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -2844,7 +2879,7 @@ function jumpHud(){
  jumpButton.textContent={air:'공중',sled:'🛷 점프',fall:'착지 중',drop:'뛰어내리기',normal:'점프'}[mode];
  jumpButton.setAttribute('aria-label',mode==='sled'?'썰매 점프 (J 키)':mode==='drop'?'난간 밖으로 뛰어내리기 (스페이스바)':mode==='normal'?'2단 점프':jumpButton.textContent);
 }
-let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(!started||fishSession||ledgeFlight||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
+let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(villageWorld.aurora?.walk||!started||fishSession||ledgeFlight||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
  if(me.ride){
   const R=me.ride;
   if(!R.air&&!sledBrakeActive())R.air={y:me.y,vy:11.6};
@@ -2867,7 +2902,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!fishSession&&!$('giftRank').open&&!$('svRoast').open&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
+ return started&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -2907,10 +2942,13 @@ addEventListener('pointermove',e=>{
  if(e.pointerId!==dragId||(!dx&&!dy))return;
  if(villageWorld.aurora){
   const a=villageWorld.aurora;
-  a.pan=T.MathUtils.clamp(a.pan-dx*.35,-112,112);
-  a.tilt=T.MathUtils.clamp(a.tilt+dy*.32,-40,73);return;
+  const ease=a.walk?Math.pow(2/a.power,.7):1;
+  a.pan=T.MathUtils.clamp(a.pan-dx*.35*ease,-112,112);
+  a.tilt=T.MathUtils.clamp(a.tilt+dy*.32*ease,-40,73);return;
  }
- if(activityView.mode()){activityView.drag(dx,dy);return;}
+ if(!useRideDrag&&activityView.mode()){activityView.drag(dx,dy);return;}
+ const activity=dragRideMode();
+ if(activity){rideDrag.drag(activity,dx,dy);return;}
  clearTreeView();cy-=dx*.006;
  if(inside!==null)cy=T.MathUtils.clamp(cy,-1.03,1.03);
  cp=T.MathUtils.clamp(cp+dy*.0055,-1.01,1.30);
@@ -3788,7 +3826,15 @@ const campSnack=(()=>{
    kind='';phase='pick';label();
   }
  }
+ let orbitYaw=0,orbitPitch=0;
  function view(){
+  if(useRideDrag){
+   const held=phase==='hold'||phase==='eat',d=held?(cam.aspect<.8?9.4:7.5):(cam.aspect<.8?12.4:10);
+   const yaw=(held?me.ry+.52:.92)+cy-orbitYaw,p=clamp(.30+cp-orbitPitch,-.30,.91);
+   const x=held?me.x:-40.55,z=held?me.z:28.25,y=held?me.y+1.8:1.85;
+   cam.position.set(x+Math.sin(yaw)*Math.cos(p)*d,Math.max(1.2,y+Math.sin(p)*d),z+Math.cos(yaw)*Math.cos(p)*d);
+   cam.lookAt(x,y,z);return;
+  }
   if(phase==='hold'||phase==='eat'){
    const yaw=me.ry+.52,d=cam.aspect<.8?7.8:6.4;
    cam.position.set(me.x+Math.sin(yaw)*d,4.25,me.z+Math.cos(yaw)*d);
@@ -3800,15 +3846,16 @@ const campSnack=(()=>{
  opener.onclick=()=>{
   if(!eligible()||dialog.open)return;
   Object.keys(keys).forEach(k=>keys[k]=0);releaseJump();jx=jz=0;
-  label();dialog.showModal();
+  orbitYaw=cy;orbitPitch=cp;label();
+  if(useRideDrag){$('svRoastView').hidden=true;dialog.show();$('svRoastClose').focus({preventScroll:true});}else dialog.showModal();
  };
  $('svRoastClose').onclick=()=>dialog.close();
  picks.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.roast));
  next.onclick=advance;
- addEventListener('keydown',e=>{if(dialog.open)e.stopImmediatePropagation();},true);
+ addEventListener('keydown',e=>{if(dialog.open){if(e.key==='Escape'&&useRideDrag){e.preventDefault();dialog.close();}e.stopImmediatePropagation();}},true);
  function conceal(){
-  if(!dialog.open||!me.g||activityView.variant()!==0)return null;
-  const target=phase==='hold'||phase==='eat'?me.g.userData.nickname:me.g;
+  if(!dialog.open||!me.g||!useRideDrag&&activityView.variant()!==0)return null;
+  const target=useRideDrag||phase==='hold'||phase==='eat'?me.g.userData.nickname:me.g;
   if(!target?.visible)return null;
   target.visible=false;return target;
  }
@@ -5955,22 +6002,63 @@ const villageWorld=(()=>{
  function clearView(){
   const prev=view;view=null;takeSeat=false;
   if(prev?.aurora){
-   document.body.classList.remove('aurora-focus');$('auroraHUD').hidden=true;
+   document.body.classList.remove('aurora-focus','scope-walk');$('auroraHUD').hidden=true;
+   if(prev.walk)resetScopeMotion();
+   $('scopePowers').hidden=true;
    scopeStand.visible=true;aimScope(0,0);skyV=prev.sky;setCameraMagnify(prev.zoom);
    if(document.activeElement&&$('auroraHUD').contains(document.activeElement))requestAnimationFrame(()=>{if(!view&&$('act').offsetWidth)$('act').focus({preventScroll:true});});
   }
  }
  function closeEnoughToScope(){return travelAllowed()&&!fishSession&&!zen&&Math.hypot(me.x-scopeX,me.z-scopeZ)<scopeRange;}
+ function resetScopeMotion(){
+  jx=jz=0;keys.a=keys.d=keys.arrowleft=keys.arrowright=0;
+  if(jp!==null){try{if(joy.hasPointerCapture(jp))joy.releasePointerCapture(jp);}catch{}jp=null;}
+  knob.style.left=knob.style.top='35px';
+ }
+ function setScopePower(value){
+  if(!view?.walk||![2,4,8].includes(value))return;
+  view.power=value;
+  for(const b of $('scopePowers').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.optic)===value));
+ }
+ for(const b of $('scopePowers').querySelectorAll('button'))b.onclick=()=>setScopePower(Number(b.dataset.optic));
+ function stepScopeWalk(v,ix,dt){
+  const next=T.MathUtils.clamp(v.side+(Math.abs(ix)>.10?ix*4.1*dt:0),-3.05,3.05);
+  const dx=(next-v.side)*v.rightX,dz=(next-v.side)*v.rightZ;
+  if(Math.hypot(dx,dz)>.0001){
+   const x=v.originX+next*v.rightX,z=v.originZ+next*v.rightZ;
+   // Keep within the existing observation approach, off solid objects, on the same walkable level.
+   const block=cols.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.3&&Math.hypot(x-a,z-b)<Math.hypot(me.x-a,me.z-b)-.01);
+   if(!block&&Math.hypot(x-scopeX,z-scopeZ)<scopeRange+1.2){
+    v.side=next;me.x=x;me.z=z;me.ry=Math.atan2(dx,dz);me.moving=1;
+   }
+  }
+  me.sit=0;me.y=me.gy=groundY(me.x,me.z);me.jh=me.jv=me.jumpCount=0;
+ }
  function ridgeView(){
   if(view?.aurora){clearView();return;}
   if(!closeEnoughToScope())return;
   clearView();clearTreeView();
-  view={aurora:true,zoom:cameraMagnify,sky:skyV,pan:0,tilt:0};skyV=0;
+  aimScope(0,0);
+  const norm=Math.hypot(scopeDir.x,scopeDir.z)||1;
+  view={aurora:true,zoom:cameraMagnify,sky:skyV,pan:0,tilt:0,walk:scopeUpgraded,power:4,side:0,originX:me.x,originZ:me.z,rightX:-scopeDir.z/norm,rightZ:scopeDir.x/norm};skyV=0;
   scopeStand.visible=false;document.body.classList.add('aurora-focus');$('auroraHUD').hidden=false;
+  $('scopeHelp').textContent=scopeUpgraded?'드래그: 시야 · 조이스틱 ↔: 옆걸음':'화면을 드래그해 하늘 둘러보기';
+  if(scopeUpgraded){
+   resetScopeMotion();releaseJump();me.sit=0;
+   document.body.classList.add('scope-walk');$('scopePowers').hidden=false;setScopePower(4);
+  }
   $('auroraClose').focus({preventScroll:true});
  }
  $('auroraClose').onclick=clearView;
- addEventListener('keydown',e=>{if(view?.aurora&&e.code==='Escape'){e.preventDefault();clearView();}});
+ addEventListener('keydown',e=>{
+  if(!view?.aurora)return;
+  if(e.code==='Escape'){e.preventDefault();clearView();return;}
+  if(!view.walk||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;
+  const k=e.key.toLowerCase();
+  if(['a','d','arrowleft','arrowright'].includes(k)){e.preventDefault();keys[k]=1;}
+  if(/^[248]$/.test(k)){e.preventDefault();setScopePower(Number(k));}
+ });
+ addEventListener('blur',()=>{if(view?.walk)resetScopeMotion();});
  const scopeRay=new T.Raycaster(),scopePointer=new T.Vector2();
  let scopeTap=null;
  cvEl.addEventListener('pointerdown',e=>{
@@ -5989,10 +6077,13 @@ const villageWorld=(()=>{
  function showAurora(cam,v){
   aimScope(v.pan,v.tilt);
   scopeEye.set(0,-1.65,0);scopeTube.localToWorld(scopeEye);
+  if(v.walk){scopeEye.x+=v.side*v.rightX;scopeEye.z+=v.side*v.rightZ;}
   cam.position.copy(scopeEye);
   cam.lookAt(scopeLook.copy(scopeEye).add(scopeDir));
   // Fixed optics. Compensate for the circular mask on different screen shapes, not user zoom.
-  const optics=.34+1.52*Math.min(.89,innerWidth/innerHeight);
+  const baseOptics=.34+1.52*Math.min(.89,innerWidth/innerHeight);
+  // The original framing serves as 2x; projection zoom scales real 3D geometry, not the canvas.
+  const optics=baseOptics*(v.walk?v.power/2:1);
   if(Math.abs(cam.zoom-optics)>.001){cam.zoom=optics;cam.updateProjectionMatrix();}
  }
  function travel(id){
@@ -6100,11 +6191,11 @@ const villageWorld=(()=>{
   if(!winterLights)for(const c of forestChunks)c.chunk.visible=Math.hypot(c.x-me.x,c.z-me.z)<290;
 
   if(Math.hypot(me.x-137,me.z-82)<115)drawFilm(filmTime());
-  if(view&&(me.moving||inside!==null||attraction||liftRide||me.ride||me.iceRide||(me.jh||0)>.10))clearView();
+  if(view&&((me.moving&&!view.walk)||inside!==null||attraction||liftRide||me.ride||me.iceRide||(me.jh||0)>.10))clearView();
   const here=inside!==null?'오두막':districts.reduce((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)<Math.hypot(a.x-me.x,a.z-me.z)?b:a,districts[0]).name;
   if(here!==lastStamp){lastStamp=here;$('worldOpen').textContent='🗺 '+here;}
  }
- return {range,actions,step,clearView,openWorldMap,showAurora,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
+ return {range,actions,step,clearView,openWorldMap,showAurora,stepScopeWalk,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
 })();
 
 const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7,l:'🏠 '+h[3]+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
@@ -6336,6 +6427,22 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
 b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=1.2+Math.sin(t*16)*.5;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3)b.rotation.z=Math.sin(t*30)*.12}
 g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 const cabinLook31=new T.Vector3();
+function drawSharedWalkCamera(){
+ const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
+ if(cpp<0){
+ const reach=Math.max(6,cd*Math.cos(cpp*.39)),x=me.x+Math.sin(cy)*reach,z=me.z+Math.cos(cy)*reach;
+ const h=Math.max(groundY(x,z)+1.18,viewY+2.4+Math.sin(cpp)*Math.min(cd,11));
+ cam.position.set(x,h,z);
+ const horiz=reach+4.4,up=Math.tan(-cpp)*horiz;
+ cam.lookAt(me.x-Math.sin(cy)*4.4,Math.max(h+.1,viewY+2.5)+up,me.z-Math.cos(cy)*4.4);
+ }else{
+ const wide=Math.max(0,Math.min(1,(cd-20)/10)),lead=4.8*(1-wide);
+ cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,viewY+Math.sin(cpp)*cd+2.4+.6*wide,me.z+Math.cos(cy)*Math.cos(cpp)*cd);
+ const v=cameraCloseup(),aim=lead*(1-v);
+ cam.lookAt(me.x-Math.sin(cy)*aim,T.MathUtils.lerp(viewY+2.5+wide*(4.5+cd*.25),me.y+1.9,v),me.z-Math.cos(cy)*aim);
+ }
+}
+
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if($('intro').style.display!=='none'){
  if(pvR)drawLineup();
@@ -6393,6 +6500,7 @@ else if(me.iceRide){
  if(R.v>8){R.trail-=dt;if(R.trail<=0){R.trail=R.v>18?.03:.06;puff(me.x-Math.sin(R.heading)*2.4+rnd(-.5,.5),.5,me.z-Math.cos(R.heading)*2.4+rnd(-.5,.5),rnd(-1,1),rnd(.5,2),rnd(-1,1),.7,R.v>18?rnd(2,3.4):rnd(1,2),0xffffff,0);}}
 }
 else if(ledgeFlight){stepLedgeFlight(dt,ix,iz);}
+else if(villageWorld.aurora?.walk){villageWorld.stepScopeWalk(villageWorld.aurora,ix,dt);}
 else{
 let spiralStep=null;
 if(il>.08){
@@ -6438,8 +6546,9 @@ smokes.forEach(s=>{if(Math.random()<.06)puff(s.x,s.y,s.z,rnd(.4,1),rnd(1.5,2.5),
 pool.forEach(p=>{if(!p.on)return;p.l-=dt;if(p.l<=0){p.on=0;p.m.visible=false;return}const k=p.l/p.L;p.m.position.x+=p.v[0]*dt;p.m.position.y+=p.v[1]*dt;p.m.position.z+=p.v[2]*dt;p.m.scale.setScalar(p.s*(p.m.material.blending===T.AdditiveBlending?k:2-k));p.m.material.opacity=.5*k});
 for(let i=flo.length-1;i>=0;i--){const f=flo[i];f.l-=dt;f.s.position.y+=dt*2.2;f.s.material.opacity=Math.min(1,f.l);if(f.l<=0){scene.remove(f.s);flo.splice(i,1)}}
 if(treeView&&(inside!==null||attraction||liftRide||me.ride))clearTreeView();
-const activityMode=activityView.mode();activityView.sync(activityMode);
-if(activityMode){activityView.draw(activityMode,dt);}else if(treeView){
+const activityMode=useRideDrag?'':activityView.mode();activityView.sync(activityMode);
+const rideCameraMode=dragRideMode();rideDrag.sync(rideCameraMode);
+if(useWalkCameraForActivity()){drawSharedWalkCamera();}else if(rideCameraMode){rideDrag.pose({mode:rideCameraMode,cam,me,players,groundY,campX,campZ});}else if(activityMode){activityView.draw(activityMode,dt);}else if(treeView){
  const d=cam.aspect<.75?96:98,a=.37;
  cam.position.set(Math.sin(a)*d,24,Math.cos(a)*d);cam.lookAt(0,39,0);
 }else if(inside!==null){
@@ -6467,21 +6576,10 @@ if(activityMode){activityView.draw(activityMode,dt);}else if(treeView){
  const reach=d*Math.cos(p*.64);
  cam.position.set(me.x+Math.sin(yaw)*reach,me.gy+4.4+Math.sin(p)*d*.42+Math.min(1.2,(me.jh||0)*.32),me.z+Math.cos(yaw)*reach);
  cam.lookAt(me.x,me.y+1.8+Math.max(0,-p)*6.7,me.z);
-}else{const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
- if(!skyV&&inside===null&&!attraction&&cpp<0){
- const reach=Math.max(6,cd*Math.cos(cpp*.39)),x=me.x+Math.sin(cy)*reach,z=me.z+Math.cos(cy)*reach;
- const h=Math.max(groundY(x,z)+1.18,viewY+2.4+Math.sin(cpp)*Math.min(cd,11));
- cam.position.set(x,h,z);
- const horiz=reach+4.4,up=Math.tan(-cpp)*horiz;
- cam.lookAt(me.x-Math.sin(cy)*4.4,Math.max(h+.1,viewY+2.5)+up,me.z-Math.cos(cy)*4.4);
- }else if(!skyV&&inside===null&&!attraction&&!liftRide){
- const wide=Math.max(0,Math.min(1,(cd-20)/10)),lead=4.8*(1-wide);
- cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,viewY+Math.sin(cpp)*cd+2.4+.6*wide,me.z+Math.cos(cy)*Math.cos(cpp)*cd);
- const v=cameraCloseup(),aim=lead*(1-v);
- cam.lookAt(me.x-Math.sin(cy)*aim,T.MathUtils.lerp(viewY+2.5+wide*(4.5+cd*.25),me.y+1.9,v),me.z-Math.cos(cy)*aim);
- }else{
+}else if(!skyV&&inside===null&&!attraction&&!liftRide){drawSharedWalkCamera();}
+else{const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
  cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,viewY+Math.sin(cpp)*cd+3,me.z+Math.cos(cy)*Math.cos(cpp)*cd);cam.lookAt(me.x,viewY+(skyV?2:inside!==null?4:7+cd*.25),me.z);
- }}
+}
 const age=now-landImpactAt;
 if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!activityMode){
  cam.position.y-=landImpactPower*Math.sin(age*.033)*Math.pow(1-age/230,2);
