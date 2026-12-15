@@ -1,11 +1,13 @@
+import {makeHollyBoy} from './holly-boy.mjs?v=pair2';
+import {makeHollyGirl} from './holly-star.mjs?v=holly1';
 import {makeWardrobe} from './winter-wardrobe.mjs?v=winter-1';
 
 // Public character numbers are shared by saved profiles, multiplayer and the wardrobe.
 const FAWN = 1, SNOW = 2, RIBBON = 3;
 const headHeight=[2.029,2.093,2.565,2.025];
-const grips=[[.159,-.478,.052],[.207,-.492,.05],[.79,.341,.077],[.159,-.478,.052]];
+const grips=[[.214,-.352,.107],[.207,-.492,.05],[.79,.341,.077],[.244,-.338,.11]];
 const fits = [
-  {ny:1.33,rx:.47,rz:.45,drop:.43,h:2.50,hr:.73,hz:.94,back:-.49,by:1.12,shoulder:.49},
+  {ny:1.33,rx:.47,rz:.45,drop:.43,h:2.51,hr:.71,hz:.96,back:-.56,by:1.12,shoulder:.49},
   {ny:1.44,rx:.47,rz:.45,drop:.46,h:2.54,hr:.59,hz:.91,back:-.47,by:1.19,shoulder:.46},
   {ny:2.00,rx:.64,rz:.59,drop:.57,h:2.98,hr:.66,hz:.95,back:-.78,by:1.80,shoulder:.78},
   {ny:1.32,rx:.48,rz:.46,drop:.44,h:2.51,hr:.71,hz:.96,back:-.72,by:1.13,shoulder:.49}
@@ -466,12 +468,13 @@ export function makeVillageCast(T,ctex){
   function master(kind){
     const root=new T.Group(),body=joint(root,'body');
     const head=joint(body,'head',0,headHeight[kind],kind===FAWN?.087:.009);
-    face(head,kind);
+    if(kind===0)makeHollyBoy(T,ctex,body,head,joint,faces);
+    else if(kind===RIBBON)makeHollyGirl(T,ctex,body,head,joint,faces);
+    else face(head,kind);
     if(kind===FAWN)fawn(body,head);
     else if(kind===SNOW)snowfolk(body,head);
-    else{
-      const girl=kind===RIBBON;
-      hair(head,girl);santaHat(head,girl);jacket(body,girl);
+    else if(kind!==RIBBON&&kind!==0){
+      hair(head,false);santaHat(head,false);jacket(body,false);
     }
     finish();
     for(const [name,w,h] of [['shadow',2.43,2.16],['cast',3.24,1.59]]){

@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="./install/storybook-192.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-winter-wardrobe-1">
+<meta name="snow-village-build" content="snow-village-holly-pair-2">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -607,7 +607,7 @@ const cozyVillage=new URLSearchParams(location.search).get('look')!=='before';
 const scopeUpgraded=new URLSearchParams(location.search).get('scope')!=='before';
 const homeModule=import('./village-homes.mjs?v=69').catch(e=>{console.warn('Cabin decorations unavailable',e);return null});
 const effectsModule=cozyVillage?import('./winter-lights.mjs?v=69').catch(e=>{console.warn('Winter lights unavailable',e);return null}):null;
-const avatarModule=await import('./snow-village-avatars.mjs?v=winter-wardrobe-1').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
+const avatarModule=await import('./snow-village-avatars.mjs?v=holly-pair-2').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
 const FB_URL='https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 // Firebase public web configuration; authentication and database share the default app.
 const FB_CONFIG={apiKey:'AIzaSyAsj31YfzS-MixET_VtHIRY-EFnwxajG6E',authDomain:'healing-pet-ranking.firebaseapp.com',databaseURL:FB_URL,projectId:'healing-pet-ranking',appId:'1:786120340332:web:6a87d4c37ed9d5c32ef949'};
