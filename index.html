@@ -637,6 +637,85 @@ function showWebGLFallback(){
 let ren;try{ren=new T.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:true})}catch(e){showWebGLFallback();return}
 ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.5,1500);
+// Keep the player camera's pose unchanged. Dither only scenery fragments
+// in the camera-to-avatar corridor, never turn an entire tree batch off.
+const passageVeil=(()=>{
+ const eye={value:new T.Vector3()},axis={value:new T.Vector3()},span={value:0};
+ const materials=new WeakMap();
+ const vertex=`
+ varying vec3 svPassageWorld;
+ `;
+ const position=`
+ vec4 svPassagePoint=vec4(transformed,1.0);
+ #ifdef USE_INSTANCING
+  svPassagePoint=instanceMatrix*svPassagePoint;
+ #endif
+ svPassageWorld=(modelMatrix*svPassagePoint).xyz;
+ `;
+ const fragment=`
+ varying vec3 svPassageWorld;
+ uniform vec3 svPassageEye;
+ uniform vec3 svPassageAxis;
+ uniform float svPassageSpan;
+ float svBayer2(vec2 p) {
+   return p.x < 1.0 ? (p.y < 1.0 ? 0.0 : 3.0) : (p.y < 1.0 ? 2.0 : 1.0);
+ }
+ float svCoverageThreshold(vec2 pixel) {
+   vec2 whole=floor(pixel);
+   return (4.0*svBayer2(mod(whole, 2.0))+svBayer2(mod(floor(whole*0.5),2.0))+0.5)/16.0;
+ }
+ `;
+ const coverage=`
+ if (svPassageSpan > 0.0) {
+   vec3 sight=svPassageWorld-svPassageEye;
+   float along=dot(sight,svPassageAxis);
+   if (along>0.15 && along<svPassageSpan+0.18) {
+     float t=clamp(along/svPassageSpan,0.0,1.0);
+     float outside=length(sight-svPassageAxis*along);
+     float inner=mix(2.85,1.95,t);
+     float edge=mix(4.05,2.85,t);
+     // Opaque scenery keeps depth writes. Screen-space coverage avoids sorting
+     // artifacts between snow, needles and rail geometry on mobile WebGL.
+     float cut=(1.0-smoothstep(inner,edge,outside))
+        * smoothstep(0.15,0.49,along)
+        * (1.0-smoothstep(svPassageSpan-0.33,svPassageSpan+0.18,along));
+     if (cut > svCoverageThreshold(gl_FragCoord.xy)) discard;
+   }
+ }
+ `;
+ function patch(original){
+  if(!original||original.transparent||original.isShaderMaterial||original.isSpriteMaterial||
+   !(original.isMeshBasicMaterial||original.isMeshLambertMaterial||original.isMeshPhongMaterial||original.isMeshStandardMaterial))return original;
+  if(materials.has(original))return materials.get(original);
+  const m=original.clone(),before=original.onBeforeCompile;
+  m.onBeforeCompile=function(shader,renderer){
+   before.call(this,shader,renderer);
+   shader.uniforms.svPassageEye=eye;shader.uniforms.svPassageAxis=axis;shader.uniforms.svPassageSpan=span;
+   shader.vertexShader=vertex+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+position);
+   shader.fragmentShader=fragment+shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n'+coverage);
+  };
+  m.customProgramCacheKey=()=>original.customProgramCacheKey()+'|sv-passage-veil-1';
+  materials.set(original,m);materials.set(m,m);
+  return m;
+ }
+ function tag(root){
+  root.traverse(o=>{
+   if(!o.isMesh)return;
+   if(Array.isArray(o.material))o.material=o.material.map(patch);
+   else o.material=patch(o.material);
+  });
+ }
+ function aim(active,me){
+  if(!active){span.value=0;return;}
+  eye.value.copy(cam.position);
+  axis.value.set(me.x,me.y+1.88,me.z).sub(eye.value);
+  span.value=axis.value.length();
+  if(span.value<.8){span.value=0;return;}
+  axis.value.multiplyScalar(1/span.value);
+ }
+ return {tag,aim};
+})();
+
 const twilight=await effectsModule,homes=await homeModule;
 scene.fog=new T.FogExp2(twilight?0x9389bf:0x8e93aa,twilight?.0051:.00262);
 const mat=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o)),mb=(c,o)=>new T.MeshBasicMaterial(Object.assign({color:c},o));
@@ -645,9 +724,32 @@ const ctex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height
 const glow=ctex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)});
 const gl=(col,s,o=1)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glow,color:col,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending}));m.scale.set(s,s,1);return m};
 const tsp=(txt,o={})=>{const w=o.w||256,h=o.h||64,t=ctex(w,h,(x)=>{if(o.bg){x.fillStyle=o.bg;x.beginPath();x.roundRect(4,4,w-8,h-8,h/2-6);x.fill()}x.font=o.f||'bold 30px sans-serif';x.fillStyle=o.c||'#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2)});const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(o.sx||6,(o.sx||6)*h/w,1);return s};
-const signs24=[];
-function signTag(txt,o={}){
- const min=o.min||31,W=Math.max(260,Math.min(896,Math.ceil(Array.from(txt).length*59+82))),H=104;
+const signs24=[],roadPlaques=[];
+const roadLabelPoint=new T.Vector3(),roadNpcPoint=new T.Vector3(),roadDelta=new T.Vector3(),roadAcross=new T.Vector3(),roadUp=new T.Vector3();
+function roadPlaqueOverlapsNickname(nick){
+ if(!nick||!roadPlaques.length)return false;
+ nick.getWorldPosition(roadNpcPoint);roadLabelPoint.copy(roadNpcPoint).project(cam);
+ roadAcross.set(1,0,0).applyQuaternion(cam.quaternion);
+ roadUp.set(0,1,0).applyQuaternion(cam.quaternion);
+ const halfX=Math.abs(roadDelta.copy(roadNpcPoint).addScaledVector(roadAcross,nick.scale.x*.50).project(cam).x-roadLabelPoint.x);
+ const halfY=Math.abs(roadDelta.copy(roadNpcPoint).addScaledVector(roadUp,nick.scale.y*.50).project(cam).y-roadLabelPoint.y);
+ for(const {g,w,h} of roadPlaques){
+  if(cam.position.distanceToSquared(g.position)>32*32||Math.hypot(me.x-g.position.x,me.z-g.position.z)>15)continue;
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity,front=true;
+  for(const a of [-1,1])for(const b of [-1,1]){
+   roadDelta.set(a*w*.50,2.83+b*h*.50,0);
+   g.localToWorld(roadDelta).project(cam);
+   if(roadDelta.z < -1 || roadDelta.z > 1){front=false;continue;}
+   x1=Math.min(x1,roadDelta.x);x2=Math.max(x2,roadDelta.x);
+   y1=Math.min(y1,roadDelta.y);y2=Math.max(y2,roadDelta.y);
+  }
+  if(front&&x1<=roadLabelPoint.x+halfX+.005&&x2>=roadLabelPoint.x-halfX-.005&&
+     y1<=roadLabelPoint.y+halfY+.006&&y2>=roadLabelPoint.y-halfY-.006)return true;
+ }
+ return false;
+}
+function signPlaqueTexture(txt,o={}){
+ const W=Math.max(260,Math.min(896,Math.ceil(Array.from(txt).length*59+82))),H=104;
  const map=ctex(W,H,g=>{
   const plaque=g.createLinearGradient(0,0,0,H);
   plaque.addColorStop(0,'#5d4053');plaque.addColorStop(.48,'#432d44');plaque.addColorStop(1,'#2d233d');
@@ -657,6 +759,11 @@ function signTag(txt,o={}){
   g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#10192b';g.fillStyle='#fff6e2';
   g.strokeText(txt,W/2,H/2+3,W-32);g.fillText(txt,W/2,H/2+3,W-32);
  });
+ map.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());
+ return {map,W,H};
+}
+function signTag(txt,o={}){
+ const min=o.min||31,{map,W,H}=signPlaqueTexture(txt,o);
  const tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false}));
  tag.userData.signText=txt;tag.renderOrder=5;tag.scale.set(6*(W/H),6,1);
  signs24.push({tag,ratio:W/H,min,reach:o.reach||80,h:o.h||1.6,near:o.near||0,priority:o.priority||1,at:null});return tag;
@@ -1272,12 +1379,10 @@ const spiralWish=(()=>{
   if(w.treeV!==1||![w.y,w.a,w.r].every(Number.isFinite)||w.y<1.2||w.y>peak+.02||Math.abs(w.a)>Math.PI+.001||w.r<2.5||w.r>27)return null;
   const x=Math.cos(w.a)*w.r,z=Math.sin(w.a)*w.r,p=surface(x,z,w.y);
   if(!p||Math.abs(p.y-w.y)>.085)return null;
-  const offset=((h%7)-3)*.041;
-  if(p.deck){let a=Math.atan2(z-deck.z,x-deck.x)+offset;
-   if(Math.hypot(x-deck.x,z-deck.z)<.4)a=tip.a;
-   return {x:deck.x+Math.cos(a)*(deck.r+.12),z:deck.z+Math.sin(a)*(deck.r+.12),y:p.y,top:true};}
-  const a=w.a+offset*.11,r=p.r+half+.16;
-  return {x:r*Math.cos(a),z:r*Math.sin(a),y:p.y,top:false};
+  const offset=((h%9)-4)*.023;
+  const a=(p.deck&&w.r<.4?tip.a:w.a)+offset;
+  const y=T.MathUtils.clamp(p.y+1.55+((h>>>7)%5-2)*.19,7.1,70.45);
+  return wishBranchPoint(y,a,!!p.deck);
  }
  return {sample,surface,fields,anchor,routeYaw,move,lowerTurn,jumpLanding,start,end,apron,half,peak,deck};
 })();
@@ -1380,7 +1485,7 @@ const rampView=(()=>{
  const stop=tsp('🌟 별 전망대',{w:640,h:100,sx:4.7,c:'#fff1cc',bg:'#654733'});
  stop.position.set(d.x,d.y+5.15,d.z);g.add(stop);
  // Keep selective camera probes independent of the hundreds of rail instances.
- return {arch,marker,stop,solids:g.children.filter(o=>o.isMesh&&!o.isInstancedMesh)};
+ passageVeil.tag(g);return {arch,marker,stop};
 })();
 
 const gcols=[0xb45066,0x458775,0xd5a664,0xa18aa9];
@@ -1405,16 +1510,47 @@ for(let i=0;i<6;i++){
  add(g,new T.ConeGeometry(.43,.33,4),mat(0x6c574a),0,1.83,0).rotation.y=PI/4;
  const l=gl(0xffbf87,2.4,.40);l.position.y=1.46;g.add(l);
 }
-const orn=new Map(), wishCards=new Map();
-function wishCard(w,h){if(wishCards.has(w.id))return;const tx=ctex(768,320,(g,W,H)=>{g.fillStyle='#fff4df';g.beginPath();g.roundRect(8,8,W-16,H-16,28);g.fill();g.strokeStyle='#c89156';g.lineWidth=7;g.stroke();g.textAlign='center';g.fillStyle='#8a4e37';g.font='bold 32px sans-serif';g.fillText('✦ '+String(w.n||'눈송이').slice(0,8)+'의 소원 ✦',W/2,55);g.font='36px sans-serif';g.fillStyle='#49342e';const chars=Array.from(String(w.t||'').slice(0,40));for(let i=0;i<chars.length;i+=15)g.fillText(chars.slice(i,i+15).join(''),W/2,112+Math.floor(i/15)*54);});const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));const a=(h%360)*PI/180;const rr=17+(h%3)*2;s.position.set(Math.cos(a)*rr,3.7+((h>>>9)%3)*2.5,Math.sin(a)*rr);s.scale.set(8.5,3.54,1);
- const placed=spiralWish.anchor(w,h);
- if(placed){s.position.set(placed.x,placed.y+1.98,placed.z);s.scale.set(4.05,1.70,1);}
+function wishBranchPoint(y,a,top=false){
+ const localY=y/tree.scale.y;
+ const topSnow=2.35*Math.sqrt(Math.max(0,1-((localY-37.65)/2.30)**2));
+ const shell=Math.max(.86,treeSurface(localY,a),topSnow)*tree.scale.x;
+ const rx=Math.cos(a),rz=Math.sin(a),radius=shell+.44;
+ return {x:rx*radius,y,z:rz*radius,rx,rz,shell,top};
+}
+const orn=new Map(), wishCards=new Map(), wishCordMat=new T.LineBasicMaterial({color:0xecc387});
+function wishCard(w,place){
+ const move=s=>s.position.set(place.x+place.rx*.36,place.y+1.21,place.z+place.rz*.36);
+ const existing=wishCards.get(w.id);if(existing){move(existing);return;}
+ const tx=ctex(768,320,(g,W,H)=>{g.fillStyle='#fff4df';g.beginPath();g.roundRect(8,8,W-16,H-16,28);g.fill();g.strokeStyle='#c89156';g.lineWidth=7;g.stroke();g.textAlign='center';g.fillStyle='#8a4e37';g.font='bold 32px sans-serif';g.fillText('✦ '+String(w.n||'눈송이').slice(0,8)+'의 소원 ✦',W/2,55);g.font='36px sans-serif';g.fillStyle='#49342e';const chars=Array.from(String(w.t||'').slice(0,40));for(let i=0;i<chars.length;i+=15)g.fillText(chars.slice(i,i+15).join(''),W/2,112+Math.floor(i/15)*54);});const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));move(s);s.scale.set(4.2,1.75,1);
  scene.add(s);wishCards.set(w.id,s);if(wishCards.size>60){const [id,old]=wishCards.entries().next().value;scene.remove(old);old.material.map.dispose();old.material.dispose();wishCards.delete(id)}}
-function ornament(w){let h=0;for(const ch of w.id)h=(h*31+ch.charCodeAt(0))>>>0;wishCard(w,h);const placed=spiralWish.anchor(w,h),p=placed?
- [placed.x/tree.scale.x,(placed.y+1.02)/tree.scale.y,placed.z/tree.scale.z]:
- onTree(Math.min(5,(h%4)+Math.floor((w.l|0)/2)),.12+((h>>3)%60)/100,((h>>7)%360)*PI/180,1.05);if(orn.has(w.id)){orn.get(w.id).position.set(...p);return}let m;const d=w.d|0;
-if(d===0)m=new T.Mesh(new T.OctahedronGeometry(.8),mb(0xffe27a));else if(d===2){m=new T.Mesh(new T.IcosahedronGeometry(.7,0),mb(0xff6aa8));m.scale.set(1.1,1,.7)}else if(d===3)m=new T.Mesh(new T.ConeGeometry(.65,1,10),mb(0xffcf5a));else m=new T.Mesh(new T.SphereGeometry(.65,12,10),new T.MeshPhongMaterial({color:bc[h%5],shininess:100,emissive:0x331100}));
-m.position.set(...p);if(placed)m.scale.multiplyScalar(.54);tree.add(m);orn.set(w.id,m)}
+function ornament(w){
+ let h=0;for(const ch of w.id)h=(h*31+ch.charCodeAt(0))>>>0;
+ const bridge=spiralWish.anchor(w,h);
+ const plain=onTree(Math.min(5,(h%4)+Math.floor((w.l|0)/2)),.12+((h>>3)%60)/100,((h>>7)%360)*PI/180,0);
+ const place=bridge||wishBranchPoint(plain[1]*tree.scale.y,Math.atan2(plain[2],plain[0]));
+ wishCard(w,place);
+ function move(m){
+  m.position.set(place.x/tree.scale.x,place.y/tree.scale.y,place.z/tree.scale.z);
+  const cord=m.userData.wishCord;
+  const p=cord.geometry.attributes.position;
+  p.setXYZ(1,-place.rx*.7/tree.scale.x,.62/tree.scale.y,-place.rz*.7/tree.scale.z);
+  p.needsUpdate=true;cord.geometry.computeBoundingSphere();
+ }
+ if(orn.has(w.id)){move(orn.get(w.id));return;}
+ let m;const d=w.d|0;
+ if(d===0)m=new T.Mesh(new T.OctahedronGeometry(.8),mb(0xffe27a));
+ else if(d===2){m=new T.Mesh(new T.IcosahedronGeometry(.7,0),mb(0xff6aa8));m.scale.set(1.1,1,.7)}
+ else if(d===3)m=new T.Mesh(new T.ConeGeometry(.65,1,10),mb(0xffcf5a));
+ else m=new T.Mesh(new T.SphereGeometry(.65,12,10),new T.MeshPhongMaterial({color:bc[h%5],shininess:100,emissive:0x331100}));
+ const lineGeo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,0,0],3));
+ const cord=new T.Line(lineGeo,wishCordMat);
+ m.scale.multiplyScalar(bridge?.59:.70);
+ // The short cord points from the ornament toward the visible tree shell.
+ // Cancel the ornament's scale so it ends on the same shell for all styles.
+ cord.scale.set(1/m.scale.x,1/m.scale.y,1/m.scale.z);
+ m.add(cord);m.userData.wishCord=cord;
+ move(m);tree.add(m);orn.set(w.id,m);
+}
 // Forest companions to the plaza tree: softly scalloped fabric, frosted shoulders.
 const forestBounds=[];
 const knitFirs31=(()=>{
@@ -1458,7 +1594,7 @@ const knitFirs31=(()=>{
    }
   }
   for(const m of [wood,body,cap])m.frustumCulled=false;
-  g.add(wood,body,cap);winterLights?.cacheVolume(g);return g;
+  g.add(wood,body,cap);passageVeil.tag(g);winterLights?.cacheVolume(g);return g;
  }
  function individual(x,z,s,y=0){const g=batch([[x,z,s,y]]);scene.add(g);return g;}
  return {batch,individual};
@@ -1927,6 +2063,7 @@ function cabin(x,z,ry,name,lamp,idx){
   const p=g.localToWorld(new T.Vector3(side*3.73,0,7.29));
   nightAir.light(p.x,p.z,{r:cozyVillage?6.6:5.6,s:lamp?.37:.28,color:cozyVillage?0xffc49a:0xffb77c,h:4.55,ratio:.79,ry:ry});
  }
+ passageVeil.tag(g);
  smokes.push(new T.Vector3(x+Math.cos(ry)*4-Math.sin(ry)*1.5,14,z-Math.sin(ry)*4-Math.cos(ry)*1.5));cols.push([x,z,9]);
 }
 houseDefs.forEach((h,i)=>cabin(...h,i===0||i===2,i));
@@ -3633,7 +3770,7 @@ $('wgo').onclick=()=>{const t=$('wi').value.trim().slice(0,40);if(!t)return;$('w
  const w={t:t,d:dsel,n:me.n||'',l:0,ts:Date.now(),...pos};const place=spiralWish.anchor(w);
  const loc=()=>{localW.unshift(Object.assign({id:'l'+Date.now()+friendToken(3)},w)); localW=localW.slice(0,30);
  try{localStorage.setItem('sv_local_wishes',JSON.stringify(localW))}catch(e){}try{ornament(localW[0])}catch(e){}rw();};
- const message=place?.top?'🌟 트리 꼭대기에 소원이 달렸어요!':place?'✨ 이 높이에 소원이 달렸어요!':'✨ 소원이 트리에 달렸어요';
+ const message=place?.top?'🌟 트리 꼭대기에 소원이 달렸어요!':place?'✨ 이 높이의 트리에 소원이 달렸어요!':'✨ 소원이 트리에 달렸어요';
  if(fdb&&joined&&connected){try{
   const ref=roomRef().child('wishes').push();
   ref.set(w).then(()=>{ornament({...w,id:ref.key});toast(message);},()=>{loc();toast('✨ 소원이 이 기기에 저장됐어요');});
@@ -5814,9 +5951,23 @@ const villageWorld=(()=>{
   const p=g.localToWorld(new T.Vector3(x,0,z));nightAir.light(p.x,p.z,{r:5.7*v,s:.28,h:3.1*v,color:0xffc382});
  }
  function sign(x,z,text,ry=0){
-  const g=grp(x,z);g.rotation.y=ry;box(g,beam,-1.4,1.69,0,.20,3.36,.20);box(g,beam,1.4,1.69,0,.20,3.36,.20);
-  box(g,signMat,0,2.83,0,4.8,1.10,.29);blob(g,softSnow,-.12,3.45,0,2.45,.18,.28);
-  const label=signTag(text,{reach:92,h:1.57,priority:1.14});label.position.set(0,2.88,.23);g.add(label);
+  const g=grp(x,z);g.rotation.y=ry;g.name='road-sign:'+text;
+  // The lettering belongs to the wood, not the camera-facing world labels.
+  // Give each side a proper outward-facing plate so the board cannot cut through the letters.
+  const front=signPlaqueTexture(text);
+  const backText=text.replace(/[←→]/g,a=>a==='→'?'←':'→');
+  const back=backText===text?front:signPlaqueTexture(backText);
+  const width=T.MathUtils.clamp(front.W/front.H*1.20,5.20,8.30),height=1.35,depth=.29;
+  for(const side of [-1,1])box(g,beam,side*width*.28,1.69,0,.20,3.36,.20);
+  box(g,signMat,0,2.83,0,width,height,depth);
+  blob(g,softSnow,-.10,3.57,0,width*.485,.16,.24);
+  const faceGeo=new T.PlaneGeometry(width-.13,height-.11);
+  for(const side of [1,-1]){
+   const plaque=side===1?front:back;
+   const face=add(g,faceGeo,mb(0xffffff,{map:plaque.map,alphaTest:.42}),0,2.83,side*(depth*.5+.012));
+   face.rotation.y=side===1?0:PI;face.name=side===1?'road-sign-front':'road-sign-back';face.userData.signText=side===1?text:backText;
+  }
+  passageVeil.tag(g);roadPlaques.push({g,w:width,h:height});
  }
  roads.forEach((path,id)=>{
   const N=Math.max(22,Math.round(path.getLength()/2)),pos=[],uv=[],ind=[];
@@ -6544,73 +6695,14 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
  }
 b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=1.2+Math.sin(t*16)*.5;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3)b.rotation.z=Math.sin(t*30)*.12}
 g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
-// Shorten the camera arm before a wall, a fir or the underside of a turn.
-// Use local cabin coordinates and simple fir volumes, not the whole scene graph.
-const followView=(()=>{
- const eye=new T.Vector3(),aim=new T.Vector3(),dir=new T.Vector3(),local=new T.Vector3(),localDir=new T.Vector3(),hit=new T.Vector3();
- const ray=new T.Ray(local,localDir),probe=new T.Raycaster(),hits=[];
- const body=new T.Box3(new T.Vector3(-8.45,-1,-6.45),new T.Vector3(8.45,12.9,6.45));
- const porch=new T.Box3(new T.Vector3(-3.65,-1,5.5),new T.Vector3(3.65,7.6,9.04));
- const fir=new T.Box3(),crown=new T.Sphere();
- let arm=Infinity;
- return function(dt,active,onTree){
-  const a=rampView.arch.position;
-  const atGate=active&&me.gy<8&&Math.hypot(me.x-a.x,me.z-a.z)<12;
-  rampView.marker.visible=!atGate;
-  rampView.arch.visible=!atGate||((cam.position.x-a.x)*(me.x-a.x)+(cam.position.z-a.z)*(me.z-a.z)>0&&cam.position.distanceToSquared(a)>52);
-  rampView.stop.visible=!(active&&me.gy>61);
-  if(!active){arm=Infinity;return;}
-  aim.set(me.x,me.y+1.85,me.z);
-  dir.subVectors(cam.position,aim);
-  const full=dir.length(),rad=Math.hypot(me.x,me.z);
-  if(full<1)return;
-  dir.normalize();
-  let reach=full;
-  if(me.y<22){
-   for(const p of porches){
-    const x=me.x-p.x,z=me.z-p.z;
-    if(x*x+z*z>(full+15)**2)continue;
-    local.set(p.c*x-p.s*z,aim.y,p.s*x+p.c*z);
-    localDir.set(p.c*dir.x-p.s*dir.z,dir.y,p.s*dir.x+p.c*dir.z);
-    if(local.z>7&&local.z<21&&Math.abs(local.x)<7){
-     reach=Math.min(reach,(cam.aspect<.8?14.5:12.6)+Math.max(0,local.z-14));
-    }
-    for(const box of [body,porch]){
-     if(ray.intersectBox(box,hit))reach=Math.min(reach,local.distanceTo(hit)-.75);
-    }
-   }
-   local.copy(aim);localDir.copy(dir);
-   for(const [x,z,s] of forestBounds){
-    if(Math.abs(x-me.x)>reach+9||Math.abs(z-me.z)>reach+9)continue;
-    for(let layer=0;layer<2;layer++){
-     const r=(layer?2.38:3.85)*s+.45;
-     fir.min.set(x-r,layer?6.5*s:0,z-r);fir.max.set(x+r,(layer?12:6.5)*s,z+r);
-     if(!fir.containsPoint(local)&&ray.intersectBox(fir,hit))reach=Math.min(reach,local.distanceTo(hit)-.7);
-    }
-   }
-  }
-  // A player on foot can walk underneath the first turn. Only test its surface and beams.
-  if(!onTree&&rad<28+full&&rad>20-full&&me.y<7){
-   hits.length=0;probe.set(aim,dir);probe.near=.6;probe.far=reach+.6;
-   probe.intersectObjects(rampView.solids,false,hits);
-   if(hits.length)reach=Math.min(reach,hits[0].distance-.65);
-  }
-  if(onTree?.deck){
-   local.copy(aim);localDir.copy(dir);
-   crown.center.set(0,72,0);crown.radius=4.15;
-   if(ray.intersectSphere(crown,hit))reach=Math.min(reach,local.distanceTo(hit)-.6);
-  }
-  // Move in immediately and ease back out. Very close walls give a raised view.
-  arm=Math.max(.7,Math.min(reach,arm+dt*12));
-  if(arm<full-.001){
-   const weight=1-T.MathUtils.smoothstep(arm/full,.55,1);
-   cam.getWorldDirection(eye).multiplyScalar(full).add(cam.position).lerp(aim,weight);
-   cam.position.copy(aim).addScaledVector(dir,arm);
-   if(arm<6)cam.position.y=Math.max(cam.position.y,aim.y+Math.sqrt(36-arm*arm));
-   cam.lookAt(eye);
-  }
- };
-})();
+// Only scenery may react to occlusion; this hook never changes the camera.
+function followView(_dt,active,onTree){
+ const arch=rampView.arch.position;
+ const atGate=active&&me.gy<8&&Math.hypot(me.x-arch.x,me.z-arch.z)<12;
+ rampView.marker.visible=!atGate;
+ rampView.stop.visible=!(active&&me.gy>61);
+ passageVeil.aim(active,me);
+}
 
 // Foreground wish notes stay readable alongside the path, clear of the avatar.
 const cardCenter=new T.Vector3(),cardAt=new T.Vector3(),visibleNotes=[];
@@ -6716,6 +6808,7 @@ const talk=(()=>{
  }
  return {step};
 })();
+passageVeil.tag(tree);passageVeil.tag(car);tr.forEach(passageVeil.tag);
 const cabinLook31=new T.Vector3();
 function drawSharedWalkCamera(){
  const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
@@ -6840,7 +6933,7 @@ players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Mat
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt);if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
-sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이곳에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!ledgeFlight&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){rewardUI();$('rewards').style.display='flex'}}});
 giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
@@ -6890,12 +6983,12 @@ const age=now-landImpactAt;
 if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!activityMode){
  cam.position.y-=landImpactPower*Math.sin(age*.033)*Math.pow(1-age/230,2);
 }
-const following=inside===null&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!window.__svCam&&!zen&&!liftRide&&!me.ride&&!ledgeFlight&&!skyV;
+const following=inside===null&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!window.__svCam&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!ledgeFlight&&!skyV;
 followView(dt,following,hereOnTree);
 updateSignTags();
 clearForeground(following,following&&hereOnTree);
 talk.step(t,dt,(following||inside!==null)&&!me.iceRide&&cameraInputAllowed()&&$('svPhotoTools').hidden&&$('svPhotoCount').hidden);
-if(!fishSession&&me.g?.userData.nickname)me.g.userData.nickname.visible=inside===null&&!hereOnTree&&$('npcTalk').hidden;
+if(!fishSession&&me.g?.userData.nickname)me.g.userData.nickname.visible=inside===null&&!hereOnTree&&$('npcTalk').hidden&&!roadPlaqueOverlapsNickname(me.g.userData.nickname);
 nightAir.step(t,inside!==null,!!villageWorld.aurora);
 winterLights?.step(t,cam,inside!==null,!!villageWorld.aurora);
 setWinterLighting(inside!==null);
