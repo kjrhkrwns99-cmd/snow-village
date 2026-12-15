@@ -560,7 +560,20 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 const {makeRideDragCamera}=await import('./ride-camera.mjs?v=23');
 const rideDrag=makeRideDragCamera(T);
-const campX=-42,campZ=28;
+const campX=-42,campZ=28,campSeatRadius=6.5;
+const campSeats=Array.from({length:8},(_,i)=>{
+ const a=i*PI/4+.4,x=campX+Math.cos(a)*campSeatRadius,z=campZ+Math.sin(a)*campSeatRadius;
+ return {x,z,yaw:Math.atan2(campX-x,campZ-z)};
+});
+const atCampSeat=(x,z)=>Math.abs(Math.hypot(x-campX,z-campZ)-campSeatRadius)<.36;
+function takeCampSeat(){
+ if(me.sit){me.sit=0;sync(true);return;}
+ if((me.jh||0)>.1||inside!==null)return;
+ const free=campSeats.filter(q=>![...players.values()].some(p=>p.sit&&Math.hypot((p.tx??p.x)-q.x,(p.tz??p.z)-q.z)<1.4));
+ if(!free.length){toast('🔥 지금은 빈 의자가 없어요.');return;}
+ const q=free.reduce((a,b)=>Math.hypot(me.x-a.x,me.z-a.z)<=Math.hypot(me.x-b.x,me.z-b.z)?a:b);
+ me.x=q.x;me.z=q.z;me.y=me.gy=groundY(q.x,q.z);me.jh=me.jv=0;me.ry=q.yaw;me.sit=1;sync(true);
+}
 const useRideDrag=new URLSearchParams(location.search).get('ridecam')!=='before';
 const sameWalkCamera=new URLSearchParams(location.search).get('orbit')!=='before';
 function useWalkCameraForActivity(){
@@ -3708,7 +3721,7 @@ const gcnt=()=>$('gc').textContent='🎁 '+got.length+'/10'+(got.length>=10?' �
 const logs=new T.Group();logs.position.set(-42,0,28);scene.add(logs);for(let i=0;i<3;i++)add(logs,new T.CylinderGeometry(.35,.35,3.6,7),mat(0x4a2c18),0,.5,0).rotation.set(PI/2.4,i*2.1,0);
 const fire=[];for(let i=0;i<5;i++)fire.push(add(logs,new T.ConeGeometry(.8-i*.08,2.6,8),mb(i%2?0xffb02a:0xff5a1a,{transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}),rnd(-.4,.4),1.6,rnd(-.4,.4)));
 const fl2=new T.PointLight(0xff9e5e,.52,17);fl2.position.set(-42,3,28);scene.add(fl2);
-for(let i=0;i<4;i++){const a=i*PI/2+.4;add(scene,new T.CylinderGeometry(.9,1,1.1,8),mat(0x6a4426),-42+Math.cos(a)*5,.55,28+Math.sin(a)*5)}cols.push([-42,28,2]);
+cols.push([campX,campZ,2]);
 // 썰매 언덕 —— 길이 135 · 높이 30
 {
 const th=Math.atan2(SL.H,SL.run),L=Math.hypot(SL.run,SL.H),mz=(SL.top+SL.bot)/2;
@@ -3744,7 +3757,19 @@ const lodge=new T.Group();lodge.position.set(SL.x-15,SL.H,SL.plat+7);scene.add(l
 const summit=signTag('설산 전망대 · 82m',{reach:75,h:2.1});summit.position.set(SL.x,SL.H+4,SL.plat+2);scene.add(summit);
 // Campfire circle: stone hearth, eight individual seats, cushions and lanterns.
 for(let i=0;i<14;i++){const a=i*PI*2/14;add(logs,new T.DodecahedronGeometry(.52,0),mat(0x77717b),Math.cos(a)*2.05,.28,Math.sin(a)*2.05)}
-for(let i=0;i<8;i++){const a=i*PI/4+.4,x=-42+Math.cos(a)*6.5,z=28+Math.sin(a)*6.5;add(scene,new T.CylinderGeometry(1.05,1.18,.95,10),timber,x,.48,z);add(scene,new T.CylinderGeometry(1.08,1.08,.24,12),mat(i%2?0xa34e43:0x527b65),x,1.05,z)}
+// Local +Z is the seat front. The backrest is at -Z (away from the fire).
+campSeats.forEach((q,i)=>{
+ const seat=new T.Group();seat.name='camp-seat-'+i;seat.position.set(q.x,groundY(q.x,q.z),q.z);seat.rotation.y=q.yaw;scene.add(seat);
+ const upholstery=mat(i%2?0xb94b51:0x32674f);
+ for(const x of [-.73,.73]){
+  for(const z of [-.61,.54])add(seat,new T.BoxGeometry(.19,.56,.21),timber,x,.28,z);
+  add(seat,new T.BoxGeometry(.19,1.25,.2),timber,x,.94,-.67);
+ }
+ add(seat,new T.BoxGeometry(1.87,.19,1.49),timber,0,.53,-.04);
+ add(seat,new T.BoxGeometry(1.67,.12,1.27),upholstery,0,.67,.02);
+ add(seat,new T.BoxGeometry(1.77,.61,.16),timber,0,1.14,-.72);
+ add(seat,new T.BoxGeometry(1.54,.45,.15),upholstery,0,1.16,-.61);
+});
 for(const x of [-50,-34]){add(scene,new T.CylinderGeometry(.13,.2,3.6,6),timber,x,1.8,28);add(scene,new T.BoxGeometry(.7,.85,.7),warmLamp,x,3.7,28);const h=gl(0xffa45b,6,.65);h.position.set(x,3.7,28);scene.add(h)}
 for(let i=0;i<12;i++){const a=i*PI/6,r=plazaRing.lamps,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(plazaRing.omit.includes(i))continue;
@@ -5745,7 +5770,6 @@ const wood=mat(0x946345),dark=mat(0x674631),cream=mat(0xffe6bf),snowM=mat(0xf1f6
 const detail=new T.Group();scene.add(detail);
 const box=(g,x,y,z,w,h,d,m)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
 const ball=(g,x,y,z,s,m)=>add(g,new T.SphereGeometry(s,10,8),m,x,y,z);
-for(let i=0;i<8;i++){const a=i*PI/4+.4,g=new T.Group();g.position.set(-42+Math.cos(a)*7.4,0,28+Math.sin(a)*7.4);g.rotation.y=PI/2-a;detail.add(g);box(g,0,1.1,-.65,2.1,.22,1.2,wood);box(g,0,1.85,-1.15,2.1,1.2,.22,wood);box(g,0,1.32,-.65,1.8,.23,1.1,i%2?red:green);box(g,.55,1.49,-.65,.65,.08,1.05,cream)}
 for(let i=0;i<6;i++){const a=i*PI/3;const g=new T.Group();g.position.set(-42+Math.cos(a)*2.1,.55,28+Math.sin(a)*2.1);g.rotation.y=-a;detail.add(g);const log=add(g,new T.CylinderGeometry(.32,.36,2.1,9),wood);log.rotation.z=PI/2;for(const s of [-1,1]){const end=add(g,new T.CylinderGeometry(.25,.25,.04,9),cream,s*1.06,0,0);end.rotation.z=PI/2}}
 for(let i=0;i<48;i++){const a=i*PI/24;ball(car,Math.cos(a)*8.6,9.8,Math.sin(a)*8.6,.19,light);if(i%4===0)ball(car,Math.cos(a)*8.25,1.05,Math.sin(a)*8.25,.22,gold)}
 horses.forEach((g,i)=>{const m=mat([0xfff0d8,0xf3b7c5,0xc0dce9][i%3]);ball(g,1.45,1.12,0,.47,m);for(const s of [-1,1]){ball(g,1.62,1.22,s*.32,.065,mb(0x302630));const ear=add(g,new T.ConeGeometry(.16,.48,8),m,1.35,1.65,s*.24);ear.rotation.z=-.2;for(const x of [-.85,.85])box(g,x,-.65,s*.29,.24,.85,.24,m)}box(g,-.15,.65,0,1.1,.24,1.03,red);box(g,-.15,.78,0,.75,.1,1.06,gold)});
@@ -6296,7 +6320,7 @@ const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기
  const p=spiralWish.surface(me.x,me.z,me.gy);
  $('wishPlace').textContent=p?.deck?'🌟 별 전망대에 소원 달기':p?.y>1.2?'✨ 지금 서 있는 곳에 소원 달기':'🎄 마을의 소원 트리에 소원 달기';
  rw();$('wish').style.display='flex';
- }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:-42,z:28,r:12,l:'🔥 모닥불 앉기',f:()=>{if(me.sit){me.sit=0;sync();return}const a=Math.round((Math.atan2(me.z-28,me.x+42)-.4)/(PI/4))*PI/4+.4;me.x=-42+Math.cos(a)*6.5;me.z=28+Math.sin(a)*6.5;me.ry=Math.atan2(-42-me.x,28-me.z);me.sit=1;sync()}}];
+ }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:campX,z:campZ,r:12,l:'🔥 모닥불 앉기',f:takeCampSeat}];
 let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){if(sledBrakeActive())return;me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(near)near.f()};
 winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
 
@@ -6508,7 +6532,7 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
  story.cast.position.set(1.36*c+.81*s,.022-drop,1.36*s-.81*c);story.cast.rotation.z=-.57-pl.ry;
  story.sh.position.y=.024-drop;
  }}
- if(pl.ride||pl.sled)b.position.y=pl.gear?.25:1.02;else if(pl.sit){b.position.y=(Math.abs(pl.x-137)<=9&&pl.z>=95&&pl.z<=112)?.63:-.55;b.rotation.z=Math.sin(t*1.4)*.025}else if(pl.moving)b.position.y=Math.abs(stride)*.135;
+ if(pl.ride||pl.sled)b.position.y=pl.gear?.25:1.02;else if(pl.sit){b.position.y=atCampSeat(pl.x,pl.z)&&inside===null&&!attraction?(pl.c===2?.65:.22):(Math.abs(pl.x-137)<=9&&pl.z>=95&&pl.z<=112)?.63:-.55;b.rotation.z=Math.sin(t*1.4)*.025}else if(pl.moving)b.position.y=Math.abs(stride)*.135;
  if(story?.uprightDeer){
   if(pl.sit&&!(pl.ride||pl.sled))b.position.y=Math.max(b.position.y,-.18);
   if(walk){
