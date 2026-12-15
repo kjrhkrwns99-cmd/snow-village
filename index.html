@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="./install/storybook-192.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-holly-pair-2">
+<meta name="snow-village-build" content="snow-village-walkable-snow-1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -384,8 +384,11 @@ body.scope-walk .aurora-controls{flex-direction:column;gap:6px;white-space:norma
 #svBrake small{font-size:10px;font-weight:700;opacity:.94}#svBrake strong{font-size:14px}
 body[data-sv-sled="hill"] #snowThrow,body[data-sv-sled="ice"] #jb{visibility:hidden}
 body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172px)!important}
-#jb:not([data-jump="normal"])::after{content:none}
-#jb[data-jump="drop"]{font-size:12px!important;background:#6d4726f5;border-color:#ffdd99;color:#fff4dc}
+#jb[data-left]:not([data-left="null"])::after{content:' ×' attr(data-left)}
+#jb:is([data-jump="sled"],[data-jump="air"])::after{content:none}
+#jb[data-jump="dropAir"]{background:#183f61ed;color:#e5fcff}
+#jb[data-jump="glide"]{font-size:13px!important;background:#146b75eb;color:#eeffff;border-color:#99ffef}
+#jb[data-jump="drop"]{font-size:11px!important;background:#6d4726f5;border-color:#ffdd99;color:#fff4dc}
 
 </style><link rel="stylesheet" href="./winter-stage.css?v=closet1">
 <style>#svRoastView[hidden]{display:none!important}</style>
@@ -920,6 +923,31 @@ function inDoorway(x,z,r=0){
 const plazaRing={candy:20.3,wire:20.95,lamps:32,omit:[2,5,6]};
 const NSP=[[-33,35],[27,7],[12,30]];
 const inHill=(x,z,m=0)=>Math.abs(x-SL.x)<=SL.hw+m&&z>=SL.plat-m&&z<=SL.bot+m;
+// Register only plaza snow piles as walkable caps, in a local cell grid.
+const snowCaps=new Map(),snowCapCell=12,snowCapRings=[[0,1],[.5,Math.sqrt(.75)],[Math.sqrt(.75),.5],[1,0]];
+const snowCapStep=Math.PI/5,snowCapCos=Math.cos(Math.PI/10);
+const snowCapKey=(x,z)=>Math.floor(x/snowCapCell)+','+Math.floor(z/snowCapCell);
+function snowCapY(x,z){
+ const nearby=snowCaps.get(snowCapKey(x,z));
+ if(!nearby)return 0;
+ let top=0;
+ for(const v of nearby){
+  const dx=x-v.x,dz=z-v.z,r2=dx*dx+dz*dz;
+  if(r2>=v.r*v.r)continue;
+  // Exact upper rings of the rendered 10-by-6 sphere, including its
+  // faceted horizontal rim: no invisible rectangle or rim to snag on.
+  const a=(Math.atan2(dz,dx)+Math.PI*2)%snowCapStep-snowCapStep*.5;
+  const u=Math.sqrt(r2)*Math.cos(a)/(v.r*snowCapCos);
+  if(u>=1)continue;
+  let i=u<.5?1:u<Math.sqrt(.75)?2:3;
+  const lo=snowCapRings[i-1],hi=snowCapRings[i];
+  top=Math.max(top,(lo[1]+(hi[1]-lo[1])*(u-lo[0])/(hi[0]-lo[0]))*v.r*.35);
+ }
+ return top;
+}
+function playerGroundY(x,z,nearY){
+ return Math.max(groundY(x,z,nearY),snowCapY(x,z));
+}
 function groundY(x,z,nearY){
  if(Math.abs(x-SL.x)<=SL.hw&&z>=SL.plat&&z<=SL.bot){if(z<=SL.top)return SL.H;return SL.H*(SL.bot-z)/SL.run;}
  // Only player movement supplies the prior foot height. Scenic objects still sit on snow.
@@ -2812,7 +2840,28 @@ for(let i=0;i<12;i++){const a=i/12*PI*2,g=new T.Group();g.position.set(Math.cos(
  }
  winterLights?.batchStatic(path);
 }
-for(let i=0;i<50;i++){let a=rnd(0,PI*2),r=rnd(35,120),sx=Math.cos(a)*r,sz=Math.sin(a)*r,n=0;while(inHill(sx,sz,3)&&n++<24){a=rnd(0,PI*2);r=rnd(35,120);sx=Math.cos(a)*r;sz=Math.sin(a)*r}if(inDoorway(sx,sz,5)||Math.hypot(sx,sz)<38||Math.hypot(sx+42,sz-28)<18||NSP.some(p=>Math.hypot(sx-p[0],sz-p[1])<10))continue;add(scene,new T.SphereGeometry(rnd(2,5),10,6),mat(0xf2f7ff),sx,0,sz).scale.y=.35}
+// The mounds are terrain now: identical geometry for every player and reload.
+const plazaSnowNearCabin={x:40,z:-25,r:4.5};
+{
+ const capMat=mat(0xf2f7ff),capGeo=new T.SphereGeometry(1,10,6);
+ function addSnowCap(v){
+  const pile=add(scene,capGeo,capMat,v.x,0,v.z);
+  pile.scale.set(v.r,.35*v.r,v.r);
+  for(let x=Math.floor((v.x-v.r)/snowCapCell);x<=Math.floor((v.x+v.r)/snowCapCell);x++)
+   for(let z=Math.floor((v.z-v.r)/snowCapCell);z<=Math.floor((v.z+v.r)/snowCapCell);z++){
+    const id=x+','+z,sectors=snowCaps.get(id);
+    if(sectors)sectors.push(v);else snowCaps.set(id,[v]);
+   }
+ }
+ addSnowCap(plazaSnowNearCabin);
+ for(let i=0;i<64;i++){
+  const a=beat(i*7+6201)*2*PI,r=38+beat(i*7+6204)*82,x=Math.cos(a)*r,z=Math.sin(a)*r,sz=2+beat(i*7+6205)*3;
+  if(inHill(x,z,10)||inDoorway(x,z,sz+3)||Math.hypot(x+42,z-28)<18||
+    Math.hypot(x-plazaSnowNearCabin.x,z-plazaSnowNearCabin.z)<11||
+    NSP.some(p=>Math.hypot(x-p[0],z-p[1])<9+sz))continue;
+  addSnowCap({x,z,r:sz});
+ }
+}
 const sc=[];for(let i=0;i<8;i++){const a=i/8*PI*2,l=new T.Group();sc.push([Math.cos(a)*plazaRing.wire,Math.sin(a)*plazaRing.wire]);l.position.set(sc[i][0],0,sc[i][1]);scene.add(l);add(l,new T.CylinderGeometry(.2,.25,7,6),mat(0x2a2f3a),0,3.5,0);const gg=gl(0xffb44e,5,twilight?.33:1);gg.position.y=twilight?7.4:7;l.add(gg)}
 const sp2=[],sc2=[];for(let i=0;i<8;i++){const A=sc[i],B=sc[(i+1)%8];for(let k=0;k<=22;k++){const u=k/22,c=new T.Color(bc[(i+k)%5]);sp2.push(A[0]+(B[0]-A[0])*u,7-Math.sin(u*PI)*1.6,A[1]+(B[1]-A[1])*u);sc2.push(c.r,c.g,c.b)}}
 const sgx=new T.BufferGeometry();sgx.setAttribute('position',new T.Float32BufferAttribute(sp2,3));sgx.setAttribute('color',new T.Float32BufferAttribute(sc2,3));const strM=new T.PointsMaterial({size:1.1,map:glow,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});if(!twilight)scene.add(new T.Points(sgx,strM));
@@ -3007,44 +3056,164 @@ const JUMP_GRAVITY=32,jumpButton=$('jb');
 const reduceLandingMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ledgeFlight=null,landImpactAt=-Infinity,landImpactPower=0;
 
-// Reserve outward jumps for high edges; ordinary jump and rail movement stay intact.
-function dropVector(){
- if(inside!==null||me.gy<6||me.jh>0||ledgeFlight||attraction||liftRide||me.ride||me.iceRide)return null;
- const {x,z,gy}=me, D=spiralWish.deck;
- if(spiralWish.surface(x,z,gy)?.deck){
-  const dx=x-D.x,dz=z-D.z,r=Math.hypot(dx,dz),rad=Math.hypot(x,z);
-  if(r>=D.r-1.85&&(dx*x+dz*z)/(r*rad)>.53)return [dx/r,dz/r];
+// Ground input is still constrained by the walkway. Only a jump can leave it.
+let dropOrbit=null;
+function ledgeWings(){
+ const id=outfit.back;
+ return validReward(id)&&rewardSlot[id]==='back'&&(!rewardCatalog[id].dev||devMode);
+}
+function walkAxes(){
+ let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ let iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+ if(fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
+ const len=Math.max(1,Math.hypot(ix,iz));return [ix/len,iz/len];
+}
+// Movement follows the onscreen camera even if the avatar changes pose or
+// touches down while the previous ledge camera orbit is still in use.
+function walkYaw(on=null){
+ if(dropOrbit)return cy+dropOrbit.offset;
+ if(on&&!on.deck&&!skyV&&on.y>1.2)return spiralWish.routeYaw(me.x,me.z,cy,me.rampReverse);
+ return cy;
+}
+function dropVector(ix,iz,mid=false){
+ if(inside!==null||me.gy<=1.2||ledgeFlight||attraction||liftRide||me.ride||me.iceRide||
+    (mid?!(me.jh>.02):me.jh>0))return null;
+ const {x,z,gy}=me,D=spiralWish.deck,on=spiralWish.surface(x,z,gy);
+ const yaw=walkYaw(on);
+ const vx=Math.cos(yaw)*ix-Math.sin(yaw)*iz,vz=-Math.sin(yaw)*ix-Math.cos(yaw)*iz;
+ const mag=Math.hypot(ix,iz),idle=mag<.13;
+ if(on&&!on.deck){
+  const r=Math.hypot(x,z),offset=r-on.r,radial=(vx*x+vz*z)/r,limit=spiralWish.half-.41;
+  // A strong lateral jump works even from the middle. A jump already in
+  // progress can also cross a rail; straight climbing and walking stay safe.
+  const sign=idle?Math.sign(offset):Math.sign(radial);
+  const margin=limit-offset*sign;
+  if(mid?(idle||Math.abs(radial)<.1||margin>.55):
+     idle?margin>.87:Math.abs(radial)<(margin<.55?.10:.39*mag))return null;
+  return [sign*x/r,sign*z/r];
  }
- if(inHill(x,z)){
+ if(on?.deck){
+  const dx=x-D.x,dz=z-D.z,r=Math.hypot(dx,dz);
+  if(r<.01)return !mid&&!idle?[vx/mag,vz/mag]:null;
+  const toward=(dx*vx+dz*vz)/r;
+  if(mid)return r>=D.r-1.08&&toward>.1?[dx/r,dz/r]:null;
+  if(!idle&&toward<-.12)return null;
+  if(r>=D.r-1.85)return [dx/r,dz/r];
+  if(!idle&&toward>.28)return [vx/mag,vz/mag];
+ }
+ if(gy>=6&&inHill(x,z)){
   const side=x-SL.x,wall=SL.hw-Math.abs(side),back=z-SL.plat;
-  if(Math.min(wall,back)<2.8)return wall<=back?[Math.sign(side),0]:[0,-1];
+  if(mid){
+   if(wall<1&&Math.sign(side)*vx>.1)return [Math.sign(side),0];
+   if(back<1&&vz<-.1)return [0,-1];
+   return null;
+  }
+  if(Math.min(wall,back)<2.8){
+   if(wall<2.8&&Math.sign(side)*vx>.15)return [Math.sign(side),0];
+   if(back<2.8&&vz<-.15)return [0,-1];
+   if(idle)return wall<=back?[Math.sign(side),0]:[0,-1];
+  }
  }
  return null;
 }
-function startLedgeFlight([dx,dz]){
- clearTreeView();me.sit=0;me.rampReverse=false;me.ry=Math.atan2(dx,dz);
- ledgeFlight={dx,dz,side:0,vy:12,elapsed:0,y:me.y};
+// Capture the actual rendered orbit, not the stored walking yaw: the ribbon
+// previously followed its tangent. Continue this same orbit through touchdown.
+// No FOV/zoom changes, no cut to a fixed side camera. The player can still drag.
+function drawRibbonWalkCamera(on){
+ const yaw=on.deck?cy:spiralWish.routeYaw(me.x,me.z,cy,me.rampReverse);
+ const d=T.MathUtils.clamp(dist*.72,8.7,11.8),p=T.MathUtils.clamp(cp,-.39,.9);
+ const reach=d*Math.cos(p*.64),lead=on.deck?0:1.55*(1-cameraCloseup());
+ cam.position.set(me.x+Math.sin(yaw)*reach,me.gy+5.12+Math.sin(p)*d*.45+Math.min(1.6,(me.jh||0)*.38),me.z+Math.cos(yaw)*reach);
+ cam.lookAt(me.x-Math.sin(yaw)*lead,me.y+1.78+Math.max(0,-p)*3.4,me.z-Math.cos(yaw)*lead);
 }
-function landFeedback(speed,y,extra=false){
+function carryDropCamera(){
+ if(treeView||zen||villageWorld.view||skyV)return;
+ // Camera control updates can occur between render frames, including a
+ // final drag/pinch event immediately followed by a tap on the jump button.
+ const on=spiralWish.surface(me.x,me.z,me.gy);
+ if(dropOrbit)drawDropCamera();
+ else if(on)drawRibbonWalkCamera(on);
+ else drawSharedWalkCamera();
+ const dx=cam.position.x-me.x,dz=cam.position.z-me.z,h=cam.position.y-me.y,r=Math.hypot(dx,dz);
+ if(r<.01||r>50)return;
+ const v=cam.getWorldDirection(new T.Vector3());
+ const pitch=Math.atan2(-v.y,Math.hypot(v.x,v.z));
+ dropOrbit={pitch,cp,offset:Math.atan2(dx,dz)-cy,radius:r/Math.cos(pitch),aimY:h-r*Math.tan(pitch)};
+}
+function drawDropCamera(){
+ const o=dropOrbit,p=T.MathUtils.clamp(o.pitch+(cp-o.cp),-1.18,1.38);
+ const r=o.radius*Math.cos(p),aimY=me.y+o.aimY,yaw=walkYaw();
+ cam.position.set(me.x+Math.sin(yaw)*r,aimY+o.radius*Math.sin(p),me.z+Math.cos(yaw)*r);
+ cam.lookAt(me.x,aimY,me.z);
+}
+function startLedgeFlight([dx,dz],mid=false){
+ carryDropCamera();clearTreeView();me.sit=0;me.rampReverse=false;me.ry=Math.atan2(dx,dz);
+ me.jumpCount=mid?(me.jumpCount||1):1;
+ ledgeFlight={dx,dz,vy:mid?me.jv:13,elapsed:0,y:me.y};
+ me.jh=me.jv=me.glide=0;me.gy=me.y;me.glideUsed=false;
+}
+function landFeedback(speed,y,extra=false,shake=true){
  if(speed<16)return;
  const amp=Math.max(0,Math.min(1,(speed-16)/25));
- landImpactAt=performance.now();landImpactPower=.19+amp*.24;
+ if(shake){landImpactAt=performance.now();landImpactPower=.19+amp*.24;}
  try{navigator.vibrate?.(Math.round(24+amp*18));}catch{}
  const n=extra?16:11;
  for(let i=0;i<n;i++){const a=i/n*PI*2,r=rnd(2.5,7.8);
   puff(me.x+Math.cos(a)*.7,y+.24,me.z+Math.sin(a)*.7,Math.cos(a)*r,rnd(1,4.6),Math.sin(a)*r,.43,rnd(.92,1.8),0xf6fbff,0);
  }
 }
+function skiSideEntry(x,z,nx,nz){
+ return (Math.abs(x-SL.x)>SL.hw||z<SL.plat)&&!inHill(x,z)&&inHill(nx,nz);
+}
+function skiAirMove(x,z,nx,nz,before,after=before){
+ function fits(px,pz){
+  if(!skiSideEntry(x,z,px,pz))return true;
+  let t=0;
+  // Where the segment first enters the hill's rectangle.
+  if(x<SL.x-SL.hw)t=Math.max(t,(SL.x-SL.hw-x)/(px-x));
+  if(x>SL.x+SL.hw)t=Math.max(t,(SL.x+SL.hw-x)/(px-x));
+  if(z<SL.plat)t=Math.max(t,(SL.plat-z)/(pz-z));
+  if(z>SL.bot)t=Math.max(t,(SL.bot-z)/(pz-z));
+  const ez=T.MathUtils.clamp(z+(pz-z)*t,SL.plat,SL.bot);
+  return before+(after-before)*t+.001>=groundY(SL.x,ez);
+ }
+ if(fits(nx,nz))return [nx,nz];
+ const keepX=fits(nx,z),keepZ=fits(x,nz);
+ return keepX&&(!keepZ||Math.abs(nx-x)>Math.abs(nz-z))?[nx,z]:keepZ?[x,nz]:[x,z];
+}
 function stepLedgeFlight(dt,ix,iz){
  const f=ledgeFlight;
  f.elapsed+=dt;
- const strafe=(Math.cos(cy)*ix-Math.sin(cy)*iz)*f.dz-(-Math.sin(cy)*ix-Math.cos(cy)*iz)*f.dx;
- f.side+=(strafe*6-f.side)*(1-Math.exp(-dt*7));
- me.x+=(f.dx*14+f.dz*f.side)*dt;
- me.z+=(f.dz*14-f.dx*f.side)*dt;
+ const yaw=walkYaw(),mag=Math.hypot(ix,iz);
+ const glide=jumpHeld&&ledgeWings()&&performance.now()-jumpHeldAt>=180;
+ me.glide=glide?1:0;
+ // Give the initial jump a brief rail-clearing nudge. Once off the rail the
+ // joystick and keyboard share the same projected axes as ground movement.
+ const steering=f.elapsed>=.12&&mag>.08;
+ if(steering){
+  f.dx=(Math.cos(yaw)*ix-Math.sin(yaw)*iz)/mag;
+  f.dz=(-Math.sin(yaw)*ix-Math.cos(yaw)*iz)/mag;
+  me.ry+=ang(me.ry,Math.atan2(f.dx,f.dz))*Math.min(1,dt*(glide?9:12));
+ }
+ const speed=(glide?17:14)*(steering?Math.max(.26,mag):1);
+ let nx=me.x+f.dx*speed*dt,nz=me.z+f.dz*speed*dt;
  const before=f.y;
- f.vy-=JUMP_GRAVITY*dt;f.y+=f.vy*dt;
- let floor=groundY(me.x,me.z);
+ f.vy-=JUMP_GRAVITY*dt;
+ if(glide)f.vy=Math.max(-7.5,f.vy);
+ f.y+=f.vy*dt;
+ // Inward jumps can pass through the needles but must slide past the trunk.
+ const radius=Math.hypot(nx,nz);
+ if(radius<2.85){
+  const a=Math.atan2(me.x,me.z)+(f.dx*me.z-f.dz*me.x<0?-1:1)*speed*dt/2.85;
+  nx=2.86*Math.sin(a);nz=2.86*Math.cos(a);
+ }
+ // Use swept feet at the hill edge, not the proposed square's elevation.
+ [nx,nz]=skiAirMove(me.x,me.z,nx,nz,before,f.y);
+ if(playerGroundY(nx,nz)>Math.max(before,f.y)+.001){nx=me.x;nz=me.z;}
+ me.x=nx;me.z=nz;
+ const rr=Math.hypot(me.x,me.z);
+ if(rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr;}
+ let floor=playerGroundY(me.x,me.z);
  // A descending step can cross a lower turn of the ramp. Check the swept feet, not just their final position.
  if(f.vy<0&&Math.abs(me.x)<28&&Math.abs(me.z)<28){
   const span=Math.ceil((before-f.y)/1.1);
@@ -3055,23 +3224,30 @@ function stepLedgeFlight(dt,ix,iz){
  }
  if(f.vy<0&&f.y<=floor&&before>=floor-.05){
   me.y=me.gy=floor;me.jh=me.jv=me.jumpCount=0;me.glide=0;me.glideUsed=false;
-  ledgeFlight=null;landFeedback(-f.vy,floor,true);sync(true);
+  ledgeFlight=null;landFeedback(-f.vy,floor,true,false);sync(true);
  }else{me.y=me.gy=f.y;}
 }
 function jumpHud(){
- const mode=me.ride?(me.ride.air?'air':'sled'):ledgeFlight?'fall':dropVector()?'drop':'normal';
- if(jumpButton.dataset.jump===mode)return;
- jumpButton.dataset.jump=mode;
- jumpButton.textContent={air:'공중',sled:'🛷 점프',fall:'착지 중',drop:'뛰어내리기',normal:'점프'}[mode];
- jumpButton.setAttribute('aria-label',mode==='sled'?'썰매 점프 (J 키)':mode==='drop'?'난간 밖으로 뛰어내리기 (스페이스바)':mode==='normal'?'2단 점프':jumpButton.textContent);
+ const mode=me.ride?(me.ride.air?'air':'sled'):ledgeFlight?(me.glide?'glide':'dropAir'):dropVector(...walkAxes())?'drop':'normal';
+ const left=me.ride?null:Math.max(0,2-(me.jumpCount||0));
+ if(jumpButton.dataset.jump===mode&&jumpButton.dataset.left===String(left))return;
+ jumpButton.dataset.jump=mode;jumpButton.dataset.left=left;
+ jumpButton.textContent={air:'공중',sled:'🛷 점프',dropAir:'점프',drop:'뛰어내리기',normal:'점프',glide:'활강 중'}[mode];
+ const label=mode==='sled'?'썰매 점프 (J 키)':mode==='drop'?'난간 밖으로 뛰어내리기':jumpButton.textContent;
+ jumpButton.setAttribute('aria-label',left===null?label:label+' · 남은 점프 '+left+'회'+(ledgeFlight&&ledgeWings()?' · 길게 누르면 활강':''));
 }
-let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(villageWorld.aurora?.walk||!started||fishSession||ledgeFlight||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
+let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(villageWorld.aurora?.walk||!started||fishSession||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
  if(me.ride){
   const R=me.ride;
   if(!R.air&&!sledBrakeActive())R.air={y:me.y,vy:11.6};
   return;
  }
- const away=dropVector();if(away){startLedgeFlight(away);return;}
+ if(ledgeFlight){
+  if(me.jumpCount>=2)return;
+  me.jumpCount=2;ledgeFlight.vy=12;
+  return;
+ }
+ const away=dropVector(...walkAxes());if(away){startLedgeFlight(away);return;}
  if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));
  const road=inside===null&&me.gy<1.35?spiralWish.lowerTurn(me.x,me.z,.85):null;
  if(road&&road.y>3.8){
@@ -3874,7 +4050,7 @@ cols.push([campX,campZ,2]);
 {
 const th=Math.atan2(SL.H,SL.run),L=Math.hypot(SL.run,SL.H),mz=(SL.top+SL.bot)/2;
 const sh=new T.Shape();sh.moveTo(SL.bot,0);sh.lineTo(SL.top,SL.H);sh.lineTo(SL.plat,SL.H);sh.lineTo(SL.plat,0);sh.closePath();
-const hill=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:SL.hw*2,bevelEnabled:false}),mat(0xf4f8ff));hill.rotation.y=-PI/2;hill.position.x=SL.x+SL.hw;scene.add(hill);
+const hill=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:SL.hw*2,bevelEnabled:false}),mat(0xf4f8ff));hill.rotation.y=-PI/2;hill.position.x=SL.x+SL.hw;scene.add(hill);passageVeil.tag(hill);
 {
  const face=new T.PlaneGeometry(SL.hw*2-1.4,L);const snow=new T.Mesh(face,mat(0xffffff));
  snow.rotation.x=th-PI/2;snow.position.set(SL.x,SL.H*.5+.032,mz);scene.add(snow);
@@ -5913,7 +6089,7 @@ const villageWorld=(()=>{
    if(k&&j){const n=p.length/3-1;ids.push(n,n-1,n-(H+1),n-1,n-(H+2),n-(H+1));}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ids);g.computeVertexNormals();
-  scene.add(new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})));
+  const face=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));passageVeil.tag(face);scene.add(face);
   if(winterLights){
    for(const side of [-1,1]){
     const slopeTrees=[],ledges=new T.Group();scene.add(ledges);
@@ -5924,7 +6100,7 @@ const villageWorld=(()=>{
      slopeTrees.push([x,z,s,h-.66]);
      blob(ledges,softSnow,x-side*.67,h-.41,z,3.21,1.61,4.21);
     }
-    winterLights.batchStatic(ledges);winterLights.cacheVolume(ledges);
+    winterLights.batchStatic(ledges);passageVeil.tag(ledges);winterLights.cacheVolume(ledges);
     scene.add(knitFirs31.batch(slopeTrees,true));
    }
   }
@@ -6255,7 +6431,7 @@ const villageWorld=(()=>{
  function travel(id){
   const d=districts.find(a=>a.id===id)||doorways.find(a=>a.id===id);if(!d)return;
   if(!travelAllowed()){toast('탑승이나 실내 이용을 마친 뒤 이동할 수 있어요');return;}
-  clearView();clearTreeView();me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
+  clearView();clearTreeView();dropOrbit=null;me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
   if(winterLights){
    if(id==='plaza'){cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance;}
    if(id==='grove'){cy=.63;cp=.24;dist=14;}
@@ -6625,7 +6801,7 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
   const blinkPhase=(t+(pl===me?0:1.7))%4.37;
   story.eyes.forEach(o=>{o.scale.y=blinkPhase>4.21?.14+.86*Math.abs(blinkPhase-4.29)/.08:1;});
  }
- const y0=groundY(pl.x,pl.z);
+ const y0=inside===null?playerGroundY(pl.x,pl.z):groundY(pl.x,pl.z);
  let shadeY=y0;
  if(winterLights&&inside===null&&y0===0){
   // Raised ice and deck meshes sit just above the movement plane.
@@ -6795,7 +6971,7 @@ if(closet.style.display==='flex'||$('intro').style.display!=='none'){
  if(pvR)drawLineup(t);
  if(!started)return;
 }
-let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if(fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex')){ix=0;iz=0}const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+const [ix,iz]=walkAxes(),il=Math.hypot(ix,iz);
 me.moving=0;
 if(attraction){const a=attraction;if(a.type==='carousel'){const h=horses[a.seat],p=h.getWorldPosition(new T.Vector3());me.x=p.x;me.z=p.z;me.y=p.y+.65;me.ry=spin.rotation.y+h.rotation.y}else{const h=tr[a.seat];me.x=h.position.x;me.z=h.position.z;me.y=h.position.y+1.6;me.ry=h.rotation.y}me.gy=me.y}else if(liftRide){const f=Math.min(1,(now-liftRide.t)/11000),p=liftA.clone().lerp(liftB,f);me.x=p.x;me.z=p.z;me.y=p.y-3.10;me.gy=me.y;me.ry=PI;liftModelAt(occupiedLift,p,Math.sin(t*2.1)*.023);if(f>=1){liftRide=null;occupiedLift.visible=false;me.x=liftTop.x;me.z=liftTop.z;me.y=me.gy=SL.H;toast('🏔 정상에 도착했어요')}}else if(me.ride){
 const R=me.ride,k=me.gear|0,steering=-ix,brake=Math.max(sledBrakeActive()?1:0,Math.max(0,-iz));
@@ -6847,20 +7023,24 @@ else if(me.iceRide){
  if(R.v>8){R.trail-=dt;if(R.trail<=0){R.trail=R.v>18?.03:.06;puff(me.x-Math.sin(R.heading)*2.4+rnd(-.5,.5),.5,me.z-Math.cos(R.heading)*2.4+rnd(-.5,.5),rnd(-1,1),rnd(.5,2),rnd(-1,1),.7,R.v>18?rnd(2,3.4):rnd(1,2),0xffffff,0);}}
 }
 else if(ledgeFlight){stepLedgeFlight(dt,ix,iz);}
+else if(me.jh>0&&il>.13&&dropVector(ix,iz,true)){
+ startLedgeFlight(dropVector(ix,iz,true),true);stepLedgeFlight(dt,ix,iz);
+}
 else if(villageWorld.aurora?.walk){villageWorld.stepScopeWalk(villageWorld.aurora,ix,dt);}
 else{
-const previousZ=me.z;
+const previousX=me.x,previousZ=me.z,previousFeet=me.y;
 let spiralStep=null;
 if(il>.08){
  clearTreeView();me.sit=0;
  const g0=me.gy||0,spd=15*dt,oldX=me.x,oldZ=me.z;
- spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,cy,me.rampReverse,skyV):null;
- if(spiralStep){if(spiralStep.arrive){if(!skyV)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit&&!skyV)me.rampReverse=(spiralStep.x-oldX)*oldZ-(spiralStep.z-oldZ)*oldX>0; if(spiralStep.groundYaw!==undefined)cy=spiralStep.groundYaw;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
+ spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,walkYaw(),me.rampReverse,skyV||!!dropOrbit):null;
+ if(spiralStep){if(spiralStep.arrive){if(!skyV&&!dropOrbit)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit&&!skyV)me.rampReverse=(spiralStep.x-oldX)*oldZ-(spiralStep.z-oldZ)*oldX>0; if(spiralStep.groundYaw!==undefined)cy=spiralStep.groundYaw;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
  else{
-  const moveYaw=inside===null?cy:(cam.getWorldDirection(cabinLook31),Math.atan2(-cabinLook31.x,-cabinLook31.z));
+  const moveYaw=inside===null?walkYaw():(cam.getWorldDirection(cabinLook31),Math.atan2(-cabinLook31.x,-cabinLook31.z));
   const fx=-Math.sin(moveYaw),fz=-Math.cos(moveYaw),rx=Math.cos(moveYaw),rz=-Math.sin(moveYaw);
   const dx=fx*iz+rx*ix,dz=fz*iz+rz*ix,nx=oldX+dx*spd,nz=oldZ+dz*spd,nearY=inside===null?g0:undefined;
-  if(Math.abs(groundY(nx,nz,nearY)-g0)<=1.6){me.x=nx;me.z=nz}else if(Math.abs(groundY(nx,oldZ,nearY)-g0)<=1.6){me.x=nx}else if(Math.abs(groundY(oldX,nz,nearY)-g0)<=1.6){me.z=nz;}
+  const support=inside===null?playerGroundY:groundY;
+  if(Math.abs(support(nx,nz,nearY)-g0)<=1.6){me.x=nx;me.z=nz}else if(Math.abs(support(nx,oldZ,nearY)-g0)<=1.6){me.x=nx}else if(Math.abs(support(oldX,nz,nearY)-g0)<=1.6){me.z=nz;}
  }
  const dx=me.x-oldX,dz=me.z-oldZ;
  if(Math.hypot(dx,dz)>.001){me.ry+=ang(me.ry,Math.atan2(dx,dz))*Math.min(1,dt*12);me.moving=1;}
@@ -6879,13 +7059,24 @@ if(inside!==null){
  }
 }
 const rr=Math.hypot(me.x,me.z);if(inside===null&&rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr}
-if(jumpHeld&&me.jh>0&&validReward(outfit.back)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);me.x+=Math.sin(me.ry)*14*dt;me.z+=Math.cos(me.ry)*14*dt;me.jv=0;}}else if(me.glideUsed){me.glide=0;}if(!spiralStep&&!(inside===null&&me.gy>0&&spiralWish.surface(me.x,me.z,me.gy)))cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});let floor=spiralStep?.y??groundY(me.x,me.z,inside===null?(me.gy||0):undefined);
+if(jumpHeld&&me.jh>0&&validReward(outfit.back)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);const nx=me.x+Math.sin(me.ry)*14*dt,nz=me.z+Math.cos(me.ry)*14*dt;
+ [me.x,me.z]=skiAirMove(me.x,me.z,nx,nz,previousFeet);me.jv=0;}}else if(me.glideUsed){me.glide=0;}if(!spiralStep&&!(inside===null&&me.gy>0&&spiralWish.surface(me.x,me.z,me.gy)))cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});const moundY=inside===null&&!spiralStep?snowCapY(me.x,me.z):0;
+ const onSnowCap=moundY>0||inside===null&&!spiralStep&&snowCapY(previousX,previousZ)>0;
+ let floor=spiralStep?.y??Math.max(groundY(me.x,me.z,inside===null?(me.gy||0):undefined),moundY);
+ if(me.jh>0&&skiSideEntry(previousX,previousZ,me.x,me.z)){
+  [me.x,me.z]=skiAirMove(previousX,previousZ,me.x,me.z,previousFeet);
+  floor=groundY(me.x,me.z,me.gy);
+  if(floor>me.gy)me.jh=Math.max(.0001,previousFeet-floor);
+ }
+
 if(me.jh>0){
  const priorFeet=(me.gy||0)+me.jh;
  // Keep the higher double jump limited to the area immediately beside the bottom turn.
  const lowRoad=inside===null&&floor<1.35&&me.jumpCount===2?spiralWish.lowerTurn(me.x,me.z,1.4):null;
  const jumpCap=lowRoad?Math.max(5,lowRoad.y+.65-floor):5;
- me.jv-=JUMP_GRAVITY*dt;me.jh+=me.jv*dt;
+ // Measure jump altitude continuously above a changing low mound surface.
+ me.jv-=JUMP_GRAVITY*dt;
+ me.jh=onSnowCap?priorFeet+me.jv*dt-floor:me.jh+me.jv*dt;
  if(me.jh>jumpCap){me.jh=jumpCap;me.jv=Math.min(0,me.jv);}
  const landed=inside===null&&me.jv<0?spiralWish.jumpLanding(me.x,me.z,priorFeet,floor+me.jh,floor):null;
  if(landed){floor=landed.y;me.jh=0;me.rampReverse=false;}
@@ -6909,6 +7100,7 @@ for(let i=flo.length-1;i>=0;i--){const f=flo[i];f.l-=dt;f.s.position.y+=dt*2.2;f
 if(treeView&&(inside!==null||attraction||liftRide||me.ride))clearTreeView();
 const activityMode=useRideDrag?'':activityView.mode();activityView.sync(activityMode);
 const rideCameraMode=dragRideMode();rideDrag.sync(rideCameraMode);
+if(dropOrbit&&!ledgeFlight&&(inside!==null||attraction||liftRide||me.ride||me.iceRide||me.sit||fishSession||treeView||villageWorld.view||zen||skyV))dropOrbit=null;
 if(useWalkCameraForActivity()){drawSharedWalkCamera();}else if(rideCameraMode){rideDrag.pose({mode:rideCameraMode,cam,me,players,groundY,campX,campZ});}else if(activityMode){activityView.draw(activityMode,dt);}else if(treeView){
  const d=cam.aspect<.75?96:98,a=.37;
  cam.position.set(Math.sin(a)*d,24,Math.cos(a)*d);cam.lookAt(0,39,0);
@@ -6928,17 +7120,10 @@ if(useWalkCameraForActivity()){drawSharedWalkCamera();}else if(rideCameraMode){r
  const x=me.x+Math.sin(yaw)*Math.cos(p)*d,z=me.z+Math.cos(yaw)*Math.cos(p)*d;
  cam.position.set(x,Math.max(groundY(x,z)+1.1,me.y+Math.sin(p)*d+2.7),z);
  cam.lookAt(me.x+Math.sin(me.ride.heading)*2.8,me.y+2.13+Math.max(0,-p)*11,me.z+Math.cos(me.ride.heading)*2.8);
-}else if(ledgeFlight){
- const f=ledgeFlight,reach=14;
- cam.position.set(me.x+f.dx*reach*.28+f.dz*reach*.91,Math.max(groundY(me.x,me.z)+4,me.y+6),me.z+f.dz*reach*.28-f.dx*reach*.91);
- cam.lookAt(me.x+f.dx*2,me.y+.9,me.z+f.dz*2);
+}else if(dropOrbit){
+ drawDropCamera();
  }else if(hereOnTree&&!skyV){
- const yaw=hereOnTree.deck?cy:spiralWish.routeYaw(me.x,me.z,cy,me.rampReverse);
- const d=T.MathUtils.clamp(dist*.72,8.7,11.8),p=T.MathUtils.clamp(cp,-.39,.9);
- const reach=d*Math.cos(p*.64);
- const lead=hereOnTree.deck?0:1.55*(1-cameraCloseup());
- cam.position.set(me.x+Math.sin(yaw)*reach,me.gy+5.12+Math.sin(p)*d*.45+Math.min(1.6,(me.jh||0)*.38),me.z+Math.cos(yaw)*reach);
- cam.lookAt(me.x-Math.sin(yaw)*lead,me.y+1.78+Math.max(0,-p)*3.4,me.z-Math.cos(yaw)*lead);
+ drawRibbonWalkCamera(hereOnTree);
 }else if(!skyV&&inside===null&&!attraction&&!liftRide){drawSharedWalkCamera();}
 else{const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
  cam.position.set(me.x+Math.sin(cy)*Math.cos(cpp)*cd,viewY+Math.sin(cpp)*cd+3,me.z+Math.cos(cy)*Math.cos(cpp)*cd);cam.lookAt(me.x,viewY+(skyV?2:inside!==null?4:7+cd*.25),me.z);
@@ -6947,7 +7132,7 @@ const age=now-landImpactAt;
 if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!activityMode){
  cam.position.y-=landImpactPower*Math.sin(age*.033)*Math.pow(1-age/230,2);
 }
-const following=inside===null&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!window.__svCam&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!ledgeFlight&&!skyV;
+const following=inside===null&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!window.__svCam&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!skyV;
 followView(dt,following,hereOnTree);
 updateSignTags();
 clearForeground(following,following&&hereOnTree);
