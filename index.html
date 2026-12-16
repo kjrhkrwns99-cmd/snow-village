@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="./install/storybook-192.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-walkable-snow-1">
+<meta name="snow-village-build" content="snow-village-winter-album-20261216">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -392,6 +392,57 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
 
 </style><link rel="stylesheet" href="./winter-stage.css?v=closet1">
 <style>#svRoastView[hidden]{display:none!important}</style>
+<style>
+/* Snow Village • 겨울 사진 도감 / local scrapbook */
+#svPhotoTools #albumOpen{border:1px solid #9ac5d6;background:#253d55;border-radius:18px;padding:0 12px;min-height:36px;color:#ffe6b9;}
+#svPhotoTools .pbHead{margin-bottom:7px}
+#photo .pbTitle{font-size:18px;margin:3px 0 9px}
+#photo #ph{max-height:53dvh;max-width:100%}
+#photo #albumKeep{border:1px solid #f4ce8d;background:linear-gradient(#624638,#493239);width:100%;min-height:44px;border-radius:12px;margin:10px 0 0;padding:8px 3px;color:#ffe7b6;font:800 14px/1.4 system-ui;color:#ffdfac}
+#photo #albumKeep[hidden]{display:none!important}
+#worldPlaces [data-album-focus]:focus{outline:2px solid #ffcc71;outline-offset:-2px}
+#photo #albumKeep[data-ok]{background:#1d5055;color:#b3fff1;border-color:#75d8d0}
+#photo .photoNote{color:#dae4eb}
+body:has(#winterAlbum[open]){touch-action:pan-y}
+#winterAlbum{box-sizing:border-box;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;width:min(92vw,406px);max-height:91dvh;border:1px solid #e6be88;box-shadow:0 16px 55px #0a081aea,inset 0 0 0 4px #41556a77,inset 0 0 0 5px #ffdb9722;padding:22px 20px;background:radial-gradient(ellipse at 100% -10%,#486283,transparent 49%),linear-gradient(155deg,#20344b,#181930);border-radius:25px;color:#fff7e7;text-align:left;font-family:system-ui,'Noto Sans KR',sans-serif}
+#winterAlbum::backdrop{background:#12162b8a;backdrop-filter:blur(3px)}
+#winterAlbum [hidden]{display:none!important}
+#winterAlbum button{cursor:pointer;background:transparent;color:inherit;padding:0;min-width:0;border:none;display:block;font-family:inherit;line-height:1.35;touch-action:manipulation}
+#winterAlbum button:focus-visible{outline:3px solid #ffcc71;outline-offset:2px}
+#winterAlbum header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#winterAlbum header small{display:block;font-size:10px;letter-spacing:.23em;color:#ffdca2;font-weight:850}
+#winterAlbum h2{font-size:22px;letter-spacing:-.04em;margin:1px 0 0;color:#fff3dc}
+#winterAlbum #albumClose{border:1px solid #dfecff55;font-size:15px;width:54px;height:42px;border-radius:14px;background:#101b3344}
+#albumSummary{display:flex;align-items:center;justify-content:space-between;color:#c1d5e6;font-size:13px;font-weight:550;margin:12px 0 14px}
+#albumSummary b{font-size:16px;color:#fed293}
+#albumGrid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#winterAlbum .slot{border-radius:13px;overflow:hidden;text-align:left;border:1px dashed #a7cee485;position:relative;min-height:112px;background:linear-gradient(145deg,#2d4562,#243653)}
+#winterAlbum .slot[data-saved]{border:2px solid #ffe3a9}
+#winterAlbum .slot:active{filter:brightness(1.12)}
+#winterAlbum .slot:first-child{grid-column:1/-1}
+#winterAlbum .slot:first-child .scenic{height:132px}
+#winterAlbum .slot:first-child .scenic img{object-position:center 54%}
+#winterAlbum .scenic{height:72px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(170deg,var(--tint),#243653);color:#d4ebfb}
+#winterAlbum .scenic img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 57%}
+#winterAlbum .scenic::before{content:'✧ 　 ✧';position:absolute;color:#ffdfad;top:9%;left:12%;transform:rotate(-12deg);font-size:13px}
+#winterAlbum .scenic::after{content:'✧';position:absolute;font-size:15px;color:#ffdfad;top:23%;right:14%}
+#winterAlbum .slot[data-saved] .scenic::after{content:'✓';font-size:14px;display:grid;place-items:center;width:25px;height:25px;background:#ffe2a3;color:#27344c;right:8px;top:8px;border-radius:100%}
+#winterAlbum .art{height:76%;width:62%;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#winterAlbum .place{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:13px;font-weight:800;padding:11px 9px;color:#fffbf0}
+#winterAlbum .place small{font-size:11px;font-weight:550;color:#badbef}
+#winterAlbum .slot[data-saved] .place{background:#f7e8cd;color:#3c2b28}
+#winterAlbum .slot[data-saved] small{color:#755649}
+#albumTip{line-height:1.55;margin:15px 0 0;font-size:12px;color:#c8dcea;text-align:center;word-break:keep-all;text-wrap:balance;white-space:pre-line}
+#albumView{text-align:center}
+#albumView img{max-width:100%;max-height:53dvh;object-fit:contain}
+#albumView h3{margin:10px 0 10px;font-size:16px;color:#fce0ad}
+#winterAlbum .albumActions{display:flex;gap:8px;margin-top:14px}
+#winterAlbum .albumActions button{background:#324d68;border-radius:11px;flex:1;padding:10px 4px;min-height:42px;font-size:14px}
+#winterAlbum #albumErase{background:#553541;color:#ffd4cc}
+@media(max-width:346px){#winterAlbum{padding:18px 13px}#albumGrid{gap:8px}#winterAlbum .place{font-size:12px;padding:11px 6px}#winterAlbum .place small{font-size:10px}}
+@media(max-height:730px){#winterAlbum .slot:first-child .scenic{height:77px}#winterAlbum .scenic{height:56px}#winterAlbum .slot{min-height:84px}#photo #ph{max-height:46dvh}}
+</style>
+
 </head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
@@ -514,15 +565,29 @@ body[data-sv-sled="hill"] #jb{bottom:calc(env(safe-area-inset-bottom,0px) + 172p
  </div>
 </section>
 <div class="m" id="gear"><div class="g"><h2>🏔 설산 장비 선택</h2><div class="row"><button class="sel" data-gear="0">🛷 썰매</button><button class="sel" data-gear="1">🎿 스키</button><button class="sel" data-gear="2">🏂 보드</button></div><button class="sel" id="gearClose">닫기</button></div></div><section id="svPhotoTools" aria-label="눈꽃 사진관 촬영 설정" hidden>
- <div class="pbHead"><strong>❄️ 눈꽃 사진관</strong><span class="pbBrand" aria-hidden="true">SNOW VILLAGE</span></div><p>친구와 화면에 들어오게 구도를 잡아 보세요.</p>
+ <div class="pbHead"><strong>❄️ 눈꽃 사진관</strong><button id="albumOpen" type="button" aria-haspopup="dialog">겨울 도감</button></div><p>원하는 구도를 잡고 다섯 명소의 엽서를 모아 보세요.</p>
  <div class="photoRow" role="group" aria-label="엽서 액자">
   <button type="button" data-postcard-frame="snow" aria-pressed="true">눈꽃</button><button type="button" data-postcard-frame="film" aria-pressed="false">필름</button><button type="button" data-postcard-frame="cabin" aria-pressed="false">통나무</button>
  </div><div class="photoRow pbActions">
   <button type="button" id="svPhotoShoot">3초 촬영</button><button type="button" id="svPhotoCancel">취소</button>
  </div>
 </section>
+<dialog id="winterAlbum" aria-labelledby="albumTitle">
+ <header><div><small>SNOW VILLAGE</small><h2 id="albumTitle">겨울 사진 도감</h2></div><button type="button" id="albumClose" autofocus>닫기</button></header>
+ <section id="albumShelf">
+  <div id="albumSummary"><span id="albumPrompt"></span><b id="albumTotal"></b></div>
+  <div id="albumGrid"></div>
+ </section>
+ <section id="albumView" hidden>
+  <h3 id="albumLocation"></h3>
+  <img id="albumZoom" alt="도감에 보관한 겨울 엽서">
+  <div class="albumActions"><button type="button" id="albumBack">목록</button><button type="button" id="albumErase">사진 지우기</button></div>
+ </section>
+ <p id="albumTip" role="status"></p>
+</dialog>
+
 <div id="svPhotoGuide" hidden></div><div id="svPhotoCount" aria-live="polite" hidden></div>
-<div class="m" id="photo" role="dialog" aria-modal="true" aria-labelledby="svPhotoTitle"><div class="g"><h2 class="pbTitle" id="svPhotoTitle">📷 눈꽃 엽서</h2><img id="ph" alt="날짜 도장이 찍힌 스노우빌리지 엽서"><p class="photoNote">저장 버튼을 누르거나 이미지를 길게 눌러 보세요.</p><div class="photoRow"><a id="svPhotoSave" hidden download>PNG 저장</a><button type="button" id="svPhotoRetake">다시 찍기</button><button type="button" id="px">닫기</button></div></div></div>
+<div class="m" id="photo" role="dialog" aria-modal="true" aria-labelledby="svPhotoTitle"><div class="g"><h2 class="pbTitle" id="svPhotoTitle">📷 눈꽃 엽서</h2><img id="ph" alt="날짜 도장이 찍힌 스노우빌리지 엽서"><button id="albumKeep" type="button">도감에 담기</button><p class="photoNote" role="status" id="albumStatus"></p><div class="photoRow"><a id="svPhotoSave" hidden download>PNG 저장</a><button type="button" id="svPhotoRetake">다시 찍기</button><button type="button" id="px">닫기</button></div></div></div>
 
 <button id="svSutHint" class="sel" type="button" hidden>🂠 낡은 패 상자 열기</button>
 <dialog id="svSut" aria-labelledby="svSutTitle">
@@ -3065,7 +3130,7 @@ function ledgeWings(){
 function walkAxes(){
  let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  let iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- if(fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
+ if($('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
  const len=Math.max(1,Math.hypot(ix,iz));return [ix/len,iz/len];
 }
 // Movement follows the onscreen camera even if the avatar changes pose or
@@ -3264,7 +3329,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
+ return started&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -6532,6 +6597,13 @@ const villageWorld=(()=>{
   listPlaces();mapFocus=id;$('onlineList').style.display='none';mapDialog.style.display='flex';$('worldOpen').setAttribute('aria-expanded','true');
   drawFriendMap();(mapNodes.get(id)?.button||$('worldClose')).focus();
  }
+ // Photo album highlights the existing map control; it never moves the player itself.
+ function openAlbumMap(id){
+  openWorldMap();
+  const target=Array.from(places.querySelectorAll('button[data-district]')).find(b=>b.dataset.district===id);
+  if(target){target.dataset.albumFocus='';target.focus();}
+ }
+ function nearestDistrict(){return districts.reduce((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)<Math.hypot(a.x-me.x,a.z-me.z)?b:a,districts[0]);}
  $('worldOpen').onclick=()=>mapDialog.style.display==='flex'?closeWorldMap():openWorldMap();
  $('worldClose').onclick=closeWorldMap;
  mapDialog.addEventListener('click',e=>{if(e.target===mapDialog)closeWorldMap();});
@@ -6551,10 +6623,10 @@ const villageWorld=(()=>{
 
   if(Math.hypot(me.x-137,me.z-82)<115)drawFilm(filmTime());
   if(view&&((me.moving&&!view.walk)||inside!==null||attraction||liftRide||me.ride||me.iceRide||(me.jh||0)>.10))clearView();
-  const here=inside!==null?doorways[inside].name:districts.reduce((a,b)=>Math.hypot(b.x-me.x,b.z-me.z)<Math.hypot(a.x-me.x,a.z-me.z)?b:a,districts[0]).name;
+  const here=inside!==null?doorways[inside].name:nearestDistrict().name;
   if(here!==lastStamp){lastStamp=here;$('worldOpen').textContent='🗺 '+here;}
  }
- return {range,actions,step,clearView,openWorldMap,showAurora,stepScopeWalk,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
+ return {range,actions,step,clearView,openWorldMap,showAurora,districts,openAlbumMap,travelAllowed,photoPlace:()=>inside===null?nearestDistrict():null,stepScopeWalk,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
 })();
 
 const spots=[...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7.8,door:true,l:'🏠 '+(homes?.themes[i].title||h[3])+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
@@ -6575,11 +6647,106 @@ winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
   cabin:{base:'#b0744d',mat:'#3e261a',text:'#fff3d4',accent:'#fff0c1',line:'#74432e'}
  };
  let frame='snow',raf=0,deadline=0,objectURL='',serial=0;
+
+ // Each image is stored only after an explicit press. One slot per district.
+ const book=$('winterAlbum'),openBook=$('albumOpen'),keep=$('albumKeep'),shelf=$('albumShelf'),zoom=$('albumView');
+ const sites=villageWorld.districts,slotKey=id=>'snow-village:winter-album:v1:'+id;
+ const art={
+  plaza:['#445d79','M32 5l-12 16h7L15 34h34L37 21h7zm0 29v6M10 40h44M23 26l11-4m-6 9l10-3'],
+  cinema:['#655986','M9 14h46v22H9Zm0 0 44-8-1-5L8 9ZM27 20l12 5-12 6ZM15 36v4m34-4v4'],
+  grove:['#336361','M23 13h18v21H23Zm-4 0 13-7 13 7M32 1v5m0 13c8 6 6 11 0 11s-6-5 0-11zm-12 15h24m-12 0v6M8 40h48'],
+  lake:['#365882','M43 24A15 15 0 0 1 27 3a15 15 0 1 0 16 21ZM6 34q5-3 13 0t13 0 13 0 13 0M17 40h30M48 6v8m-4-4h8'],
+  ridge:['#4b507c','M3 38l16-20 10 12 11-15 21 23ZM16 24l4 2 3-3m12-1 6 3 4-4M3 14C16-7 23 15 34 5S49 15 61 3M47 12c6 2 9 1 13-2']
+ };
+ let taken=null,selection=null,eraseStep=false;
+ function readSlot(d){
+  try{
+   const rec=JSON.parse(localStorage.getItem(slotKey(d.id))||'null');
+   return rec&&/^data:image\/(jpeg|webp);base64,/.test(rec.src)&&/^\d{4}-\d\d-\d\d$/.test(rec.when)?rec:null;
+  }catch{return null;}
+ }
+ function countSaved(){return sites.filter(d=>readSlot(d)).length;}
+ function updateCount(){openBook.textContent='겨울 도감 '+countSaved()+' / '+sites.length;}
+ function stampText(){return countSaved()===sites.length?'사진을 누르면 크게 볼 수 있어요.':'빈칸을 누르면 지도에서 명소를 찾을 수 있어요.';}
+ function renderShelf(){
+  shelf.hidden=false;zoom.hidden=true;selection=null;
+  const grid=$('albumGrid');grid.replaceChildren();
+  const count=countSaved();updateCount();
+  $('albumTotal').textContent=count+' / '+sites.length;
+  $('albumPrompt').textContent=count===sites.length?'다섯 곳의 겨울을 모두 담았어요!':count?'남은 명소 '+(sites.length-count)+'곳':'다섯 명소의 겨울을 담아 보세요';
+  $('albumTip').textContent=stampText()+'\n이 브라우저에만 보관해요.';
+  for(const d of sites){
+   const saved=readSlot(d),tile=document.createElement('button');
+   tile.type='button';tile.className='slot';tile.dataset.place=d.id;
+   const scenic=document.createElement('span');scenic.className='scenic';scenic.style.setProperty('--tint',art[d.id][0]);
+   const location=document.createElement('span');location.className='place';location.textContent=d.name;
+   const hint=document.createElement('small');location.append(hint);tile.append(scenic,location);grid.append(tile);
+   if(saved){
+    tile.dataset.saved='';tile.setAttribute('aria-label',d.name+' 사진 크게 보기');
+    const img=new Image();img.alt='';img.src=saved.src;scenic.append(img);
+    hint.textContent=saved.when.slice(5).replace('-','.');
+    tile.onclick=()=>inspect(d,saved);
+   }else{
+    scenic.innerHTML='<svg class="art" aria-hidden="true" viewBox="0 0 64 44"><path d="'+art[d.id][1]+'"/></svg>';
+    hint.textContent='지도 ›';tile.setAttribute('aria-label',d.name+' 지도에서 보기');
+    tile.onclick=()=>{
+     if(!villageWorld.travelAllowed()||fishSession||$('svRoast').open){$('albumTip').textContent='실내 또는 체험을 마친 뒤 이동해 주세요.';return;}
+     book.close();if(result.style.display==='flex')closeResult(false);else view(false,false);
+     villageWorld.openAlbumMap(d.id);
+    };
+   }
+  }
+ }
+ function inspect(d,pic){
+  selection=d;eraseStep=false;shelf.hidden=true;zoom.hidden=false;
+  $('albumLocation').textContent=d.name+' · '+pic.when;
+  $('albumZoom').src=pic.src;$('albumErase').textContent='사진 지우기';
+  $('albumTip').textContent='이 브라우저에 보관 중인 도감용 사진이에요.';
+  $('albumBack').focus();
+ }
+ function displayBook(){if(deadline)return;renderShelf();book.showModal();}
+ $('albumClose').onclick=()=>book.close();
+ $('albumBack').onclick=()=>{renderShelf();$('albumClose').focus()};
+ $('albumErase').onclick=()=>{
+  if(!selection)return;
+  if(!eraseStep){eraseStep=true;$('albumTip').textContent='이 사진을 도감에서 지울까요?';$('albumErase').textContent='네, 지울게요';return;}
+  try{localStorage.removeItem(slotKey(selection.id));}catch{$('albumTip').textContent='사진을 지울 수 없어요.';return;}
+  if(taken?.place?.id===selection.id)prepare(taken);
+  renderShelf();$('albumClose').focus();
+ };
+ openBook.onclick=displayBook;
+ addEventListener('keydown',e=>{if(book.open)e.stopImmediatePropagation();},true);
+ function prepare(snapshot){
+  taken=snapshot;
+  const d=taken.place;
+  delete keep.dataset.ok;keep.hidden=!d;keep.disabled=!d;
+  if(!d){$('albumStatus').textContent='실내에서 찍은 사진은 PNG로 저장할 수 있어요.';return;}
+  const prev=readSlot(d);
+  keep.textContent=d.name+(prev?' · 도감 사진 바꾸기':' · 도감에 담기');
+  $('albumStatus').textContent='명소마다 한 장씩 이 브라우저에만 보관해요.';
+  keep.onclick=()=>{
+   if(keep.hasAttribute('data-ok')){displayBook();return;}
+   if(prev&&!taken.replace){taken.replace=true;keep.textContent='이 사진으로 교체';$('albumStatus').textContent='도감에 있던 '+d.name+' 사진을 바꿀까요?';return;}
+   try{
+    const src=taken.canvas,ratio=Math.min(1,800/Math.max(src.width,src.height));
+    const mini=document.createElement('canvas');
+    mini.width=Math.round(src.width*ratio);mini.height=Math.round(src.height*ratio);
+    mini.getContext('2d').drawImage(src,0,0,mini.width,mini.height);
+    const pic={when:taken.when,src:mini.toDataURL('image/jpeg',.86)};
+    localStorage.setItem(slotKey(d.id),JSON.stringify(pic));if(!readSlot(d))throw Error('unavailable');
+    updateCount();keep.dataset.ok='';keep.textContent='✓ '+d.name+' 보관 완료 · 도감 보기';
+    $('albumStatus').textContent='원본은 PNG 저장을 눌러 따로 받을 수 있어요.';
+    displayBook();
+   }catch{$('albumStatus').textContent='보관할 공간이 부족하거나 저장이 차단됐어요. PNG 저장을 이용해 주세요.';}
+  };
+ }
+ updateCount();
+
  const setFrame=(name)=>{if(!themes[name])return;frame=name;frames.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.postcardFrame===name)));};
- const clearImage=()=>{if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';image.removeAttribute('src');save.removeAttribute('href');save.hidden=true;};
+ const clearImage=()=>{taken=null;keep.onclick=null;if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';image.removeAttribute('src');save.removeAttribute('href');save.hidden=true;};
  function resetTimer(){
   if(raf)cancelAnimationFrame(raf);raf=0;deadline=0;count.hidden=true;count.textContent='';
-  shoot.disabled=false;frames.forEach(b=>b.disabled=false);
+  shoot.disabled=openBook.disabled=false;frames.forEach(b=>b.disabled=false);
  }
  function view(open,focus=true){
   resetTimer();tools.hidden=guide.hidden=!open;button.setAttribute('aria-expanded',String(open));if(focus)(open?shoot:button).focus({preventScroll:true});
@@ -6620,14 +6787,15 @@ winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
  }
  function done(){
   const selected=++serial;view(false,false);
-  let canvas;const now=new Date();
+  let canvas;const now=new Date(),place=villageWorld.photoPlace();
   try{canvas=capture(now);}catch(e){toast('사진을 찍지 못했어요. 다시 시도해 주세요.');view(true);return;}
   canvas.toBlob(blob=>{
    if(selected!==serial)return;
    if(!blob){toast('엽서를 만들지 못했어요. 다시 시도해 주세요.');view(true);return;}
    clearImage();objectURL=URL.createObjectURL(blob);image.src=objectURL;save.href=objectURL;
    save.download='스노우빌리지_눈꽃엽서_'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(now)+'.png';
-   save.hidden=false;result.style.display='flex';save.focus({preventScroll:true});
+   prepare({place,canvas,when:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(now)});
+   save.hidden=false;result.style.display='flex';(place?keep:save).focus({preventScroll:true});
   },'image/png');
  }
  function tick(){
@@ -6639,7 +6807,7 @@ winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
  }
  button.onclick=()=>{if(cameraInputAllowed()){serial++;view(tools.hidden);}};
  frames.forEach(b=>b.onclick=()=>setFrame(b.dataset.postcardFrame));
- shoot.onclick=()=>{if(!tools.hidden&&!deadline&&cameraInputAllowed()){deadline=performance.now()+3000;count.hidden=false;shoot.disabled=true;frames.forEach(b=>b.disabled=true);tick();}};
+ shoot.onclick=()=>{if(!tools.hidden&&!deadline&&cameraInputAllowed()){deadline=performance.now()+3000;count.hidden=false;shoot.disabled=openBook.disabled=true;frames.forEach(b=>b.disabled=true);tick();}};
  $('svPhotoCancel').onclick=()=>{if(deadline){resetTimer();shoot.focus();}else{serial++;view(false);}};
  $('svPhotoRetake').onclick=()=>closeResult(true);
  $('px').onclick=()=>closeResult(false);
