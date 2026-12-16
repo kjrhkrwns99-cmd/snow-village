@@ -456,7 +456,21 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 #skyTrain button:active{transform:scale(.96)}
 #skyTrain button:focus-visible{outline:2px solid #ffeeb8;outline-offset:1px}
 @media(orientation:landscape) and (max-height:540px){#skyTrain{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:257px}}
-</style><link rel="stylesheet" href="./winter-ui.css?v=20261216"></head><body>
+</style><link rel="stylesheet" href="./winter-ui.css?v=20261216"><style id="sv-closet-copy-1">
+#rewards #svCopyOpen{display:block;width:100%;min-height:44px;margin:0 0 12px;border:1px solid #d2b28091;background:#513444;color:#ffe5ad;font-weight:750}
+#rewards #svCopyOpen[hidden],#svCopyDialog:not([open]),#svCopyDialog [hidden]{display:none!important}
+#svCopyDialog{color:#fff8ee;background:linear-gradient(135deg,#352844,#191936);border:1px solid #d8ad82;border-radius:22px;box-sizing:border-box;padding:20px;width:min(395px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;touch-action:pan-y;text-align:left;word-break:keep-all;line-height:1.5;box-shadow:0 12px 48px #09061e99}
+#svCopyDialog::backdrop{background:#0b061dcc}
+#svCopyDialog p{font-size:15px;margin:12px 0;color:#f3e9ff;line-height:1.52}
+#svCopyDialog #svCopyNames{color:#ffe0ab;font-weight:bold}
+#svCopyDialog label{font-size:14px;color:#ddd7f4}
+#rewards #svCopyDialog input{display:block;width:100%;max-width:none;font:16px system-ui;box-sizing:border-box;height:48px;margin-top:6px;user-select:text;-webkit-user-select:text;touch-action:auto;color:#fff;background:#100e27;border:1px solid #b9a4d9;border-radius:12px;padding:10px;text-align:left}
+#svCopyDialog #svCopyStatus{color:#aaf0da;min-height:24px}
+#svCopyDialog>div{display:flex;gap:10px}
+#rewards #svCopyDialog button{min-height:46px}
+#rewards #svCopyConfirm{flex:1;background:#ffdf9c;color:#50253c}
+</style>
+</head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
  <div class="aurora-lens" aria-hidden="true"></div>
@@ -573,6 +587,16 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
  <header><div><h2 id="closetTitle">내 옷장</h2><p id="rewardStatus"></p></div>
  <button type="button" id="claimGift">선물 상자 열기</button>
  <button id="rewardClose" type="button">닫기</button></header>
+ <button type="button" id="svCopyOpen" aria-haspopup="dialog" hidden>앱으로 옷장 복사</button>
+ <dialog id="svCopyDialog" aria-labelledby="svCopyTitle">
+  <h2 id="svCopyTitle">브라우저에서 앱으로</h2>
+  <p id="svCopyGuide"></p>
+  <p id="svCopyNames">빨간 산타 모자 · 포근한 목도리 · 별빛 지팡이</p>
+  <label for="svCopyField">복사 코드</label>
+  <input id="svCopyField" type="text" maxlength="90" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="브라우저에서 복사한 코드 붙여넣기">
+  <p id="svCopyStatus" role="status" aria-live="polite"></p>
+  <div><button type="button" id="svCopyCancel">닫기</button><button type="button" id="svCopyConfirm">코드 복사</button></div>
+ </dialog>
  <div class="fitting">
   <div class="mirror">
    <div id="turntable" tabindex="0" role="group" aria-label="의상 미리보기. 드래그하거나 좌우 방향키로 돌리기"></div>
@@ -5591,7 +5615,108 @@ function setReward(i,toggle){
 const closet=$('rewards'),mirror=$('turntable'),closetButton=$('wardrobeOpen');
 const slotLabels={head:'머리',neck:'목',body:'몸',back:'날개',hand:'손',halo:'후광'};
 let selectedSlot='head',mirrorDrag=null,mirrorAngle=.12,closetFocus=null,lookIndex=0;
+// SV wardrobe copy v1: browser -> installed app only. No accounts or network.
+// The checksum catches paste errors; it is NOT a signature or proof of ownership.
+const svCopy=(()=>{
+ const ids=[0,1,7],key='sv_rewards';
+ const open=$('svCopyOpen'),box=$('svCopyDialog'),field=$('svCopyField'),action=$('svCopyConfirm'),status=$('svCopyStatus');
+ const installed=()=>navigator.standalone===true||window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches;
+ const supported=()=>!devMode&&!!window.crypto?.subtle&&typeof box.showModal==='function'&&ids.every(i=>validReward(i)&&!rewardCatalog[i].dev);
+ let generation=0,receiving=false;
+ const invalid=()=>{throw Error('invalid');};
+ function read(){
+  const raw=localStorage.getItem(key);
+  const saved=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(saved)||saved.some(i=>!validReward(i)||rewardCatalog[i].dev))invalid();
+  return {raw,saved};
+ }
+ const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+ const checksum=async payload=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('snow-village/wardrobe/v1/'+payload)))).slice(0,12);
+ const now=()=>Math.floor(Date.now()/1000);
+ async function issue(){
+  const {saved}=read();
+  if(!ids.every(i=>saved.includes(i)))return '';
+  const payload='SV1-017-'+now().toString(36).toUpperCase()+'-'+hex(crypto.getRandomValues(new Uint8Array(8)));
+  return payload+'-'+await checksum(payload);
+ }
+ async function valid(code){
+  const match=/^SV1-017-([0-9A-Z]{6,7})-[0-9A-F]{16}-([0-9A-F]{12})$/.exec(code);
+  if(!match||await checksum(code.slice(0,-13))!==match[2])return false;
+  const age=now()-parseInt(match[1],36);
+  return age>=0&&age<600;
+ }
+ function close(){
+  ++generation;field.value='';status.textContent='';
+  if(box.open)box.close();
+ }
+ function refresh(){
+  open.hidden=!supported();
+  open.textContent=installed()?'브라우저 옷장 가져오기':'앱으로 옷장 복사';
+  if(open.hidden&&box.open)close();
+ }
+ function current(ticket){return ticket===generation&&box.open&&supported()&&receiving===installed();}
+ const retry='저장 공간과 옷장 상태를 확인한 뒤 다시 시도해 주세요.';
+ open.onclick=async()=>{
+  if(!supported()||box.open)return;
+  const ticket=++generation;
+  receiving=installed();field.value='';field.readOnly=!receiving;field.hidden=false;action.hidden=false;action.disabled=true;
+  $('svCopyGuide').textContent=receiving?'원래 브라우저의 내 옷장에서 코드를 복사해 아래에 붙여넣으세요. 없는 아이템만 추가하고 기존 착용은 유지해요.':'원래 옷장은 그대로 남아요. 코드를 복사한 뒤 설치한 앱의 내 옷장에서 ‘브라우저 옷장 가져오기’를 누르세요.';
+  action.textContent=receiving?'앱에 추가하기':'코드 복사';
+  status.textContent=receiving?'직접 만든 코드만 사용하세요.':'코드 확인 중…';
+  box.showModal();
+  try{
+   if(receiving){
+    const {saved}=read(),n=ids.filter(i=>!saved.includes(i)).length;
+    if(!n){status.textContent='이미 세 가지를 모두 보유하고 있어요.';action.hidden=true;return;}
+    action.textContent='앱에 '+n+'개 추가하기';field.focus();return;
+   }
+   const code=await issue();
+   if(!current(ticket))return;
+   if(!code){status.textContent='세 가지를 모두 보유한 브라우저에서만 복사할 수 있어요.';action.hidden=true;return;}
+   field.value=code;action.disabled=false;status.textContent='10분간 유효해요. 다른 사람에게 공유하지 마세요.';
+  }catch{if(current(ticket))status.textContent=retry;}
+ };
+ field.oninput=()=>{if(receiving&&!action.hidden)action.disabled=!field.value.trim();};
+ action.onclick=async()=>{
+  const ticket=generation;
+  if(!current(ticket)||action.disabled||action.hidden)return;
+  action.disabled=true;
+  if(!receiving){
+   try{
+    await navigator.clipboard.writeText(field.value);
+    if(current(ticket))status.textContent='복사했어요. 앱에서 내 옷장 → 브라우저 옷장 가져오기를 누르세요.';
+   }catch{
+    if(current(ticket)){field.focus();field.select();status.textContent='코드를 길게 눌러 전체 선택 후 복사해 주세요.';}
+   }finally{if(current(ticket))action.disabled=false;}
+   return;
+  }
+  const code=field.value.trim();field.readOnly=true;
+  try{
+   const ok=await valid(code);
+   if(!current(ticket))return;
+   if(!ok){status.textContent='코드가 올바르지 않거나 10분이 지났어요. 브라우저에서 새로 복사하세요.';return;}
+   const {raw,saved}=read();
+   const merged=[...new Set([...saved,...owned.filter(i=>validReward(i)&&!rewardCatalog[i].dev)])];
+   const added=ids.filter(i=>!merged.includes(i));
+   if(added.length){
+    const next=JSON.stringify([...merged,...added]);
+    if(localStorage.getItem(key)!==raw)invalid();
+    localStorage.setItem(key,next);
+    if(localStorage.getItem(key)!==next)invalid();
+   }
+   owned=[...merged,...added];
+   field.value='';action.hidden=true;rewardUI();
+   status.textContent=added.length?added.length+'개를 앱에 추가했어요. 머리·목·손에서 착용하세요.':'이미 세 가지를 모두 보유하고 있어요.';
+  }catch{if(current(ticket))status.textContent=retry;}
+  finally{if(current(ticket)&&!action.hidden){field.readOnly=false;action.disabled=!field.value.trim();}}
+ };
+ box.onkeydown=e=>e.stopPropagation();
+ box.oncancel=e=>{e.preventDefault();close();};
+ $('svCopyCancel').onclick=close;
+ return {close,refresh};
+})();
 function rewardUI(){
+ svCopy.refresh();
  const choices=devMode?rewardCatalog.map((_,i)=>i):owned.filter(i=>!rewardCatalog[i].dev);
  $('rewardStatus').textContent=devMode?'개발자 모드 · 전 품목 '+choices.length+'개':'선물 '+got.length+'/10 · 보유 '+choices.length+'개';
  $('claimGift').hidden=devMode;
@@ -5646,6 +5771,7 @@ function openCloset(){
  faceMirror(selectedSlot==='back');rewardUI();$('rewardClose').focus({preventScroll:true});
 }
 function closeCloset(){
+ svCopy.close();
  closet.style.display='none';mirrorDrag=null;
  stageGrid.before(pCanvas);stageChanged=true;
  closetFocus?.focus({preventScroll:true});
@@ -5680,7 +5806,7 @@ closet.onkeydown=e=>{
   e.preventDefault();turnMirror(e.key==='ArrowRight'?.3:-.3);
  }
  if(e.key==='Tab'){
-  const stops=Array.from(closet.querySelectorAll('button:not(:disabled):not([hidden]),[tabindex="0"]'));
+  const stops=Array.from(closet.querySelectorAll('button:not(:disabled):not([hidden]),[tabindex="0"]')).filter(b=>!b.closest('dialog:not([open])'));
   const edge=e.shiftKey?0:stops.length-1;
   if(e.target===stops[edge]){e.preventDefault();stops[stops.length-1-edge].focus();}
  }
