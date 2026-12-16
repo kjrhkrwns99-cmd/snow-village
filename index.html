@@ -470,7 +470,16 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 #rewards #svCopyDialog button{min-height:46px}
 #rewards #svCopyConfirm{flex:1;background:#ffdf9c;color:#50253c}
 </style>
-</head><body>
+<style>
+#skyPair[hidden],#skySeats[hidden],#skyBuddy[hidden]{display:none!important}
+#skyPair{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(137px + env(safe-area-inset-bottom,0px));z-index:3;background:linear-gradient(#166153,#113d3a);border:1px solid #fff4b896;border-radius:28px;color:#fff5d6;box-shadow:0 4px 0 #122c2c,0 6px 20px #14234755;font-size:15px;font-weight:800;min-height:45px;padding:8px 16px;white-space:nowrap}
+#skyMeta{display:flex;align-items:center;justify-content:center;gap:8px}
+#skySeats{padding:4px 0 5px;font-size:14px;line-height:19px;color:#ffe6ac;font-weight:700;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#skyTrain button:disabled{opacity:.6}
+body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
+@media(max-height:460px){#skyPair{bottom:calc(70px + env(safe-area-inset-bottom,0px));left:35%}#skyPair:not([hidden])~#act{left:65%}}
+@media(max-width:375px){#skyPair{font-size:14px;padding:8px 12px}}
+</style></head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
  <div class="aurora-lens" aria-hidden="true"></div>
@@ -518,8 +527,10 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 <svg id="worldSvg" viewBox="0 0 400 303" role="img" aria-label="스노우빌리지 지역, 나와 친구의 게임 속 위치"></svg>
 <div id="mapKey"><b>● 나</b><b>● 친구</b><span id="mapFriendStatus" role="status"></span></div><div id="mapFriendList" role="group" aria-label="지도에서 친구 찾기"></div>
 <div id="worldPlaces"></div><button class="sel" id="worldClose">지도 닫기</button></div></div>
-<section id="skyTrain" aria-label="소원 트리 곤돌라" hidden>
- <b id="skyDest" role="status"></b><div class="journey" aria-hidden="true"><i id="skyLine"></i></div>
+<button hidden id="skyPair" type="button">둘이 타기 · 2인승</button>
+<section id="skyTrain"  aria-label="소원 트리 곤돌라" hidden>
+ <div id="skyMeta"><span id="skySeats" role="status" hidden></span></div>
+ <b id="skyDest"  role="status"></b><div class="journey" aria-hidden="true"><i id="skyLine"></i></div>
  <div class="buttons"><button type="button" id="skyFocus">트리 보기</button><button type="button" id="skyPause">멈추기</button><button type="button" id="skyExit" aria-label="가까운 역에 내리기">내리기</button><button type="button" id="skyPhoto" aria-controls="svPhotoTools" aria-expanded="false">사진 찍기</button></div>
 </section>
 <div id="joy"><div id="knob"></div></div>
@@ -698,7 +709,8 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 const {makeRideDragCamera}=await import('./ride-camera.mjs?v=23');
 const rideDrag=makeRideDragCamera(T);
-const {makeGondola,STOPS}=await import('./gondola.mjs?v=20261216-2');
+const {makeGondola,STOPS}=await import('./gondola.mjs?v=duo1217');
+const {createDuo,firebaseRail,seatPose}=await import('./sky-ride.mjs');
 const campX=-42,campZ=28,campSeatRadius=6.5;
 const campSeats=Array.from({length:8},(_,i)=>{
  const a=i*PI/4+.4,x=campX+Math.cos(a)*campSeatRadius,z=campZ+Math.sin(a)*campSeatRadius;
@@ -6805,7 +6817,16 @@ const villageWorld=(()=>{
 })();
 
 function prepareCableCamera(){cy=0;cp=0;setCameraMagnify(1);}
-const gondola=makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
+const rail=firebaseRail({room:roomRef,connected:()=>!!(fdb&&connected&&joined)});
+let relay=null;
+function clearPassenger(){
+ if(relay){clearReward(relay.g);scene.remove(relay.g);relay.g.userData.nickname?.material?.map?.dispose();relay.g.userData.nickname?.material?.dispose();relay=null}
+}
+const cableDuo=createDuo({transport:rail,id:myKey,profile:()=>({n:me.n,c:me.c,look:outfitCode(outfit)}),now:chatServerNow,
+ changed:()=>{},lost:(arrived,i)=>{if(gondola.shared){gondola.exit(arrived?1-i:undefined,arrived);if(!arrived)toast('탑승 시간이 끝나 역에 내렸어요.')}}});
+function clearGuest(){clearPassenger()}
+addEventListener('pagehide',()=>cableDuo.close());
+const gondola=makeGondola({duo:cableDuo,clock:chatServerNow,clearGuest,T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
  controls:prepareCableCamera,
  canStart:()=>villageWorld.travelAllowed()&&!fishSession&&!zen&&!campSnack.open()&&!(me.jh>.05),
  onStart(){
@@ -6824,7 +6845,8 @@ const gondola=makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
  onEnd:()=>sync(true),
  blocked:()=>!cameraInputAllowed()||!$('svPhotoTools').hidden||!$('svPhotoCount').hidden
 });
-const spots=[...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,r:7.7,l:'🚠 곤돌라 타기',f:()=>gondola.enter(i)})),...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7.8,door:true,l:'🏠 '+(homes?.themes[i].title||h[3])+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
+$('skyPair').onclick=()=>{const i=STOPS.findIndex(s=>s.id===near?.id);if(i>=0&&cameraInputAllowed())gondola.together(i)};
+const spots=[...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,r:7.7,l:'혼자 타기',f:()=>gondola.enter(i)})),...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7.8,door:true,l:'🏠 '+(homes?.themes[i].title||h[3])+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
  const p=spiralWish.surface(me.x,me.z,me.gy);
  $('wishPlace').textContent=p?.deck?'별 전망대':p?.y>1.2?'나선길 · 지금 높이에 달기':'소원 광장';
  rw();wlInputState();$('wish').style.display='flex';$('wish').querySelector('.g').scrollTop=0;$('wx').focus({preventScroll:true});
@@ -7173,7 +7195,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('onlineList').style.displa
 $('chip').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();$('chip').click();}});
 $('lnk').onclick=()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('🔗 링크를 복사했어요! 친구에게 보내 보세요'),()=>toast('주소창의 링크를 친구에게 공유해 주세요'))};
 let last=performance.now(),lastLandscape=-Infinity;
-function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.g,b=g.userData.b,arm=g.userData.arm;b.position.y=0;b.rotation.z=0;b.rotation.y=0;arm.rotation.z=0;let jy=0;const el=now-(pl.eT||0);
+function anim(pl,t,now,cabin=false){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.g,b=g.userData.b,arm=g.userData.arm;b.position.y=0;b.rotation.z=0;b.rotation.y=0;arm.rotation.z=0;let jy=0;const el=now-(pl.eT||0);
  avatarMood(g,el<1850?({2:3,3:1,5:2}[pl.e]??0):0);
  const story=g.userData.story,walk=pl.moving&&!pl.ride&&!pl.sled&&!pl.sit&&!(pl.jh>.12),stride=walk?Math.sin(t*11.8):0;
  if(story){if(story.hairFlow)story.hairFlow.rotation.z=(walk?.048:.012)*Math.sin(t*(walk?9.4:2.9));const [a,d]=story.arms;a.rotation.x=-stride*.44;d.rotation.x=stride*.44;
@@ -7207,7 +7229,7 @@ function anim(pl,t,now){if(pl===me)pl.outfit=outfit;showReward(pl,t);const g=pl.
   b.rotation.z=Math.sin(t*1.4)*.025;
  }else if(walk)b.position.y=story?.stepHeight?.(stride)??Math.abs(stride)*.135;
 b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=(g.userData.outfit.kind===2?-.61:-1.37)+Math.sin(t*13)*.34;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3&&!reduceLandingMotion.matches)b.rotation.z=Math.sin(t*14)*.078}
-g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
+seatPose(g,cabin);if(cabin)jy=0;g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 // Only scenery may react to occlusion; this hook never changes the camera.
 function followView(_dt,active,onTree){
  const arch=rampView.arch.position;
@@ -7465,13 +7487,23 @@ if(me.jh>0){
  if(landed){floor=landed.y;me.jh=0;me.rampReverse=false;}
  if(me.jh<=0){me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),floor+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=floor;me.y=me.gy+(me.jh||0)}
-if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide&&!me.iceRide)winterLook.stepPrints(me);anim(me,t,Date.now());if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
+if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide&&!me.iceRide)winterLook.stepPrints(me);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
 const peerTypingNow=chatServerNow();
-players.forEach(p=>{if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now());drawPeerTyping(p,t,peerTypingNow);if(p.fishPresence||p.peerFishRig)stepPeerFishing(p,t,now,peerTypingNow)});
+const co=gondola.passenger;
+if(co&&!players.has(co.id)){
+ if(relay?.id!==co.id){clearPassenger();relay={id:co.id,e:-1,et:0,eT:0,sled:0,sayT:0,outfit:readOutfit(co.look,-1)};setChar(relay,co.c|0,co.n||'친구')}
+ gondola.seatPartner(relay);anim(relay,t,Date.now(),true);relay.g.userData.nickname.visible=false;
+ if(relay.g.userData.rewardMeshes?.badge)relay.g.userData.rewardMeshes.badge.visible=false;
+}else if(relay)clearPassenger();
+players.forEach((p,peerKey)=>{const riding=!!co&&co.id===peerKey;
+ if(riding)gondola.seatPartner(p);else if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now(),riding);
+ if(riding||p.wasPartner){if(p.g.userData.nickname)p.g.userData.nickname.visible=!riding;if(p.g.userData.rewardMeshes?.badge)p.g.userData.rewardMeshes.badge.visible=!riding}
+ p.wasPartner=riding;drawPeerTyping(p,t,peerTypingNow);if(p.fishPresence||p.peerFishRig)stepPeerFishing(p,t,now,peerTypingNow)});
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt);if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+$('skyPair').hidden=!!(ab.style.display!=='block'||attraction||inside!==null||treeView||!near||!STOPS.some(s=>s.id===near.id)||!cameraInputAllowed());
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!gondola.active&&!ledgeFlight&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){openCloset()}}});
 giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));

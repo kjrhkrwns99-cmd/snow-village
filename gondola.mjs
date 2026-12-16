@@ -1,4 +1,6 @@
-// Snow Village · Wish Tree scenic cableway. No server state, clocks or storage.
+// Snow Village · Shared cableway using a room clock and a single reservation per departure.
+import {elapsed as elapsedMs,seatOf,prune,TRIP} from './sky-ride.mjs';
+
 export const STOPS = [
   {id:'gondola',short:'달빛 호수',name:'호수 곤돌라',x:178,z:-100,yaw:0,cz:-107},
   {id:'gondolaRidge',short:'오로라 전망대',name:'전망대 곤돌라',x:127,z:-248,yaw:0,cz:-255}
@@ -41,7 +43,7 @@ export function frameCabin(T,cam,p,yawOffset,tiltOffset){
  cam.position.set(p.x+sn(angle)*reach,high,p.z+cs(angle)*reach);
  cam.lookAt(cam.position.x-sn(aimYaw)*Math.cos(aimPitch),high-Math.sin(aimPitch),cam.position.z-cs(aimYaw)*Math.cos(aimPitch));
 }
-export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,controls,canStart,onStart,onExit,onEnd,blocked}){
+export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,controls,canStart,onStart,onExit,onEnd,blocked,duo,clock,clearGuest}){
  const {point,progress,path}=createLine(T),PI=Math.PI;
  const group=(parent,x=0,y=0,z=0)=>{const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g;};
  const world=group(scene);world.name='wish-tree-cableway';
@@ -128,13 +130,13 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
  shell(steel,-.34,2.96,.39,.97);shell(wine,-.15,3.34,.29);
  shell(red,.47,3.37,1.05,1.055);shell(brass,.043,3.47,.10);shell(brass,1.03,3.61,.15);
  shell(green,1.17,3.56,.14);shell(cream,1.25,3.57,.044);
- const glassPanels=new T.CylinderGeometry(1,1,3.56,16,1,true);
+ const frontBars=group(car);const glassPanels=new T.CylinderGeometry(1,1,3.56,16,1,true);
  mesh(car,glassPanels,glass,0,3.02,0,3.46,1,2.88).rotation.y=PI/16;
  shell(brass,4.885,3.59,.15,.99,roof);shell(red,5.12,3.74,.41,.98,roof);
  shell(snow,5.41,3.73,.24,.945,roof);ball(roof,snow,0,5.50,0,3.51,.32,2.91);
  for(let j=0;j<16;j++){
   const a=(j+.5)*PI/8,x=Math.sin(a),z=Math.cos(a);
-  if([1,3,4,6,9,11,12,14].includes(j))bar(car,j===3||j===12?brass:wine,x*3.43,1.23,z*2.85,x*3.44,4.84,z*2.86,.086);
+  if([1,3,4,6,9,11,12,14].includes(j))bar([1,14].includes(j)?frontBars:car,j===3||j===12?brass:wine,x*3.43,1.23,z*2.85,x*3.44,4.84,z*2.86,.086);
   ball(roof,light,x*3.68,5.02,z*3.052,.082,.082,.082);
   if(j%3===1)lamp(roof,x*3.6,4.83,z*3,.098);
   if(j%2===1)ball(roof,snow,x*3.41,5.35,z*2.82,.41,.16,.39);
@@ -144,11 +146,11 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
   box(roof,brass,k*.48,6.65,0,.16,.78,.36);
   const wheel=mesh(roof,new T.CylinderGeometry(.31,.31,.31,14),steel,k*.42,7.1,0);
   wheel.rotation.x=PI/2;ball(roof,brass,k*.42,7.1,.165,.135,.135,.052);
-  const seat=k*1.11;
-  box(car,wine,seat,1.01,-.46,2.09,.36,1.35);
-  box(car,red,seat,1.65,-1.19,2.08,1.45,.28);
-  box(car,green,seat,2.29,-1.08,2.06,.19,.28);
-  for(let j=-2;j<=2;j++)ball(car,brass,seat+j*.36,1.96,-1.035,.047,.047,.048);
+  const seat=k*1.23;
+  box(car,wine,seat,1.55,-.50,2.17,.36,1.06);
+  box(car,red,seat,2.01,-1.23,2.17,1.42,.28);
+  box(car,green,seat,2.68,-1.10,2.17,.19,.28);
+  for(let j=-2;j<=2;j++)ball(car,brass,seat+j*.36,2.35,-1.075,.047,.047,.048);
  }
  box(roof,steel,0,6.81,0,1.54,.20,.45);
  // Eight-spoke snow crystal relief, matching the winter HUD emblem.
@@ -193,13 +195,13 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
   head.getWorldPosition(face);car.worldToLocal(face);
   let alpha=1;
   if(roofEye.y>4.80){
-   for(const yOffset of [.0,.27]){
+   for(const xOffset of (shared&&other?[0,-side*2.46]:[0]))for(const yOffset of [.0,.27]){
     const faceY=face.y+yOffset,dy=roofEye.y-faceY;
     if(faceY>=4.80||dy<.01)continue;
     for(const height of [4.82,5.48]){
      if(roofEye.y<height)continue;
      const t=(height-faceY)/dy;
-     const x=face.x+(roofEye.x-face.x)*t,z=face.z+(roofEye.z-face.z)*t;
+     const x=face.x+xOffset+(roofEye.x-face.x-xOffset)*t,z=face.z+(roofEye.z-face.z)*t;
      const edge=Math.hypot(x/3.73,z/3.12);
      alpha=Math.min(alpha,.17+.83*T.MathUtils.smoothstep(edge,.76,1.14));
     }
@@ -209,6 +211,33 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
  }
  const hud=document.getElementById('skyTrain'),pause=document.getElementById('skyPause'),focus=document.getElementById('skyFocus'),where=document.getElementById('skyDest'),meter=document.getElementById('skyLine'),leave=document.getElementById('skyExit');
  const initialFog=scene.fog?.density;
+ const note=document.getElementById('skySeats'),buddy=document.getElementById('skyBuddy');
+ let shared=false,other=null,side=-1;
+ function seat(pl,k){
+  const p=car.position,ay=car.rotation.y,offset=shared?k*1.23:-.88;
+  pl.x=p.x+offset*Math.cos(ay)-.09*Math.sin(ay);
+  pl.z=p.z-offset*Math.sin(ay)-.09*Math.cos(ay);
+  pl.y=pl.gy=p.y+1.14;pl.ry=ay-k*.18;pl.sit=1;pl.moving=0;
+ }
+ function setText(el,message){if(el.textContent!==message)el.textContent=message}
+ function status(){
+  const time=clock(),ride=prune(duo.ride,time);
+  if(!ride||!seatOf(ride,duo.id)){
+   const arrive=duo.ride?.go&&elapsedMs(duo.ride,time)>=TRIP;
+   exit(arrive?1-from:undefined,!!arrive);return false;
+  }
+  side=seatOf(ride,duo.id);other=side===-1?ride.right:ride.left;
+  paused=!!ride.hold;
+  const waiting=!ride.go,counting=ride.go>time;
+  const destination=STOPS[1-from].short;
+  const who=other?String(other.n||'친구').slice(0,8):'';
+  setText(note,waiting?'1/2 · 같은 역에서 친구를 기다려요':counting?'2/2 · '+who+'님과 '+Math.ceil((ride.go-time)/1000)+'초 뒤 출발':(who?'2/2 · '+who+'님과 함께':'1/2 · 혼자 타는 중')+'  ›  '+destination);
+  note.hidden=false;if(buddy)buddy.hidden=!waiting;
+  setText(pause,waiting?'혼자 출발':paused?'계속 가기':'멈추기');
+  pause.disabled=counting;
+  if(pause.getAttribute('aria-pressed')!==String(paused))pause.setAttribute('aria-pressed',String(paused));
+  return true;
+ }
  let from=0,elapsed=0,paused=false,last=0,active=false,travel=0,returnView=null;
  function playState(){
   pause.textContent=paused?'계속 가기':'멈추기';pause.setAttribute('aria-pressed',String(paused));
@@ -216,20 +245,27 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
  function tick(now){
   if(!active)return;
   const dt=Math.max(0,Math.min(.32,(now-last)*.001));last=now;
-  if(!paused&&!blocked()&&!document.hidden)elapsed+=dt;
+  if(shared){if(!status())return;elapsed=elapsedMs(duo.ride,clock())*.001}
+  else if(!paused&&!blocked()&&!document.hidden)elapsed+=dt;
   const phase=Math.min(1,elapsed/SECONDS);
   travel=progress(from?1-phase:phase);
   const p=point(travel);
   car.position.copy(p);car.rotation.y=Math.atan2(p.x,p.z);
-  const ay=car.rotation.y;
-  me.x=p.x-.88*Math.cos(ay)-.27*Math.sin(ay);me.z=p.z+.88*Math.sin(ay)-.27*Math.cos(ay);
-  me.y=me.gy=p.y+1.14;me.ry=ay+.23;me.sit=1;
+  frontBars.visible=!shared;seat(me,side);
   meter.style.transform='scaleX('+phase.toFixed(4)+')';
   if(phase>=1)exit(1-from,true);
  }
- function enter(i){
+ async function together(i){
+  if(active||duo.busy||!canStart())return;
+  const result=await duo.claim(i);
+  if(result!=='ok'){if(result!=='cancel')toast(result==='full'?'이미 출발했어요. 다음 곤돌라를 이용해 주세요.':'연결을 확인해 주세요. 혼자 타기는 가능해요.');return}
+  if(!canStart()||Math.hypot(me.x-STOPS[i].x,me.z-STOPS[i].z+2)>7.7){duo.close();return}
+  enter(i,true);
+ }
+ function enter(i,pair=false){
   if(active||!canStart())return;
-  from=i;elapsed=0;paused=false;active=true;
+  shared=pair;from=i;elapsed=0;paused=false;active=true;side=-1;other=null;note.hidden=true;pause.disabled=false;
+  if(buddy)buddy.hidden=true;
   returnView=onStart();last=performance.now();
   document.body.classList.add('cableRiding');hud.hidden=false;playState();
   where.textContent=STOPS[1-i].short+'행';
@@ -239,10 +275,12 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
  }
  function exit(index=travel<.5?0:1,arrived=false){
   if(!active)return;
-  active=false;hud.hidden=true;document.body.classList.remove('cableRiding');
+  active=false;hud.hidden=true;
+  if(shared){duo.close();clearGuest();shared=false;other=null;note.hidden=true;if(buddy)buddy.hidden=true}
+  pause.disabled=false;document.body.classList.remove('cableRiding');
   if(scene.fog)scene.fog.density=initialFog;
-  roofOpacity(1);dock(car,0);dock(parked,1);parked.visible=true;stations.forEach(g=>g.visible=true);
-  onExit(STOPS[index],returnView);if(arrived)ring(7);
+  frontBars.visible=true;roofOpacity(1);dock(car,0);dock(parked,1);parked.visible=true;stations.forEach(g=>g.visible=true);
+  onExit(STOPS[index],returnView);if(side===1)me.x+=2.5;if(arrived)ring(7);
   onEnd();toast(STOPS[index].short+'에 내렸어요');
  }
  function view(yaw,tilt){
@@ -252,8 +290,18 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
   revealPassenger();
  }
  focus.onclick=()=>controls();
- pause.onclick=()=>{paused=!paused;playState();last=performance.now();};
+ pause.onclick=async()=>{
+  if(!shared){paused=!paused;playState();last=performance.now();return}
+  if(!duo.ride?.go){
+   if(await duo.solo()&&active){
+    shared=false;clearGuest();other=null;note.hidden=true;if(buddy)buddy.hidden=true;
+    elapsed=0;paused=false;last=performance.now();playState();
+   }
+   return;
+  }
+  try{await duo.pause()}catch{toast('잠시 후 다시 눌러 주세요.')}
+ };
  leave.onclick=()=>exit();
- return {enter,exit,tick,view,get active(){return active;},get paused(){return paused;},get progress(){return travel;}};
+ return {enter,together,exit,tick,view,get shared(){return shared},get passenger(){return shared?other:null},seatPartner(pl){if(other&&shared)seat(pl,-side)},get active(){return active;},get paused(){return paused;},get progress(){return travel;}};
 }
 
