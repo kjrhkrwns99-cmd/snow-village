@@ -1,0 +1,105 @@
+/* Snow Village: a winter letter. Local UI tokens, no new runtime dependencies. */
+:root{--wl-snow:#f5f8ff;--wl-ink:#23354c;--wl-quiet:#505e79;--wl-edge:#c5d4e6;--wl-ribbon:#ad2542;--wl-pine:#196360;--wl-night:#182945;--wl-light:#ffdf96;--wl-top:max(12px, env(safe-area-inset-top,0px));--wl-bottom:max(12px,env(safe-area-inset-bottom,0px));--wl-left:max(12px,env(safe-area-inset-left,0px));--wl-right:max(12px,env(safe-area-inset-right,0px))}
+#top{left:var(--wl-left);right:var(--wl-right);top:var(--wl-top);gap:6px}
+#top>#hudMain,#top>#hudSide,#dock{background:linear-gradient(165deg,#273e62f2,#151d39ed);border:1px solid #f5dfb399;box-shadow:0 3px 9px #0a122b36,inset 0 1px #ffffff20;border-radius:20px;padding:2px;gap:1px}
+#top>#hudSide{flex:none}
+#top>#hudMain{overflow:hidden}
+#top #hudMain #chip,#top :is(#hudMain,#hudSide) button{border-radius:15px;min-width:44px;min-height:44px;font-size:.875rem;padding:0 7px;border:0}
+#top #hudMain #worldOpen{background:#455a774f;color:#ffdf96;box-shadow:inset 0 0 0 1px #ffdf9636}
+#top #hudMain #chip{line-height:44px}
+#top #hudBrand{padding:0 3px 0 7px}
+#top #hudSide #menuOpen{font-size:1.375rem;color:#ffdf96;background:#fef3c012;line-height:1}
+#dock{padding:3px 6px;gap:2px;bottom:var(--wl-bottom)}
+#dock button{width:clamp(44px,12vw,48px);height:44px;flex-shrink:0}
+#dock button:is(:focus-visible,:hover),#top :is(button,#chip):is(:focus-visible,:hover){background-color:#fff3cd27}
+#top :is(button,#chip):focus-visible,#dock button:focus-visible{outline:2px solid var(--wl-light);outline-offset:-3px}
+@media(max-width:430px){#top #hudBrand{display:none}
+ #top :is(#hudMain,#hudSide) button,#top #hudMain #chip{padding-inline:4px}
+ #top #hudMain #worldOpen{max-width:30vw}
+ #top #hudMain #chip{max-width:27vw}
+}
+@media(max-width:354px){#top{left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));gap:3px}
+ #top :is(#hudSide,#hudMain) button,#top #hudMain #chip{padding-inline:3px}
+ #top #hudMain #chip{max-width:23vw}
+ #top #hudMain #worldOpen{max-width:26vw}
+ #top #chip .wlPencil{display:none}
+}
+body:has(#wish[style*="flex"]){touch-action:auto}
+#vMenu,#wish{background:#0c183578;padding:var(--wl-top) var(--wl-right) var(--wl-bottom) var(--wl-left);height:100dvh;bottom:auto}
+#vMenu>.g,#wish>.g{width:min(100%,407px);max-width:407px;max-height:100%;padding:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ background:var(--wl-snow);color:var(--wl-ink);border-radius:24px;border:1.5px solid #fff;box-shadow:0 13px 40px #101e3c51,0 3px 0 #bbccdf;backdrop-filter:none;text-align:left;scrollbar-width:thin;scrollbar-color:#acbfd5 transparent}
+.wlHead{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:5px 0 14px 21px;min-height:114px;aspect-ratio:420/134;background:var(--wl-snow);color:#fff}
+.wlHead::before{content:"";position:absolute;inset:0;z-index:-1;background:url("./village-night.svg") center bottom/100% 100% no-repeat}
+:is(#vMenu,#wish) .wlHead h2{margin:0 0 4px;font-size:1.5rem;font-weight:820;color:#fff9ec;text-shadow:0 2px 5px #182945;letter-spacing:-.05em}
+:is(#vMenu,#wish) .wlHead p{margin:0;font-size:.8125rem;font-weight:650;color:#ffecb9;text-shadow:0 1px 3px #192449}
+:is(#vMenu,#wish) .wlX{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:none;border-radius:50%;background:none}
+.wlX svg{height:31px;width:31px;border-radius:50%;background:#14213bc9;box-shadow:0 0 0 1px #f8fdff8c;color:white}
+.wlPaper{padding:1px 18px 17px}
+:is(#vMenu,#wish) button,:is(#vMenu,#wish) select{touch-action:manipulation;min-height:44px;font-size:.9375rem;line-height:1.3;font-weight:700;color:var(--wl-ink);border-radius:13px;transition:transform .13s ease,background .13s ease}
+:is(#vMenu,#wish) :is(button,select):not([disabled]):active{transform:scale(.97)}
+:is(#vMenu,#wish) :is(button,select,input):focus-visible{outline:3px solid #2985c6;outline-offset:2px}
+:is(#vMenu,#wish) .wlX:focus-visible{outline-color:var(--wl-light)}
+#vMenu #menuRows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+#vMenu #menuRows>*{min-width:0;padding:0;background:none;border:0;cursor:default}
+#vMenu #menuRows>button{display:flex;align-items:center;gap:8px;justify-content:center;min-height:54px;color:white;background:linear-gradient(#c63b50,#ad2542);border:1px solid #a61c38;font-weight:750;box-shadow:inset 0 1px #ffb9a878,0 3px #861532;cursor:pointer;grid-column:auto;font-size:1rem}
+#vMenu #menuRows>#wlMap{background:linear-gradient(#298079,#196360);border-color:#165658;box-shadow:inset 0 1px #aff5cb7d,0 3px #104449}
+#menuRows button svg{width:30px;height:30px;flex:none;pointer-events:none}
+#vMenu #menuRows>.wlGroup{grid-column:1/-1;display:grid;gap:0;background:#fff;border:1px solid var(--wl-edge);border-radius:17px;overflow:visible;margin-top:4px}
+#vMenu #menuRows>.wlGroup :is(button,select){cursor:pointer}
+#vMenu #menuRows>.wlGroup>.wlLine{display:flex;align-items:center;min-height:51px;gap:10px;width:100%;padding:6px 12px;text-align:left;color:var(--wl-ink)}
+.wlLine+.wlLine{border-top:1px solid #dce5f1}
+#vMenu #menuRows #giftRankOpen{border-top:1px solid #dce5f1;border-radius:0 0 16px 16px;color:#81531b;justify-content:center;display:flex;align-items:center;gap:6px;font-size:.9375rem;min-height:46px;background:#fff6e2}
+#vMenu #menuRows #giftRankOpen svg{width:23px;height:23px}
+#vMenu #menuRows .wlLine>svg{height:26px;width:26px;flex:none}
+.wlLabel{flex:1;line-height:1.4;font-size:.9375rem;font-weight:700}
+#vMenu #menuRows .wlLine strong{font-size:.9375rem;color:var(--wl-ribbon);font-weight:800;flex:none;font-variant-numeric:tabular-nums}
+#vMenu #menuRows .wlLine #festivalProgress{color:var(--wl-pine);cursor:default}
+#vMenu #menuRows .wlTune{display:flex;justify-content:space-between;align-items:center;padding:4px}
+#vMenu #menuRows #bgm{flex:1;background:none;border:0;color:#3a4e65;opacity:1!important;white-space:nowrap;padding:0 5px;font-size:.875rem}
+#vMenu #menuRows #bgm[aria-pressed=true]{color:var(--wl-pine)}
+#vMenu .wlTrack{position:relative;min-width:0;width:53%}
+#vMenu #menuRows #bgmTrack{width:100%;font-family:inherit;color:var(--wl-ink);background:#ebf2fb;border:0;appearance:none;-webkit-appearance:none;font-size:.875rem;min-height:44px;padding:5px 24px 5px 10px;color-scheme:light;text-align:center}
+#vMenu .wlTrack::after{content:"";width:7px;height:7px;border:solid #456275;border-width:0 2px 2px 0;pointer-events:none;position:absolute;right:11px;top:39%;transform:rotate(45deg)}
+#vMenu #menuRows>button#svZoomReset{grid-column:1/-1;color:var(--wl-ink);background:#e4eef8;border:1px solid var(--wl-edge);box-shadow:none;min-height:44px;font-size:.875rem}
+#vMenu #menuRows>button#svZoomReset[hidden]{display:none}
+#vMenu #menuRows>.wlFoot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left}
+#vMenu #netStatus{font-size:.8125rem;color:var(--wl-quiet);font-weight:600;word-break:keep-all}
+#vMenu #lnk{color:#32537c;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:.875rem}
+#vMenu #lnk svg{width:18px;height:18px}
+#vMenu .wlPaper{padding-bottom:6px}
+#wish .wlPaper label,#wish .wlPaper .wlSub{display:block;font-size:.9375rem;font-weight:750;margin:0}
+#wish .wlPaper .wlField{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+#wiCount{font-size:.8125rem;color:var(--wl-quiet);font-weight:650;font-variant-numeric:tabular-nums}
+#wish #wi{font:inherit;color:var(--wl-ink);background:#fff;padding:12px 14px;border:1px solid #afc1da;width:100%;line-height:1.4;margin-bottom:17px;touch-action:auto}
+#wi::placeholder{color:#576781}
+#wish #dec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+#wish #dec button{padding:6px 0;border:1px solid var(--wl-edge);background:#fff;position:relative;display:grid;place-items:center;font-size:.875rem}
+#wish #dec button svg{width:36px;height:36px;pointer-events:none;filter:drop-shadow(0 2px 1px #4627451f);margin-bottom:3px}
+#wish #dec button.on{background:#fff1eb!important;color:#922442;border-color:#bf3651!important;box-shadow:inset 0 0 0 1px #bf3651}
+#wish #dec button.on::after{content:"✓";position:absolute;right:3px;top:3px;line-height:16px;width:16px;border-radius:50%;background:var(--wl-ribbon);color:white;font-size:.75rem;font-weight:800}
+#wish #wgo{font-size:1.0625rem;color:white;background:linear-gradient(#cb4053,#ad2542);box-shadow:inset 0 1px #ffa179,0 3px #831532;min-height:48px;font-weight:800;border:1px solid #a61c38}
+#wish .wlHint{font-size:.8125rem;color:var(--wl-quiet);text-align:center;margin:14px 0 0;line-height:1.45}
+#wish .wlHint[data-error]{color:var(--wl-ribbon);font-weight:750}
+#wl:empty{display:none}
+#wish #wl{max-height:27dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:auto;border-top:1px solid var(--wl-edge);margin-top:14px}
+#wish #wl div{font-size:.9375rem;line-height:1.5;padding:12px 0 10px;align-items:center;border-bottom:1px dashed #cad7e8;overflow-wrap:anywhere}
+#wish #wl div:last-child{border-bottom:0;padding-bottom:0}
+#wish #wl button{min-height:44px;font-size:.875rem;color:#ad2542;background:#ffe9ec}
+#wish #wl button[disabled]{opacity:.68;cursor:default}
+#wish #wl button[hidden]{display:none}
+@media(max-width:370px){#vMenu .wlPaper,#wish .wlPaper{padding-inline:12px}
+ #vMenu #menuRows>button{font-size:.875rem;gap:4px}
+ #vMenu #menuRows #bgm,#vMenu #menuRows #bgmTrack{font-size:.8125rem}
+ #vMenu #menuRows #bgmTrack{padding-left:4px}
+ .wlHead{padding-left:14px;min-height:0}
+ :is(#vMenu,#wish) .wlHead h2{font-size:1.25rem}
+ #vMenu #menuRows .wlLine>svg{height:24px;width:24px}
+ #vMenu #menuRows>.wlGroup>.wlLine{gap:6px;padding-inline:9px}
+ #vMenu #menuRows .wlLine strong,.wlLabel{font-size:.875rem}
+}
+@media(max-height:550px){:is(#vMenu,#wish)>.g{border-radius:17px}.wlHead{min-height:94px;aspect-ratio:auto;background:#233d65}.wlHead::before{background-size:cover;background-position:center 42%}.wlHead+.wlPaper{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){:is(#vMenu,#wish) :is(button,select){transition:none}}
+
+#vMenu #menuRows>.wlAccount{grid-column:1/-1;border-top:1px solid var(--wl-edge);margin-top:0}
+#vMenu #menuRows .wlAccount #devLogin{width:100%;margin:0;cursor:pointer;min-height:44px;font-size:.875rem;background:none;border:0;color:#32537c;text-align:left;padding-inline:4px}
+#vMenu #menuRows .wlAccount #devLogin:disabled{opacity:.6;cursor:wait}

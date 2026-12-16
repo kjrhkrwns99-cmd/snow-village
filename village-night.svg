@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 134" preserveAspectRatio="none" fill="none">
+<defs>
+ <linearGradient id="night" x2=".88" y2=".6"><stop stop-color="#162743"/><stop offset=".55" stop-color="#274775"/><stop offset="1" stop-color="#8297c5"/></linearGradient>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#bfd5f1"/><stop offset="1" stop-color="#edf6ff"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff4b6"/><stop offset=".36" stop-color="#ffbb5a" stop-opacity=".66"/><stop offset="1" stop-color="#ffb250" stop-opacity="0"/></radialGradient>
+ <g id="pine">
+  <path d="M0 -50L-10 -26H-7L-16 -10H-11L-20 3Q0 10 20 3L10 -10H15L6 -26H10Z" fill="#194954"/>
+  <path d="M0 -53L-9 -30Q-5 -27 0 -30Q6 -27 9 -30ZM-6 -26L-14 -13Q-8 -9 0 -13Q6 -9 13 -13L7 -25Q8 -19 0 -21Q-6 -18 -6 -26ZM-11 -8L-17 0Q0 6 17 0L11 -7Q0 -2 -11 -8Z" fill="url(#ice)"/>
+ </g>
+ <g id="house">
+   <path fill="#805153" d="M0 0h70v34H0zM14 0v-21h9V0z"/><path stroke="#d58862" stroke-width="3" d="M0 5h68M0 11h68M0 17h68M0 23h68"/>
+   <path fill="#543149" d="M34 -21 74 -1v30H34z"/><path fill="#c05f47" d="M34 -20 54 -41 75 -21v53H34z"/>
+   <path d="M-7 -1 15 -30h42L36 -1z" fill="#873752"/>
+   <path d="M-8 -6 15 -34h41L34 -6C22 -10 14 -1 -8 -6Z" fill="#bad0ef"/>
+   <path d="M-7 -6 15 -34h39L78 -6" stroke="#fff8f2" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M31 -4 54 -34 78 -6" stroke="#793342" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M30 -9 54 -37 79 -10" stroke="#f7f8ff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+   <path d="M6 3h18v16H6zM44 -3h20v21H44z" fill="#ffdd82" stroke="#69323f" stroke-width="3"/><circle cx="54" cy="-15" r="4.4" fill="#ffe9a1"/>
+   <path d="M15 4v15M6 11h18M54 -3v21M44 7h20" stroke="#974e34" stroke-width="2"/>
+   <circle cx="15" cy="11" r="19" fill="url(#glow)"/><circle cx="54" cy="8" r="25" fill="url(#glow)"/>
+ </g>
+</defs>
+<path fill="url(#night)" d="M0 0h420v134H0z"/>
+<circle cx="300" cy="32" r="34" fill="url(#glow)" opacity=".38"/>
+<path d="M306 18a15 15 0 1 0 9 20 14 14 0 0 1-9-20Z" fill="#fff0ad"/>
+<path d="m149 106 70-37 14 3 22-18 10 8 19-12 54 24 42-27 40 23v60H149Z" fill="#5371a0"/>
+<path d="m219 76 36-22 10 8 19-12 21 10-15 1-4-5-14 14-7-2-8-5-4 6-5-2zM344 70l36-23 25 15-22-4-4-4-8 9-3-2Z" fill="#abc5e4"/>
+<path d="M0 114Q149 112 226 82T420 72v62H0Z" fill="#375880"/>
+<path d="M0 121Q143 94 272 94T420 91v43H0Z" fill="#8cafda"/>
+<use href="#pine" transform="translate(267 92) scale(.68)"/><use href="#pine" transform="translate(343 96) scale(.83)"/>
+<use href="#pine" transform="translate(407 89) scale(1.07)"/>
+<use href="#house" transform="translate(259 93) scale(.54)"/><use href="#house" transform="translate(308 90) scale(.86)"/>
+<use href="#pine" transform="translate(396 117) scale(1.08)"/>
+<path d="M0 111Q86 126 225 104T420 105v29H0Z" fill="url(#ice)"/>
+<use href="#pine" transform="translate(237 107) scale(1.29)"/><use href="#pine" transform="translate(207 115) scale(.85)"/>
+<path d="m237 30 2 5 6 .4-4.5 4L242 45l-5-3-5 3 1-6-4-3.6 6-.4z" fill="#ffdc73"/><circle cx="237" cy="38" r="15" fill="url(#glow)"/>
+<g stroke-linecap="round" stroke-width="4.5"><path d="M233 58h.1M246 69h.1M224 80h.1M252 91h.1M234 91h.1" stroke="#f66567"/><path d="M242 56h.1M231 69h.1M244 79h.1M222 92h.1M241 99h.1" stroke="#ffe19d"/></g>
+<path d="M0 105c86 3 145 23 215 10s135 9 205-9v28H0Z" fill="#e2effd"/>
+<path d="M0 117c96-13 159 11 245 2s133-9 175-5v20H0Z" fill="#f5f8ff"/>
+<path d="M0 10Q50 29 117 0M117 0q64 26 120 3" stroke="#80b2ad" stroke-width="1.5"/>
+<g stroke="#ffe7a2" stroke-width="5" stroke-linecap="round"><path d="M11 14h.01M45 18h.01M85 12h.01M140 8h.01M181 14h.01M217 10h.01"/></g>
+<g stroke="#fb797c" stroke-width="5" stroke-linecap="round"><path d="M28 17h.01M66 16h.01M102 7h.01M160 12h.01M200 13h.01"/></g>
+<path d="M8 43h.1M28 88h.1M42 30h.1M96 24h.1M111 94h.1M138 33h.1M156 67h.1M182 44h.1M176 89h.1M191 32h.1M209 47h.1M254 17h.1M273 36h.1M269 79h.1M322 14h.1M342 37h.1M349 16h.1M381 22h.1M410 17h.1M358 82h.1M378 92h.1" stroke="#fff" stroke-linecap="round" stroke-width="2.8" opacity=".81"/>
+</svg>

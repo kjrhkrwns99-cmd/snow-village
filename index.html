@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="./install/storybook-192.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-gondola-20261216">
+<meta name="snow-village-build" content="snow-village-winter-ui-20261216">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -456,7 +456,7 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 #skyTrain button:active{transform:scale(.96)}
 #skyTrain button:focus-visible{outline:2px solid #ffeeb8;outline-offset:1px}
 @media(orientation:landscape) and (max-height:540px){#skyTrain{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:257px}}
-</style></head><body>
+</style><link rel="stylesheet" href="./winter-ui.css?v=20261216"></head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
  <div class="aurora-lens" aria-hidden="true"></div>
@@ -473,12 +473,24 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 <div id="err">이 브라우저에서는 3D 화면(WebGL)을 열 수 없어요.<br>Safari나 Chrome 같은 기본 브라우저에서 다시 열어 주세요.</div>
 
 <div id="top">
- <div id="hudMain" class="g"><div id="hudBrand"><span class="hudSnow"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg></span><strong>스노우빌리지</strong></div><div id="chip" role="button" tabindex="0" aria-label="캐릭터 바꾸기">🎅 <span id="nm">-</span> ✏️</div><button type="button" id="worldOpen" aria-label="마을 지도 열기" aria-controls="worldMap" aria-expanded="false">🗺 지도</button></div>
+ <div id="hudMain" class="g"><div id="hudBrand"><span class="hudSnow"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg></span><strong>스노우빌리지</strong></div><div id="chip" role="button" tabindex="0" aria-label="캐릭터 바꾸기">🎅 <span id="nm">-</span><span class="wlPencil" aria-hidden="true"> ✏️</span></div><button type="button" id="worldOpen" aria-label="마을 지도 열기" aria-controls="worldMap" aria-expanded="false">🗺 지도</button></div>
  <div id="hudSide" class="g"><button type="button" id="friendsOpen" aria-label="친구 목록 열기">친구<span id="friendBadge" hidden></span></button><button type="button" id="pc" aria-label="이 방에 있는 사람 보기">👥 1</button><button type="button" id="menuOpen" aria-label="마을 메뉴 열기">⋯</button></div>
 </div>
-<div class="m" id="vMenu" role="dialog" aria-label="마을 메뉴"><div class="g"><h2>마을 메뉴</h2>
- <div id="menuRows"><button type="button" id="lnk">🔗 친구 초대</button><button type="button" id="bgm" title="캐롤 배경음 켜기 / 끄기">🎵</button><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">🔔 오르골</option><option value="piano">🎹 포근한 피아노</option><option value="jazz">🎷 겨울 재즈</option></select><button type="button" id="gc">🎁 0/10</button><button type="button" id="giftRankOpen" aria-haspopup="dialog">🏆 선물 랭킹</button><button type="button" id="svZoomReset" hidden>🔎 배율 초기화</button><div id="festivalProgress" title="마을 공동 선물 목표">🎆 0/100</div><div id="ad">🎄</div><button type="button" id="devLogin">🔐 개발자 로그인</button><div id="netStatus">◌ 대기 중</div></div>
- <button type="button" class="sel" id="vMenuClose">닫기</button></div></div>
+<div class="m" id="vMenu" role="dialog" aria-labelledby="wlMenuTitle" aria-modal="true"><div class="g">
+<header class="wlHead"><h2 id="wlMenuTitle">마을 메뉴</h2><p id="ad">눈 내리는 밤</p>
+<button type="button" class="wlX" id="vMenuClose" aria-label="마을 메뉴 닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m11 11 10 10m0-10L11 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+<div class="wlPaper" id="menuRows">
+<button type="button" id="wlCloset" aria-haspopup="dialog" aria-controls="rewards"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffce71" d="M14 5a2 2 0 1 1 3 1v3h-2V6a1 1 0 0 0 0-2z"/><path fill="#ffd986" d="M10 7 5 9 1 19l6 3 2-5-1 11h16l-1-11 2 5 6-3-4-10-5-2Z"/><path d="M10 7q6 10 12 0m-6 6v14M3 18l3 1m20 0 3-1M9 26h14" stroke="#fff" stroke-width="3" fill="none"/><path d="M9 20h14" stroke="#793143" stroke-width="3"/><rect x="14" y="18" width="4" height="4" fill="#ffce6c"/></svg><span>내 옷장</span></button>
+<button type="button" id="wlMap" aria-haspopup="dialog" aria-controls="worldMap"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#e0f4ff" d="M2 9 12 5l8 4 10-4v20l-10 4-8-4-10 4z"/><path fill="#a0daca" d="m12 5 8 4v20l-8-4z"/><path d="m3 18 8-2 10 6 8-7" stroke="#ffa15d" stroke-width="2" fill="none"/><path d="M19 20c-3-4-8-8-8-12a8 8 0 1 1 16 0c0 4-5 9-8 12" fill="#fa6973"/><circle cx="19" cy="8" r="3.5" fill="#fff"/></svg><span>마을 지도</span></button>
+<div class="wlGroup">
+<button type="button" class="wlLine" id="wlGifts" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><rect fill="#c4455d" x="4" y="12" width="24" height="17" rx="3"/><rect x="2" y="8" width="28" height="7" rx="2" fill="#f87373"/><path d="M14 8h4v21h-4z" fill="#ffce6b"/><path d="M16 9C2 9 8-4 16 9c8-13 14 0 0 0" fill="none" stroke="#f5a335" stroke-width="3"/></svg><span class="wlLabel">오늘 모은 선물</span><strong id="gc">0/10</strong></button>
+<div class="wlLine"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="./winter-symbols.svg#tree"/></svg><span class="wlLabel">마을 선물 목표</span><strong id="festivalProgress">0/100</strong></div>
+<button type="button" id="giftRankOpen" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8H3q0 11 8 10m12-10h6q0 11-8 10M16 18v8" stroke="#bd761c" stroke-width="3" fill="none"/><path d="M7 4h18q0 17-9 17T7 4M9 25h14v4H9z" fill="#f7b536"/><path d="m16 6 1.9 3.5L22 10l-3 2.7 1 4-4-2-4 2 1-4-3-2.7 4-.5z" fill="#fff4c2"/></svg>오늘의 선물 랭킹</button></div>
+<div class="wlGroup wlTune"><button type="button" id="bgm" title="캐럴 배경음 켜기 / 끄기">캐럴</button><span class="wlTrack"><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">오르골</option><option value="piano">포근한 피아노</option><option value="jazz">겨울 재즈</option></select></span></div>
+<button type="button" id="svZoomReset" hidden>배율 초기화</button>
+<div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button></div>
+<div class="wlFoot"><span id="netStatus">◌ 대기 중</span><button type="button" id="lnk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 20 8-8M11 12l5-5c9-9 16 2 11 7l-5 5M10 13l-5 5c-5 5 2 16 11 7l5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>초대 링크 복사</button></div></div>
+</div></div>
 <dialog id="giftRank" aria-labelledby="giftRankTitle">
  <header><div><div class="gr-kicker">SNOW VILLAGE · GIFT HUNT</div><h2 id="giftRankTitle">🏆 오늘의 선물 랭킹</h2></div><button type="button" id="giftRankX" aria-label="랭킹판 닫기" autofocus>✕</button></header>
  <p class="gr-caption">같은 방 기준 · 한국시간 자정에 새로 시작</p>
@@ -533,19 +545,22 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 <p class="lineupHint">캐릭터 선택 <span>좌우로 드래그해 돌려보세요</span></p>
 <div class="lineup"><canvas id="pv" aria-hidden="true"></canvas><div class="row" id="cards" data-cards="4"><button class="sel" data-c="0"><span class="pedestalName">꼬마산타(남)</span></button><button class="sel" data-c="3" type="button"><span class="pedestalName">꼬마산타(여)</span></button><button class="sel" data-c="1"><span class="pedestalName">루돌프</span></button><button class="sel" data-c="2"><span class="pedestalName">눈사람</span></button></div></div>
 <div class="portraitTools">
- <button type="button" id="wardrobeOpen" aria-haspopup="dialog">옷장</button>
+ <button type="button" id="wardrobeOpen" aria-haspopup="dialog">내 옷장</button>
  <button type="button" id="focusPortrait" hidden aria-pressed="false" aria-controls="cards">크게 보기</button>
  <button type="button" id="walkPreview" hidden aria-pressed="false">걸어 보기</button>
 </div><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
-<div class="m" id="wish"><div class="g"><p id="wishPlace" style="color:#ffe8bb;font-size:13px"></p>
-<h2>🎄 소원 트리</h2>
-<input id="wi" maxlength="40" placeholder="소원을 적어주세요" style="width:100%">
-<div class="row" id="dec"><button class="sel on" data-d="1">🔮 구슬</button><button class="sel" data-d="0">⭐ 별</button><button class="sel" data-d="2">💗 하트</button><button class="sel" data-d="3">🔔 종</button></div>
-<button class="go" id="wgo">트리에 달기</button>
-<div id="wl"></div><button class="sel" id="wx" style="margin-top:10px">닫기</button></div></div>
+<div class="m" id="wish" role="dialog" aria-labelledby="wlWishTitle" aria-modal="true"><div class="g">
+<header class="wlHead"><h2 id="wlWishTitle">소원 트리</h2><p id="wishPlace"></p><button type="button" class="wlX" id="wx" aria-label="소원 트리 닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m11 11 10 10m0-10L11 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+<div class="wlPaper">
+<div class="wlField"><label for="wi">나의 소원</label><span id="wiCount">0 / 40</span></div>
+<input id="wi" maxlength="40" placeholder="이번 겨울, 어떤 소원을 빌까요?" aria-describedby="wiCount" autocomplete="off">
+<p class="wlSub" id="wlDecTitle">트리에 달 장식</p><div class="row" id="dec" role="group" aria-labelledby="wlDecTitle"><button type="button" class="sel on" data-d="1" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="5" r="3" fill="none" stroke="#ab773d" stroke-width="1.6"/><rect x="11" y="6" width="10" height="5" rx="1" fill="#e7ab51"/><circle cx="16" cy="19" r="11.6" fill="#6255a0"/><circle cx="15" cy="18" r="10" fill="#a693df"/><path d="m6 17 4 3 6-4 6 4 4-3" fill="none" stroke="#ffe8ac" stroke-width="2"/><path d="M10 14q1-3 5-3" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>구슬</button><button type="button" class="sel" data-d="0" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 4 8 9 1-6.5 7 1.5 9-8-4-8 4 1.5-9L3 12l9-1z" fill="#fbb941" stroke="#e49021" stroke-width="2" stroke-linejoin="round"/><path d="m16 6 3 7-3 3-9-2 6-1Z" fill="#ffe99a"/></svg>별</button><button type="button" class="sel" data-d="2" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29C-14 9 10-3 16 10c6-13 30-1 0 19Z" fill="#c93250"/><path d="M16 25C-10 9 10-3 16 10c6-13 26-1 0 15Z" fill="#fc738e"/><path d="M7 12q1-4 4-3" stroke="#ffdddf" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>하트</button><button type="button" class="sel" data-d="3" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="./winter-symbols.svg#bell"/></svg>종</button></div>
+<button type="button" class="go" id="wgo">트리에 소원 달기</button><p class="wlHint" role="status" id="wlHint">같은 방에서 소원을 볼 수 있어요.</p>
+<div id="wl" aria-label="소원 목록"></div></div></div></div>
+
 
 
 <div class="m" id="onlineList" role="dialog" aria-label="친구와 접속자"><div class="g">
@@ -555,7 +570,7 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
  <button type="button" class="sel" id="onlineClose">닫기</button>
 </div></div>
 <div class="m" id="rewards" role="dialog" aria-modal="true" aria-labelledby="closetTitle"><div class="g">
- <header><div><h2 id="closetTitle">겨울 옷장</h2><p id="rewardStatus"></p></div>
+ <header><div><h2 id="closetTitle">내 옷장</h2><p id="rewardStatus"></p></div>
  <button type="button" id="claimGift">선물 상자 열기</button>
  <button id="rewardClose" type="button">닫기</button></header>
  <div class="fitting">
@@ -674,8 +689,8 @@ function takeCampSeat(){
  const q=free.reduce((a,b)=>Math.hypot(me.x-a.x,me.z-a.z)<=Math.hypot(me.x-b.x,me.z-b.z)?a:b);
  me.x=q.x;me.z=q.z;me.y=me.gy=groundY(q.x,q.z);me.jh=me.jv=0;me.ry=q.yaw;me.sit=1;sync(true);
 }
-const useRideDrag=new URLSearchParams(location.search).get('ridecam')!=='before';
-const sameWalkCamera=new URLSearchParams(location.search).get('orbit')!=='before';
+const useRideDrag=true;
+const sameWalkCamera=true;
 function useWalkCameraForActivity(){
  if(!useRideDrag||!sameWalkCamera||!started||inside!==null||fishSession||liftRide||me.ride||me.iceRide||ledgeFlight||treeView||zen||villageWorld.view)return false;
  if(campSnack.open())return true;
@@ -689,8 +704,8 @@ function dragRideMode(){
  return me.sit&&Math.hypot(me.x-campX,me.z-campZ)<12?'camp':'';
 }
 
-const cozyVillage=new URLSearchParams(location.search).get('look')!=='before';
-const scopeUpgraded=new URLSearchParams(location.search).get('scope')!=='before';
+const cozyVillage=true;
+const scopeUpgraded=true;
 const homeModule=import('./village-homes.mjs?v=69').catch(e=>{console.warn('Cabin decorations unavailable',e);return null});
 const effectsModule=cozyVillage?import('./winter-lights.mjs?v=69').catch(e=>{console.warn('Winter lights unavailable',e);return null}):null;
 const avatarModule=await import('./snow-village-avatars.mjs?v=holly-pair-2').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
@@ -3999,7 +4014,7 @@ const Music=(()=>{
   }
  }
  function paint(){
-  button.textContent=on?'🎵 배경음 켬':'🔇 배경음 끔';button.style.opacity=on?'1':'.55';
+  button.textContent=on?'♫ 캐럴 켜짐':'캐럴 꺼짐';button.style.opacity=on?'1':'.55';
   button.setAttribute('aria-pressed',String(on));style.value=current;
  }
  function setGain(){if(master)master.gain.setTargetAtTime(on&&!cinemaMuted?VOL:0,AC.currentTime,.035);}
@@ -4034,19 +4049,31 @@ const Music=(()=>{
 })();
 // 소원
 let dsel=1;const sv=()=>{try{localStorage.setItem('sv_like',JSON.stringify(lk))}catch(e){}};
-document.querySelectorAll('#dec button').forEach(b=>b.onclick=()=>{dsel=+b.dataset.d;document.querySelectorAll('#dec button').forEach(x=>x.classList.toggle('on',x===b))});
-function rw(){const L=$('wl');L.textContent='';[...localW,...wishes].slice(0,30).forEach(w=>{const r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');s.textContent=['⭐','🔮','💗','🔔'][w.d|0]+' '+w.t+' — '+(w.n||'');b.textContent='❤️ '+(w.l|0);b.onclick=async()=>{if(lk[w.id]||String(w.id).startsWith('l'))return;lk[w.id]=1;sv();if(fdb&&joined){try{await roomRef().child('wishes/'+w.id).transaction(x=>{if(x)x.l=(x.l|0)+1;return x})}catch(e){}}else{const q=wishes.find(o=>o.id===w.id);if(q)q.l=(q.l|0)+1;rw()}};r.append(s,b);L.appendChild(r)})}
-$('wgo').onclick=()=>{const t=$('wi').value.trim().slice(0,40);if(!t)return;$('wi').value='';const pos=inside===null&&!attraction&&!liftRide&&!me.ride?spiralWish.fields(me.x,me.z,me.gy):{};
+document.querySelectorAll('#dec button').forEach(b=>b.onclick=()=>{dsel=+b.dataset.d;document.querySelectorAll('#dec button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})});
+function rw(){const L=$('wl');L.textContent='';[...localW,...wishes].slice(0,30).forEach(w=>{const r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');s.textContent=['⭐','🔮','💗','🔔'][w.d|0]+' '+w.t+' — '+(w.n||'');b.textContent='❤️ '+(w.l|0);b.onclick=async()=>{if(lk[w.id]||String(w.id).startsWith('l'))return;lk[w.id]=1;sv();if(fdb&&joined){try{await roomRef().child('wishes/'+w.id).transaction(x=>{if(x)x.l=(x.l|0)+1;return x})}catch(e){}}else{const q=wishes.find(o=>o.id===w.id);if(q)q.l=(q.l|0)+1;rw()}};b.hidden=String(w.id).startsWith('l');b.disabled=!!lk[w.id];r.append(s,b);L.appendChild(r)})}
+$('wgo').onclick=()=>{const t=$('wi').value.trim().slice(0,40);if(!t){$('wlHint').textContent='먼저 소원을 적어 주세요.';$('wlHint').setAttribute('data-error','');$('wi').focus();return;}$('wi').value='';wlInputState();const pos=inside===null&&!attraction&&!liftRide&&!me.ride?spiralWish.fields(me.x,me.z,me.gy):{};
  const w={t:t,d:dsel,n:me.n||'',l:0,ts:Date.now(),...pos};const place=spiralWish.anchor(w);
  const loc=()=>{localW.unshift(Object.assign({id:'l'+Date.now()+friendToken(3)},w)); localW=localW.slice(0,30);
- try{localStorage.setItem('sv_local_wishes',JSON.stringify(localW))}catch(e){}try{ornament(localW[0])}catch(e){}rw();};
+ let saved=false;
+ try{localStorage.setItem('sv_local_wishes',JSON.stringify(localW));saved=true;}catch(e){}
+ $('wlHint').textContent=saved?'소원을 이 기기에만 저장했어요.':'이 기기에 저장하지 못했어요. 새로고침하면 소원이 사라져요.';
+ try{ornament(localW[0])}catch(e){}rw();return saved;};
  const message=place?.top?'🌟 트리 꼭대기에 소원이 달렸어요!':place?'✨ 이 높이의 트리에 소원이 달렸어요!':'✨ 소원이 트리에 달렸어요';
+ const localToast=()=>toast(loc()?'✨ 소원이 이 기기에 저장됐어요':'소원을 저장하지 못했어요.');
  if(fdb&&joined&&connected){try{
   const ref=roomRef().child('wishes').push();
-  ref.set(w).then(()=>{ornament({...w,id:ref.key});toast(message);},()=>{loc();toast('✨ 소원이 이 기기에 저장됐어요');});
- }catch(e){loc();toast('✨ 소원이 이 기기에 저장됐어요');}}
- else{loc();toast(message);}rw()};
-$('wx').onclick=()=>$('wish').style.display='none';$('wi').onkeydown=e=>e.stopPropagation();
+  $('wlHint').textContent='소원을 트리에 다는 중이에요.';
+  ref.set(w).then(()=>{$('wlHint').textContent='소원을 달았어요. 같은 방에서 볼 수 있어요.';ornament({...w,id:ref.key});toast(message);},localToast);
+ }catch(e){localToast();}}
+ else{localToast();}rw();};
+function wlInputState(){
+ $('wiCount').textContent=$('wi').value.length+' / 40';
+ $('wlHint').removeAttribute('data-error');
+ $('wlHint').textContent=(fdb&&joined&&connected)?'같은 방에서 소원을 볼 수 있어요.':'서버 연결이 없으면 이 기기에만 저장돼요.';
+}
+$('wi').addEventListener('input',wlInputState);
+$('wx').onclick=()=>{$('wish').style.display='none';$('act').focus({preventScroll:true})};
+$('wi').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing)$('wx').click();};
 // 선물
 const koreaDay=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 function giftLocalKey(day){const [y,m,d]=day.split('-').map(Number);return 'sv_g_'+new Date(y,m-1,d).toDateString();}
@@ -4123,7 +4150,7 @@ const giftPickupFx=(()=>{
  }
  return {burst,step};
 })();
-const gcnt=()=>$('gc').textContent='🎁 '+got.length+'/10'+(got.length>=10?' ✨':'');gcnt();{const n0=new Date(),x0=new Date(n0.getFullYear(),11,25),d0=Math.ceil((x0-n0)/864e5);$('ad').textContent=d0>0?'🎄 어드벤트 D-'+d0+' · 점등식 20:00':'🎄 메리 크리스마스!'}
+const gcnt=()=>$('gc').textContent=got.length+' / 10'+(got.length>=10?' ✨':'');gcnt();{const n0=new Date(),x0=new Date(n0.getFullYear(),11,25),d0=Math.ceil((x0-n0)/864e5);$('ad').textContent=d0>0?'D-'+d0+' · 점등식 20:00':'메리 크리스마스!'}
 // 모닥불 / 썰매 언덕
 const logs=new T.Group();logs.position.set(-42,0,28);scene.add(logs);for(let i=0;i<3;i++)add(logs,new T.CylinderGeometry(.35,.35,3.6,7),mat(0x4a2c18),0,.5,0).rotation.set(PI/2.4,i*2.1,0);
 const fire=[];for(let i=0;i<5;i++)fire.push(add(logs,new T.ConeGeometry(.8-i*.08,2.6,8),mb(i%2?0xffb02a:0xff5a1a,{transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}),rnd(-.4,.4),1.6,rnd(-.4,.4)));
@@ -5934,7 +5961,10 @@ addEventListener('keydown',e=>{
  else if(e.code==='Space'&&!e.repeat&&!['INPUT','TEXTAREA','BUTTON'].includes(e.target?.tagName)){e.preventDefault();$('fishCast').click();}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&fishSession&&(fishState==='waiting'||fishState==='bite'))fishReset('다시 던져서 낚시를 시작하세요.');});
-$('gc').onclick=openCloset;$('rewardClose').onclick=closeCloset;
+const openClosetFromMenu=()=>{$('vMenuClose').click();openCloset();};
+$('wlCloset').onclick=openClosetFromMenu;
+$('wlGifts').onclick=openClosetFromMenu;
+$('wlMap').onclick=()=>{$('vMenuClose').click();$('worldOpen').click();};$('rewardClose').onclick=closeCloset;
 $('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);localStorage.setItem(gday+'_claimed','1');setReward(pick.i,false);ring(7);toast('🎁 '+rewardCatalog[pick.i].n+' 획득!');rewardUI()};
 const wardrobeFit=villageCast?.wardrobe;
 const noRewards=emptyOutfit();
@@ -6072,7 +6102,7 @@ function communityGift(i){
 
 const extraN=1800,extraPos=new Float32Array(extraN*3);for(let i=0;i<extraN;i++){extraPos[i*3]=rnd(-65,65);extraPos[i*3+1]=rnd(0,100);extraPos[i*3+2]=rnd(-65,65)}const extraGeo=new T.BufferGeometry();extraGeo.setAttribute('position',new T.BufferAttribute(extraPos,3));const heavySnow=new T.Points(extraGeo,new T.PointsMaterial({color:0xffffff,size:.85,transparent:true,opacity:.85,depthWrite:false}));heavySnow.frustumCulled=false;heavySnow.visible=false;scene.add(heavySnow);
 let nextFire=0,nextFestivalCheck=0;
-function festivalStep(t,dt){if(t>nextFestivalCheck){nextFestivalCheck=t+5;rollLocalGifts();watchFestival();$('gc').title='마을 공동 선물 '+festivalCount+'/100';const e=$('festivalProgress');if(e)e.textContent='🎆 '+Math.min(100,festivalCount)+'/100'}const day=koreaDay().slice(5),active=Date.now()<festivalUntil;heavySnow.visible=active||day==='12-24'||day==='12-25';if(heavySnow.visible){const a=extraGeo.attributes.position;for(let i=0;i<extraN;i++){let x=a.getX(i),y=a.getY(i)-dt*(5+i%6),z=a.getZ(i);if(y<me.y-5||Math.abs(x-me.x)>75||Math.abs(z-me.z)>75){x=me.x+rnd(-65,65);z=me.z+rnd(-65,65);y=me.y+rnd(55,95)}a.setXYZ(i,x+Math.sin(t+i)*dt*1.2,y,z)}a.needsUpdate=true}if(active&&t>nextFire){nextFire=t+1.35;const x=rnd(-48,48),z=rnd(-40,40),y=rnd(65,105),col=[0xffc85a,0xff77ad,0x8adfff,0xb6ffac,0xd6a0ff][Math.floor(rnd(0,5))];for(let i=0;i<54;i++){const a=i*2.39996,b=Math.acos(1-2*(i+.5)/54),v=rnd(8,18);puff(x,y,z,Math.cos(a)*Math.sin(b)*v,Math.cos(b)*v,Math.sin(a)*Math.sin(b)*v,2.2,1.7,col,1)}}}
+function festivalStep(t,dt){if(t>nextFestivalCheck){nextFestivalCheck=t+5;rollLocalGifts();watchFestival();$('festivalProgress').title='마을 공동 선물 '+festivalCount+'/100';const e=$('festivalProgress');if(e)e.textContent=Math.min(100,festivalCount)+' / 100'}const day=koreaDay().slice(5),active=Date.now()<festivalUntil;heavySnow.visible=active||day==='12-24'||day==='12-25';if(heavySnow.visible){const a=extraGeo.attributes.position;for(let i=0;i<extraN;i++){let x=a.getX(i),y=a.getY(i)-dt*(5+i%6),z=a.getZ(i);if(y<me.y-5||Math.abs(x-me.x)>75||Math.abs(z-me.z)>75){x=me.x+rnd(-65,65);z=me.z+rnd(-65,65);y=me.y+rnd(55,95)}a.setXYZ(i,x+Math.sin(t+i)*dt*1.2,y,z)}a.needsUpdate=true}if(active&&t>nextFire){nextFire=t+1.35;const x=rnd(-48,48),z=rnd(-40,40),y=rnd(65,105),col=[0xffc85a,0xff77ad,0x8adfff,0xb6ffac,0xd6a0ff][Math.floor(rnd(0,5))];for(let i=0;i<54;i++){const a=i*2.39996,b=Math.acos(1-2*(i+.5)/54),v=rnd(8,18);puff(x,y,z,Math.cos(a)*Math.sin(b)*v,Math.cos(b)*v,Math.sin(a)*Math.sin(b)*v,2.2,1.7,col,1)}}}
 
 // V12 scenery pass: decorative meshes only, preserve gameplay coordinates.
 {
@@ -6670,8 +6700,8 @@ const gondola=makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
 });
 const spots=[...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,r:7.7,l:'🚠 곤돌라 타기',f:()=>gondola.enter(i)})),...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7.8,door:true,l:'🏠 '+(homes?.themes[i].title||h[3])+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
  const p=spiralWish.surface(me.x,me.z,me.gy);
- $('wishPlace').textContent=p?.deck?'🌟 별 전망대에 소원 달기':p?.y>1.2?'✨ 지금 서 있는 곳에 소원 달기':'🎄 마을의 소원 트리에 소원 달기';
- rw();$('wish').style.display='flex';
+ $('wishPlace').textContent=p?.deck?'별 전망대':p?.y>1.2?'나선길 · 지금 높이에 달기':'소원 광장';
+ rw();wlInputState();$('wish').style.display='flex';$('wish').querySelector('.g').scrollTop=0;$('wx').focus({preventScroll:true});
  }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:campX,z:campZ,r:12,l:'🔥 모닥불 앉기',f:takeCampSeat}];
 let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){if(sledBrakeActive())return;me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(near)near.f()};
 winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
@@ -6993,7 +7023,26 @@ $('chip').onclick=()=>{
 function resize(){stageChanged=true;ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.65?69:62;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 const ang=(a,b)=>{let d=b-a;while(d>PI)d-=PI*2;while(d<-PI)d+=PI*2;return d};
 $('jb').style.touchAction='none';$('jb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(jumpPointer!==null)return;jumpPointer=e.pointerId;$('jb').setPointerCapture(e.pointerId);holdJump()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('jb').addEventListener(ev,e=>{if(e.pointerId===jumpPointer)releaseJump()});$('jb').addEventListener('click',e=>{if(e.detail===0&&e.pointerType==='')jump()});let zen=0;$('bz').onclick=()=>{zen=!zen;['joy','top','act'].forEach(i=>$(i).style.visibility=zen?'hidden':'visible');if(zen)toast('🌙 눈멍 모드 — 다시 누르면 돌아가요')};
-$('menuOpen').onclick=()=>{closeChat();$('vMenu').style.display='flex'};$('vMenuClose').onclick=()=>$('vMenu').style.display='none';
+$('menuOpen').onclick=()=>{closeChat();$('vMenu').style.display='flex';$('vMenu').querySelector('.g').scrollTop=0;$('vMenuClose').focus({preventScroll:true})};
+$('vMenuClose').onclick=()=>{$('vMenu').style.display='none';$('menuOpen').focus({preventScroll:true})};
+for(const [id,close] of [['wish','wx'],['vMenu','vMenuClose']]){
+ const modal=$(id);
+ modal.addEventListener('click',e=>{if(e.target===modal)$(close).click()});
+ modal.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();$(close).click();return}
+  if(e.key!=='Tab')return;
+  const targets=Array.from(modal.querySelectorAll('button,select,input')).filter(n=>n.offsetHeight&&!n.disabled);
+  if(e.shiftKey&&e.target===targets[0]){e.preventDefault();targets.at(-1).focus()}
+  if(!e.shiftKey&&e.target===targets.at(-1)){e.preventDefault();targets[0].focus()}
+ });
+}
+function fitWishKeyboard(){
+ const v=window.visualViewport;if(!v)return;
+ $('wish').style.height=v.height+'px';$('wish').style.top=v.offsetTop+'px';
+ if(document.activeElement===$('wi'))$('wi').scrollIntoView({block:'nearest'});
+}
+window.visualViewport?.addEventListener('resize',fitWishKeyboard);
+window.visualViewport?.addEventListener('scroll',fitWishKeyboard);fitWishKeyboard();
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('onlineList').style.display='none';$('vMenu').style.display='none';}});
 $('chip').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();$('chip').click();}});
 $('lnk').onclick=()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('🔗 링크를 복사했어요! 친구에게 보내 보세요'),()=>toast('주소창의 링크를 친구에게 공유해 주세요'))};
@@ -7319,7 +7368,7 @@ if(gondola.active){gondola.view(cy,cp);}else if(useWalkCameraForActivity()){draw
  if(r.fireGlow)r.fireGlow.material.opacity=.59+.085*Math.sin(t*12)+.035*Math.sin(t*19);
  const v=cameraCloseup(),mix=T.MathUtils.lerp;
  cam.lookAt(mix(e-side*1.45,me.x,v),mix((innerHeight<520?1.05:1.93)+Math.min(1,me.y*.25),me.y+1.9,v),mix(me.z-4.6,me.z,v));
-}else if(fishSession){viewFishing();}else if(campSnack.open()){campSnack.view();}else if(villageWorld.view){const v=villageWorld.view;if(v.aurora)villageWorld.showAurora(cam,v);else{cam.position.set(...v.p);cam.lookAt(...v.t)}}else if(window.__svCam){const v=window.__svCam;cam.position.set(v.p[0],v.p[1],v.p[2]);cam.lookAt(v.t[0],v.t[1],v.t[2])}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
+}else if(fishSession){viewFishing();}else if(campSnack.open()){campSnack.view();}else if(villageWorld.view){const v=villageWorld.view;if(v.aurora)villageWorld.showAurora(cam,v);else{cam.position.set(...v.p);cam.lookAt(...v.t)}}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
  const p=Math.max(-.61,Math.min(.82,cp)),d=Math.max(10,Math.min(20,dist));
  cam.position.set(me.x+Math.sin(cy)*Math.cos(p)*d,me.y+3.8+Math.sin(p)*d,me.z+Math.cos(cy)*Math.cos(p)*d);
  cam.lookAt(me.x,me.y+1.9+Math.max(0,-p)*14,me.z);
@@ -7340,7 +7389,7 @@ const age=now-landImpactAt;
 if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!activityMode){
  cam.position.y-=landImpactPower*Math.sin(age*.033)*Math.pow(1-age/230,2);
 }
-const following=inside===null&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!window.__svCam&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!skyV;
+const following=inside===null&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!skyV;
 followView(dt,following,hereOnTree);
 updateSignTags();
 clearForeground(following,following&&hereOnTree);
@@ -7364,7 +7413,10 @@ function setDevMode(allowed){
  if(allowed){normalOutfit=outfit;outfit={...outfit};}
  else{outfit=normalOutfit;me.outfit=outfit}
  devMode=allowed;
- closetButton.textContent=allowed?'개발자 옷장':'옷장';
+ const wardrobeLabel=allowed?'개발자 옷장':'내 옷장';
+ closetButton.textContent=wardrobeLabel;
+ $('wlCloset').querySelector('span').textContent=wardrobeLabel;
+ $('closetTitle').textContent=allowed?'겨울 옷장':wardrobeLabel;
  closetButton.toggleAttribute('data-dev',allowed);
  stageChanged=true;
  sutda.authChanged();
@@ -7390,12 +7442,12 @@ try{
  }
 }catch(e){devAuth=null}
 devButton.onclick=async()=>{
- if(devMode){openCloset();return;}
+ if(devMode){openClosetFromMenu();return;}
  if(!devAuth){toast('Firebase 구글 인증 설정이 필요합니다');return}
  devButton.disabled=true;
  try{
   const {user}=await devAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-  if(await checkDevAccount(user)){openCloset()}
+  if(await checkDevAccount(user)){openClosetFromMenu()}
   else {if(devAuth.currentUser===user)await devAuth.signOut();toast('개발자 계정이 아닙니다')}
  }catch(e){
   const t={'auth/popup-blocked':'팝업 차단을 해제한 뒤 다시 시도해 주세요','auth/popup-closed-by-user':'로그인 창을 닫았습니다','auth/unauthorized-domain':'Firebase 승인 도메인 설정을 확인해 주세요','auth/operation-not-allowed':'Firebase에서 Google 로그인을 사용 설정해 주세요'};
@@ -7406,7 +7458,7 @@ const signOutButton=document.createElement('button');
 signOutButton.className='sel';signOutButton.textContent='개발자 로그아웃';signOutButton.hidden=true;
 $('rewardClose').after(signOutButton);
 signOutButton.onclick=async()=>{try{if(devAuth)await devAuth.signOut();setDevMode(false)}catch(e){toast('로그아웃하지 못했습니다. 다시 시도해 주세요.')}};
-window.__sv={get me(){return me},SL,SLOPE,groundY,inHill,rideStart,buildSled,get sled(){return rideSled},get bgm(){return Music.on},get room(){return roomId},get cam(){return cam},get npcs(){return npcs.map(n=>({t:n.t,x:+n.g.position.x.toFixed(2),y:+n.g.position.y.toFixed(2),z:+n.g.position.z.toFixed(2),ry:n.ry,say:n.sayT||0}))},get players(){return [...players.keys()]},peers(){const o={};players.forEach((p,k)=>{o[k]={x:p.x,z:p.z,y:p.y,say:p.sayT||0,sled:p.sled|0,c:p.cc,n:p.nn}});return o},setCam:(y,p,d)=>{cy=y;cp=p;dist=d}};
+
 })();
 </script>
 <dialog id="svInstallGuide" aria-labelledby="svInstallTitle">
