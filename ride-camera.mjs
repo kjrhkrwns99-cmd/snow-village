@@ -10,12 +10,32 @@ export function makeRideDragCamera(T){
  }
  function drag(next,dx,dy){
   sync(next);
-  pan=next==='carousel'?clamp(pan-dx*.006,-1.30,1.30):norm(pan-dx*.006);
-  pitch=clamp(pitch+dy*.0055,-.30,next==='carousel'?.29:.65);
+  pan=norm(pan-dx*.006);
+  pitch=clamp(pitch+dy*.0055,next==='camp'?-.30:-.23,next==='camp'?.65:next==='carousel'?.38:.56);
  }
  function pose({mode,cam,me,players,groundY,campX=-42,campZ=28}){
   sync(mode);
   const carousel=mode==='carousel',train=mode==='train',mobile=cam.aspect<.82;
+  if(carousel||train){
+   // A full orbit in passenger-relative coordinates; moving the ride cannot overwrite the angle.
+   const yaw=me.ry+.80+pan,dx=Math.sin(yaw),dz=Math.cos(yaw);
+   let reach=(mobile?9.4:8.1)*Math.cos(pitch);
+   if(carousel){
+    // Pass in front of the carousel's central post instead of letting it hide the rider.
+    const px=52-me.x,pz=44-me.z,along=px*dx+pz*dz,lateral=Math.abs(px*dz-pz*dx);
+    if(along>2.8&&along<reach+1&&lateral<.80){
+     const keep=clamp((.80-lateral)/.43,0,1);
+     reach+=(Math.max(2.8,Math.min(reach,along-.72))-reach)*keep;
+    }
+   }
+   const x=me.x+dx*reach,z=me.z+dz*reach;
+   const low=Math.max((groundY?.(x,z)||0)+1.25,me.y+1.75);
+   let y=Math.max(low,me.y+3.45+Math.sin(pitch)*reach);
+   if(carousel)y=Math.min(8.50,y);
+   eye.set(x,y,z);focus.set(me.x,me.y+1.55,me.z);
+   cam.position.copy(eye);cam.lookAt(focus);
+   return;
+  }
   const cx=carousel?52:campX,cz=carousel?44:campZ;
   const yaw=(train?me.ry+PI*.77:Math.atan2(me.x-cx,me.z-cz))+pan;
   let tx=me.x,tz=me.z,ty=me.y+(carousel?1.32:1.63);

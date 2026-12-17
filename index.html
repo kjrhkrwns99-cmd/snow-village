@@ -698,7 +698,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
-const {makeRideDragCamera}=await import('./ride-camera.mjs?v=23');
+const {makeRideDragCamera}=await import('./ride-camera.mjs?v=orbit-20261217');
 const rideDrag=makeRideDragCamera(T);
 const {makeGondola,STOPS}=await import('./gondola.mjs?v=solstice1217r1');
 const {createDuo,firebaseRail,seatPose}=await import('./sky-ride.mjs');
@@ -721,7 +721,7 @@ const sameWalkCamera=true;
 function useWalkCameraForActivity(){
  if(!useRideDrag||!sameWalkCamera||!started||inside!==null||fishSession||liftRide||me.ride||me.iceRide||ledgeFlight||treeView||zen||villageWorld.view)return false;
  if(campSnack.open())return true;
- if(attraction)return attraction.type==='train';
+ if(attraction)return false;
  return !!me.sit&&Math.hypot(me.x-campX,me.z-campZ)<12;
 }
 function dragRideMode(){
