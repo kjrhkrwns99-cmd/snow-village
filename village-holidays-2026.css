@@ -1,0 +1,8 @@
+#svHolidayNotice{color:#fff1cf;background:#171f46e8;border:1px solid #e9c18375;border-radius:11px;margin:8px auto 5px;padding:6px 9px;text-align:left;font-size:.82rem;line-height:1.4}
+#svHolidayNotice strong{color:#ffde94;margin-right:4px}
+#svHolidayNotice p{margin:0}#svHolidayNotice p+p{margin-top:3px}
+#svHolidayCountdown{position:fixed;z-index:8;pointer-events:none;top:calc(58px + env(safe-area-inset-top,0px));left:50%;width:max-content;max-width:min(84vw,24rem);transform:translateX(-50%);background:#141b3bed;color:#ffebbb;border:1px solid #f6cc8680;border-radius:12px;padding:8px 14px;text-align:center;font-size:.92rem;line-height:1.3;box-shadow:0 4px 12px #080f3040}
+#svHolidayCountdown[hidden],#svHolidayNotice[hidden]{display:none!important}
+#svHolidayCountdown strong{display:block;font-weight:800;color:#fff3d2;font-variant-numeric:tabular-nums}
+#svHolidayCountdown b{font-size:1.55rem;margin-left:4px}
+@media(max-height:700px){#svHolidayNotice{padding:4px 8px;margin:5px auto 3px;font-size:.76rem}}

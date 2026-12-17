@@ -8,7 +8,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./install/wish-tree-3d-apple-180.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-cinema1217r1">
+<meta name="snow-village-build" content="snow-village-public-holidays1217r1">
+<link rel="stylesheet" href="./village-holidays-2026.css?v=1217r1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -569,9 +570,11 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <button type="button" id="focusPortrait" hidden aria-pressed="false" aria-controls="cards">크게 보기</button>
  <button type="button" id="walkPreview" hidden aria-pressed="false">걸어 보기</button>
 </div><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
+<aside id="svHolidayNotice" aria-label="마을 연말 행사 안내"><p id="svHolidayChristmasLine"><strong>12월 24~25일</strong> 흰 눈꽃과 금빛 별꽃이 펑펑 내려요.</p><p><strong>1월 1일 0시</strong> 한국시간 기준, 모두 함께 새해 카운트다운과 64초 불꽃놀이를 즐겨요.</p></aside>
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
+<aside id="svHolidayCountdown" aria-label="마을 새해 행사" hidden><strong><span id="svHolidayCountdownLabel"></span><b id="svHolidayCountdownNumber"></b></strong><span id="svHolidayCountdownHint"></span></aside>
 <div class="m" id="wish" role="dialog" aria-labelledby="wlWishTitle" aria-modal="true"><div class="g">
 <header class="wlHead"><h2 id="wlWishTitle">소원 트리</h2><p id="wishPlace"></p><button type="button" class="wlX" id="wx" aria-label="소원 트리 닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m11 11 10 10m0-10L11 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
 <div class="wlPaper">
@@ -7388,6 +7391,16 @@ function drawSharedWalkCamera(){
  }
 }
 
+let svPublicHoliday=null;
+void import('./village-holidays-2026.mjs?v=1217r1').then(api=>{
+ const lowPower=/iPhone|iPod|iPad/.test(navigator.userAgent)||innerWidth<650||
+  (navigator.deviceMemory>0&&navigator.deviceMemory<=4)||navigator.connection?.saveData===true;
+ svPublicHoliday=api.createVillageHoliday(T,scene,ren,cam,groundY,()=>reduceLandingMotion.matches,{
+  lowPower,notice:$('svHolidayNotice'),christmasLine:$('svHolidayChristmasLine'),panel:$('svHolidayCountdown'),
+  label:$('svHolidayCountdownLabel'),number:$('svHolidayCountdownNumber'),hint:$('svHolidayCountdownHint')
+ });
+ svPublicHoliday.step({wall:chatServerNow()});
+}).catch(err=>console.warn('Village holiday celebrations unavailable',err));
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if(closet.style.display==='flex'||$('intro').style.display!=='none'){
  if(pvR)drawLineup(t);
@@ -7572,6 +7585,7 @@ talk.step(t,dt,(following||inside!==null)&&!me.iceRide&&cameraInputAllowed()&&$(
 if(!fishSession&&me.g?.userData.nickname)me.g.userData.nickname.visible=!gondola.active&&inside===null&&!hereOnTree&&$('npcTalk').hidden&&!roadPlaqueOverlapsNickname(me.g.userData.nickname);
 if(me.g?.userData.rewardMeshes?.badge)me.g.userData.rewardMeshes.badge.visible=!gondola.active;
 nightAir.step(t,inside!==null,!!villageWorld.aurora);
+svPublicHoliday?.step({wall:chatServerNow(),started,outdoors:inside===null,visible:!document.hidden});
 winterLights?.step(t,cam,inside!==null,!!villageWorld.aurora);
 setWinterLighting(inside!==null);
 if(bounce){
