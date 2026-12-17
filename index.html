@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./install/wish-tree-3d-apple-180.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-live-weather1217r1">
+<meta name="snow-village-build" content="snow-village-cinema1217r1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -156,8 +156,6 @@ body:has(#photo[style*="flex"]){touch-action:auto}
 #menuRows{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:11px 0}
 #menuRows>*{padding:9px 10px;border-radius:9px;color:var(--v-ink);background:#ffffff0f;text-align:left;border:1px solid var(--v-edge);font-size:13px;cursor:pointer}
 #menuRows #ad,#menuRows #netStatus,#menuRows #devLogin{grid-column:1/-1}
-#menuRows #svPrivateWillowNow{width:100%;margin:0;text-align:left;border:0;min-height:44px;padding:6px 4px;background:none;color:#ad7424;font-size:.875rem;font-weight:750;cursor:pointer}
-#menuRows #svPrivateWillowNow[hidden]{display:none}
 #menuRows #ad,#menuRows #netStatus,#menuRows #festivalProgress{cursor:default}
 #menuRows #bgmTrack{min-width:0;min-height:42px;color:#fff0db;background:#202945;font-family:inherit;color-scheme:dark}
 #menuRows #bgmTrack:focus-visible,#menuRows #bgm:focus-visible{outline:2px solid #ffd69a;outline-offset:2px}
@@ -507,7 +505,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <button type="button" id="giftRankOpen" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8H3q0 11 8 10m12-10h6q0 11-8 10M16 18v8" stroke="#bd761c" stroke-width="3" fill="none"/><path d="M7 4h18q0 17-9 17T7 4M9 25h14v4H9z" fill="#f7b536"/><path d="m16 6 1.9 3.5L22 10l-3 2.7 1 4-4-2-4 2 1-4-3-2.7 4-.5z" fill="#fff4c2"/></svg>선물 랭킹</button></div>
 <div class="wlGroup wlTune"><button type="button" id="bgm" title="캐럴 배경음 켜기 / 끄기">캐럴</button><span class="wlTrack"><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">오르골</option><option value="piano">포근한 피아노</option><option value="jazz">겨울 재즈</option></select></span></div>
 <button type="button" id="svZoomReset" hidden>배율 초기화</button>
-<div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button><button type="button" id="svPrivateWillowNow" hidden>🎆 내 새해 불꽃 바로 쏘기</button></div>
+<div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button></div>
 <div class="wlFoot"><span id="netStatus">◌ 대기 중</span><button type="button" id="lnk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 20 8-8M11 12l5-5c9-9 16 2 11 7l-5 5M10 13l-5 5c-5 5 2 16 11 7l5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>초대 링크 복사</button></div></div>
 </div></div>
 <dialog id="giftRank" aria-labelledby="giftRankTitle">
@@ -1304,7 +1302,7 @@ sng.setAttribute('color',new T.BufferAttribute(sparkColor,3).setUsage(T.DynamicD
 const snow=new T.Points(sng,new T.PointsMaterial({map:nightAir.disc,size:.46,color:0xffffff,vertexColors:true,transparent:true,opacity:cozyVillage?.78:.86,depthWrite:false}));
 snow.frustumCulled=false;scene.add(snow);
 function winterFlakes(t,dt){
- snow.visible=inside===null&&(!liveWeather.snow||!started);if(!snow.visible)return;
+ snow.visible=inside===null;if(!snow.visible)return;
  const sa=sng.attributes.position,sc=sng.attributes.color,span=96;
  for(let i=0;i<NS;i++){
   const drift=cozyVillage?.72:1;let x=sa.getX(i)+(1.05+Math.sin(t+i)*.44)*dt*drift,y=sa.getY(i)-dt*(2.7+(i%7)*.54)*drift,z=sa.getZ(i)+dt*.32;
@@ -7390,97 +7388,6 @@ function drawSharedWalkCamera(){
  }
 }
 
-const liveWeather={api:null,snow:null,willow:null,once:null,owner:null,expires:0,serial:0,nextClock:0,newYear:false,replay:false,launchRetryAt:0};
-const privateWillowButton=$('svPrivateWillowNow');
-const willowForward=new T.Vector3(),willowProbe=new T.Vector3();
-function privateWillowAccess(now=Date.now()){
- const w=liveWeather;
- return Boolean(w.owner&&devAuth?.currentUser===w.owner&&w.expires>now);
-}
-function updatePrivateWillowControl(){
- const w=liveWeather,allowed=privateWillowAccess();
- privateWillowButton.hidden=!(allowed&&w.willow);
- if(!allowed){w.replay=false;w.willow?.stop();}
-}
-async function checkPrivateWillowOwner(user){
- const w=liveWeather,serial=++w.serial,auth=devAuth,api=w.api;
- if(w.owner!==user||!user){w.owner=null;w.expires=0;updatePrivateWillowControl();}
- if(!api||!auth||!user)return;
- let token=null;try{token=await user.getIdTokenResult();}catch{}
- if(serial!==w.serial||devAuth!==auth||auth.currentUser!==user)return;
- // Same exact owner email already used by the verified developer sign-in, never a nickname or local flag.
- const allowed=api.ownerTokenMatches(token,user,DEV_EMAIL,FB_CONFIG.projectId);
- w.owner=allowed?user:null;w.expires=allowed?Number(token.claims.exp)*1000:0;
- updatePrivateWillowControl();
-}
-void import('./village-live-weather.mjs?v=1217r1').then(api=>{
- const w=liveWeather;w.api=api;
- const lowPower=(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||
-  (navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4)||navigator.connection?.saveData===true;
- w.snow=api.createSpatialSnow(T,scene,ren,cam,{lowPower});
- w.willow=api.createSpatialWillow(T,scene,ren,cam,()=>reduceLandingMotion.matches);
- let storage;try{storage=window.localStorage;}catch{}
- w.once=api.createNewYearOnce(storage);
- void checkPrivateWillowOwner(devAuth?.currentUser);
-}).catch(err=>console.warn('Optional village weather unavailable; keeping core snowfall',err));
-privateWillowButton.onclick=()=>{
- const w=liveWeather;
- if(!privateWillowAccess()||!w.willow){updatePrivateWillowControl();return;}
- if(!started||!villageWorld.travelAllowed()||me.sit||gondola.active||fishSession||campSnack.open()){
-  toast('마을 바깥에서, 탑승을 마치고 불꽃을 쏴 주세요.');return;
- }
- w.replay=true;w.launchRetryAt=0;
- $('vMenuClose').click();
-};
-function privateWillowLaunchPosition(){
- cam.updateMatrixWorld();
- function onSky(x,y,z){
-  willowProbe.set(x,y,z).project(cam);
-  return Math.abs(willowProbe.x)<.62&&willowProbe.y>-.30&&willowProbe.y<.66&&willowProbe.z>-1&&willowProbe.z<1;
- }
- // If the wish tree is already framed, launch in the original plaza shot beyond it.
- if(Math.hypot(me.x,me.z)<116&&onSky(15.8,66,-47)){
-  return {origin:[13.3,groundY(13.3,-44)+.42,-44],apex:[15.8,66,-47]};
- }
- cam.getWorldDirection(willowForward);
- const horizontal=Math.hypot(willowForward.x,willowForward.z);
- if(horizontal<.18)return null;
- // Choose a nearby clear direction in world coordinates without moving or snapping the camera.
- for(const distance of [61,76,94]){
-  const x=cam.position.x+willowForward.x/horizontal*distance;
-  const z=cam.position.z+willowForward.z/horizontal*distance;
-  const floor=groundY(x,z),viewAt=cam.position.y+willowForward.y/horizontal*distance;
-  const y=Math.max(floor+23,Math.min(floor+58,viewAt+distance*.17));
-  if(Number.isFinite(floor)&&onSky(x+2,y,z-2)){
-   return {origin:[x,floor+.42,z],apex:[x+2,y,z-2]};
-  }
- }
- return null;
-}
-function stepLiveWeather(now,t){
- const w=liveWeather;
- if(!w.api||!w.snow||!w.willow||!w.once)return;
- const outdoor=inside===null&&!document.hidden;
- w.snow.step(outdoor,t,reduceLandingMotion.matches);
- if(now>=w.nextClock){
-  w.nextClock=now+500;
-  w.newYear=w.api.isNewYearKST();
-  if(w.owner&&!privateWillowAccess()){w.owner=null;w.expires=0;updatePrivateWillowControl();}
- }
- if(!privateWillowAccess()||!outdoor){if(w.willow.running)w.willow.stop();return;}
- const play=w.replay||(w.newYear&&!w.once.hasSeen());
- if(play&&now>=w.launchRetryAt){
-  w.launchRetryAt=now+500;
-  if(villageWorld.travelAllowed()&&!gondola.active&&!me.sit&&cameraInputAllowed()){
-   const launch=privateWillowLaunchPosition();
-   if(launch){
-    w.willow.start(now,launch);w.replay=false;
-    if(w.newYear)w.once.record();
-   }else if(w.replay){w.replay=false;toast('하늘 쪽으로 조금 올려 보고 다시 눌러 주세요.');}
-  }
- }
- w.willow.step(now);
-}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 if(closet.style.display==='flex'||$('intro').style.display!=='none'){
  if(pvR)drawLineup(t);
@@ -7667,7 +7574,6 @@ if(me.g?.userData.rewardMeshes?.badge)me.g.userData.rewardMeshes.badge.visible=!
 nightAir.step(t,inside!==null,!!villageWorld.aurora);
 winterLights?.step(t,cam,inside!==null,!!villageWorld.aurora);
 setWinterLighting(inside!==null);
-if(started)stepLiveWeather(now,t);
 if(bounce){
  bounce.position.set(cam.position.x-me.x,0,cam.position.z-me.z).setLength(3.6);
  bounce.position.x+=me.x;bounce.position.y=me.y+4.1;bounce.position.z+=me.z;
@@ -7707,7 +7613,7 @@ async function checkDevAccount(user){
 try{
  if(window.firebase&&firebase.auth&&firebase.apps.length){
   devAuth=firebase.auth();
-  devAuth.onIdTokenChanged(user=>{void checkDevAccount(user);void checkPrivateWillowOwner(user);});
+  devAuth.onIdTokenChanged(user=>{void checkDevAccount(user)});
  }
 }catch(e){devAuth=null}
 devButton.onclick=async()=>{
