@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="./install/storybook-192.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-winter-ui-20261216">
+<meta name="snow-village-build" content="snow-village-solstice1217r1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -334,6 +334,15 @@ body:has(#svRoast[open]) :is(#top,#act,#svSnackOpen,#joy,#dock,#jb,#snowThrow){v
 #giftRankList .gr-player{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #giftRankList .gr-score{font-variant-numeric:tabular-nums;font-weight:800;color:#ffecbc}
 #giftRankOpen{color:#ffdc9d}
+#giftRank .grTabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0a162a9c;margin-top:12px}
+#giftRank .grTabs button,#grRetry{min-height:42px;border-radius:11px;font-size:15px;font-weight:800;color:#d5e3fb;flex:1}
+#giftRank .grTabs button[aria-pressed=true]{color:#302112;background:linear-gradient(170deg,#ffebba,#f6bd68)}
+#giftRank .grTabs button:focus-visible,#grRetry:focus-visible{outline:2px solid #ffe3ab;outline-offset:1px}
+#giftRank #grScope,#giftRank #grNote{font-size:13px;word-break:keep-all}
+#giftRank #giftRankMine{font-variant-numeric:tabular-nums;line-height:1.5;word-break:keep-all}
+#giftRank #giftRankList li{min-height:39px}
+#grRetry{background:#ffffff1a;width:100%;margin-top:8px}
+
 body.sv-fishing :is(#top,#dock,#joy,#act,#snowThrow,#jb,#svSnackOpen,#emo,#bellp){visibility:hidden}
 #fishModal{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);width:min(350px,calc(100% - 24px));color:#f5fbff;text-align:left}
 #fishModal[hidden]{display:none}
@@ -508,19 +517,20 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <div class="wlGroup">
 <button type="button" class="wlLine" id="wlGifts" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><rect fill="#c4455d" x="4" y="12" width="24" height="17" rx="3"/><rect x="2" y="8" width="28" height="7" rx="2" fill="#f87373"/><path d="M14 8h4v21h-4z" fill="#ffce6b"/><path d="M16 9C2 9 8-4 16 9c8-13 14 0 0 0" fill="none" stroke="#f5a335" stroke-width="3"/></svg><span class="wlLabel">오늘 모은 선물</span><strong id="gc">0/10</strong></button>
 <div class="wlLine"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="./winter-symbols.svg#tree"/></svg><span class="wlLabel">마을 선물 목표</span><strong id="festivalProgress">0/100</strong></div>
-<button type="button" id="giftRankOpen" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8H3q0 11 8 10m12-10h6q0 11-8 10M16 18v8" stroke="#bd761c" stroke-width="3" fill="none"/><path d="M7 4h18q0 17-9 17T7 4M9 25h14v4H9z" fill="#f7b536"/><path d="m16 6 1.9 3.5L22 10l-3 2.7 1 4-4-2-4 2 1-4-3-2.7 4-.5z" fill="#fff4c2"/></svg>오늘의 선물 랭킹</button></div>
+<button type="button" id="giftRankOpen" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8H3q0 11 8 10m12-10h6q0 11-8 10M16 18v8" stroke="#bd761c" stroke-width="3" fill="none"/><path d="M7 4h18q0 17-9 17T7 4M9 25h14v4H9z" fill="#f7b536"/><path d="m16 6 1.9 3.5L22 10l-3 2.7 1 4-4-2-4 2 1-4-3-2.7 4-.5z" fill="#fff4c2"/></svg>선물 랭킹</button></div>
 <div class="wlGroup wlTune"><button type="button" id="bgm" title="캐럴 배경음 켜기 / 끄기">캐럴</button><span class="wlTrack"><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">오르골</option><option value="piano">포근한 피아노</option><option value="jazz">겨울 재즈</option></select></span></div>
 <button type="button" id="svZoomReset" hidden>배율 초기화</button>
 <div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button></div>
 <div class="wlFoot"><span id="netStatus">◌ 대기 중</span><button type="button" id="lnk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 20 8-8M11 12l5-5c9-9 16 2 11 7l-5 5M10 13l-5 5c-5 5 2 16 11 7l5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>초대 링크 복사</button></div></div>
 </div></div>
 <dialog id="giftRank" aria-labelledby="giftRankTitle">
- <header><div><div class="gr-kicker">SNOW VILLAGE · GIFT HUNT</div><h2 id="giftRankTitle">🏆 오늘의 선물 랭킹</h2></div><button type="button" id="giftRankX" aria-label="랭킹판 닫기" autofocus>✕</button></header>
- <p class="gr-caption">같은 방 기준 · 한국시간 자정에 새로 시작</p>
+ <header><div><div class="gr-kicker">SNOW VILLAGE · GIFT HUNT</div><h2 id="giftRankTitle">🏆 선물 랭킹</h2></div><button type="button" id="giftRankX" aria-label="랭킹판 닫기" autofocus>✕</button></header>
+ <div class="grTabs" role="group" aria-label="집계 기간"><button type="button" id="grAll" aria-pressed="true">누적</button><button type="button" id="grDay" aria-pressed="false">오늘</button></div>
+ <p class="gr-caption" id="grScope"></p>
  <div id="giftRankMine"></div>
- <p id="giftRankStatus" role="status"></p>
+ <p id="giftRankStatus" role="status"></p><button id="grRetry" type="button" hidden>다시 시도</button>
  <ol id="giftRankList" aria-label="오늘 선물 순위"></ol>
- <p class="gr-note">서버에 기록된 선물만 순위에 반영돼요. 같은 개수는 공동 순위예요.</p>
+ <p class="gr-note" id="grNote">서버에 기록된 선물만 순위에 반영돼요. 같은 개수는 공동 순위예요.</p>
 </dialog>
 <div id="toast" class="g"></div>
 <div class="m" id="worldMap" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle"><div class="g"><h2 id="worldMapTitle">스노우빌리지 지도</h2><p>같은 방 친구의 게임 속 위치가 실시간으로 움직여요. 아래 장소를 누르면 바로 이동해요.</p>
@@ -709,7 +719,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
 const {makeRideDragCamera}=await import('./ride-camera.mjs?v=23');
 const rideDrag=makeRideDragCamera(T);
-const {makeGondola,STOPS}=await import('./gondola.mjs?v=duo1217');
+const {makeGondola,STOPS}=await import('./gondola.mjs?v=solstice1217r1');
 const {createDuo,firebaseRail,seatPose}=await import('./sky-ride.mjs');
 const campX=-42,campZ=28,campSeatRadius=6.5;
 const campSeats=Array.from({length:8},(_,i)=>{
@@ -6160,27 +6170,102 @@ let festivalUntil=0,festivalDay='',festivalRef=null,lastFestival=0,festivalCount
 let festivalSnapshot=null,festivalReadFailed=false;
 const pendingGiftRecords=new Map();
 const giftRankName=(name)=>typeof name==='string'?Array.from(name.trim()).slice(0,8).join(''):'';
-function giftRankRows(data){
- const counts=new Map();
- for(const [key,record] of Object.entries(data?.gifts||{})){
-  const match=/^(p[a-z0-9]{5,18})_([0-9])$/.exec(key);
-  if(!match||record!==1)continue;
-  counts.set(match[1],(counts.get(match[1])||0)+1);
+// Only count server gift slots. Never join by nickname or add local progress.
+function addGiftDay(totals,data,day){
+ const perDay=new Map();
+ for(const [slot,v] of Object.entries(data?.gifts||{})){
+  const m=/^(p[a-z0-9]{5,18})_([0-9])$/.exec(slot);
+  if(m&&v===1)perDay.set(m[1],(perDay.get(m[1])||0)+1);
  }
+ for(const [id,n] of perDay){
+  const prev=totals.get(id),name=giftRankName(data?.names?.[id]);
+  const newer=!!name&&(!prev||day>prev.date);
+  totals.set(id,{count:(prev?.count||0)+n,date:newer?day:prev?.date||'',name:newer?name:prev?.name||''});
+ }
+}
+function giftRankRows(data,past){
+ const counts=new Map(past); // replacement, not mutation: snapshots may arrive repeatedly
+ addGiftDay(counts,data,festivalDay);
  let rank=0,last=-1;
- return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id,count],i)=>{
+ return [...counts].sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0])).map(([id,v],i)=>{
+  const count=v.count;
   if(count!==last){rank=i+1;last=count;}
   const self=id===giftPlayerKey;
-  const name=(self?giftRankName(me.n):'')||giftRankName(data?.names?.[id])||giftRankName(players.get(id)?.nn)||'이름 미등록';
+  const name=(self?giftRankName(me.n):'')||v.name||giftRankName(players.get(id)?.nn)||'이름 미등록';
   return {self,name,rank,count};
  });
 }
+// Reuse the existing per-day guest read rules. Do not query parent nodes or other rooms.
+const grPageDays=13,grCacheMs=180000,grFetchMs=10000,grFirstDay='2026-12-04';
+let grMode='all',grArchive=null,grMemo=null;
+function giftDayBefore(day,days){
+ return new Date(Date.parse(day+'T00:00:00Z')-days*86400000).toISOString().slice(0,10);
+}
+async function loadGiftArchive(batch){
+ let expires;
+ try{
+  const read=async()=>{
+   const history=roomRef().child('festival'),totals=new Map(batch.totals);
+   const days=[];let stop=batch.from;
+   while(days.length<grPageDays&&stop>grFirstDay){stop=giftDayBefore(stop,1);days.push(stop);}
+   for(let offset=0;offset<days.length;offset+=3){
+    if(grArchive!==batch||batch.state!=='loading'||batch.ref!==festivalRef||!giftRankDialog.open||!connected)return null;
+    const max=Math.min(days.length,offset+3);
+    await Promise.all(Array.from({length:max-offset},async(_,i)=>{
+     const day=days[offset+i];
+     const r=await history.child(day).once('value');
+     addGiftDay(totals,r.val(),day);
+    }));
+   }
+   return {totals,stop};
+  };
+  const page=await Promise.race([read(),new Promise((resolve,reject)=>{
+   expires=setTimeout(()=>reject(Error('Gift history timeout')),grFetchMs);
+  })]);
+  if(!page||grArchive!==batch)return;
+  batch.totals=page.totals;batch.from=page.stop;batch.completed=true;batch.state='ready';
+  grMemo={ref:batch.ref,totals:batch.totals,from:batch.from,until:Date.now()+grCacheMs};
+ }catch(e){
+  batch.state='error';
+ }finally{
+  clearTimeout(expires);
+ }
+ if(grArchive===batch)renderGiftRank();
+}
 function renderGiftRank(){
  if(!giftRankDialog.open)return;
- const rows=giftRankRows(festivalSnapshot),mine=rows.find(row=>row.self);
- $('giftRankMine').textContent='내 수집 '+got.length+'/10개'+(mine?' · 서버 '+mine.count+'개 · '+mine.rank+'위':'');
- $('giftRankStatus').textContent=!fdb||!joined?'마을에 접속하면 순위를 볼 수 있어요.':!connected?'연결 대기 중'+(festivalSnapshot?' · 마지막으로 받아온 순위':''):festivalReadFailed?'서버에서 순위를 불러오지 못했어요.':!festivalSnapshot?'순위 불러오는 중…':rows.length?'상위 '+Math.min(10,rows.length)+'명 · '+rows.length+'명 참여':'아직 서버에 기록된 선물이 없어요.';
- const list=$('giftRankList');list.replaceChildren();
+ const all=grMode==='all',list=$('giftRankList'),mineLabel=$('giftRankMine'),status=$('giftRankStatus');
+ $('grAll').setAttribute('aria-pressed',String(all));$('grDay').setAttribute('aria-pressed',String(!all));
+ $('grScope').textContent=all?'같은 방 · 저장된 기록':'같은 방 기준 · 한국 시간 자정에 초기화';
+ $('grNote').textContent=all?'서버에 남은 선물만 합산해요. 브라우저나 앱을 바꾸면 기록이 나뉠 수 있어요.':'서버에 기록된 선물만 순위에 반영돼요. 같은 개수는 공동 순위예요.';
+ list.setAttribute('aria-label',all?'누적 선물 순위':'오늘 선물 순위');list.replaceChildren();
+ $('grRetry').hidden=true;
+ if(!connected||!joined||!fdb||grArchive?.ref!==festivalRef)grArchive=null;
+ if(!connected||!joined||!fdb||grMemo?.ref!==festivalRef||grMemo.until<=Date.now())grMemo=null;
+ const daily='오늘 '+got.length+'/10개';
+ let blocked=!fdb||!joined?'마을에 접속하면 순위를 볼 수 있어요.':!connected?'연결 대기 중…':festivalReadFailed?'오늘의 기록을 불러오지 못했어요.':!festivalSnapshot||festivalDay!==koreaDay()?'순위 불러오는 중…':'';
+ if(all&&!blocked){
+  if(!grArchive){
+   grArchive={day:festivalDay,ref:festivalRef,from:grMemo?.from||festivalDay,completed:!!grMemo,totals:grMemo?.totals||new Map(),state:grMemo?'ready':'loading'};
+   if(!grMemo)loadGiftArchive(grArchive);
+  }
+  if(grArchive.state==='loading'&&!grArchive.completed)blocked='이전 선물을 합산하고 있어요…';
+  if(grArchive.state==='error'){
+   if(!grArchive.completed)blocked='이전 기록을 불러올 수 없어요. 오늘 순위는 볼 수 있어요.';
+   $('grRetry').hidden=false;$('grRetry').textContent='다시 시도';
+  }
+ }
+ if(blocked){mineLabel.textContent=daily;status.textContent=blocked;return;}
+ if(all){
+  const date=d=>d.slice(5).replace('-','.');
+  $('grScope').textContent='같은 방 · '+date(grArchive.from)+' ~ '+date(festivalDay)+(grArchive.from>grFirstDay?' 합산':' · 저장 기록 전체');
+  if(grArchive.state==='ready'&&grArchive.from>grFirstDay){
+   $('grRetry').hidden=false;$('grRetry').textContent='이전 기록 더 불러오기';
+  }
+ }
+ const rows=giftRankRows(festivalSnapshot,all?grArchive.totals:undefined),mine=rows.find(row=>row.self);
+ mineLabel.textContent=all?'내 누적 '+(mine?.count||0)+'개'+(mine?' · '+mine.rank+'위':'')+'　'+daily:'내 수집 '+got.length+'/10개'+(mine?' · 서버 '+mine.count+'개 · '+mine.rank+'위':'');
+ status.textContent=all&&grArchive.state==='loading'?'이전 기록 추가 집계 중…':all&&grArchive.state==='error'?'이전 기록을 더 불러오지 못했어요. 표시된 기간만 집계했어요.':rows.length?'상위 '+Math.min(10,rows.length)+'명 · '+rows.length+'명 참여':'아직 서버에 기록된 선물이 없어요.';
  for(const row of rows.slice(0,10)){
   const li=document.createElement('li');if(row.self)li.dataset.me='';
   for(const [cls,label] of [['gr-place',row.rank+'위'],['gr-player',row.name+(row.self?' (나)':'')],['gr-score',row.count+'개']]){
@@ -6189,9 +6274,13 @@ function renderGiftRank(){
   list.append(li);
  }
 }
+$('grAll').onclick=()=>{grMode='all';renderGiftRank();};
+$('grDay').onclick=()=>{grMode='day';renderGiftRank();};
+$('grRetry').onclick=()=>{if(grMode==='all'&&grArchive&&connected&&grArchive.state!=='loading'){grArchive.state='loading';loadGiftArchive(grArchive);renderGiftRank();}};
+giftRankDialog.addEventListener('close',()=>{grArchive=null;});
 $('giftRankOpen').onclick=()=>{
  $('vMenu').style.display='none';releaseJump();
- if(!giftRankDialog.open)giftRankDialog.showModal();
+ if(!giftRankDialog.open){grMode='all';grArchive=null;giftRankDialog.showModal();}
  rollLocalGifts();watchFestival();renderGiftRank();
 };
 $('giftRankX').onclick=()=>giftRankDialog.close();

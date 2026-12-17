@@ -1,3 +1,4 @@
+import {putHoliday} from './holiday.mjs';
 // Snow Village · Shared cableway using a room clock and a single reservation per departure.
 import {elapsed as elapsedMs,seatOf,prune,TRIP} from './sky-ride.mjs';
 
@@ -118,7 +119,7 @@ export function makeGondola({T,scene,cam,me,ctex,gl,cols,passageVeil,ring,toast,
   box(g,wood,0,8.05,-.53,8.9,1.65,.28);
   mesh(g,new T.PlaneGeometry(8.86,1.64),plain(0xffffff,{map:signMap(i?'오로라 전망대역':'달빛 호수역')}),0,8.05,-.374);
   for(let n=-4;n<=4;n++)lamp(g,n*1.19,7.06+.16*(n/4)**2,-.35,.102);
-  batch(g);passageVeil.tag(g);
+  batch(g);putHoliday(T,g,gl);passageVeil.tag(g);
   return g;
  }
  const stations=STOPS.map(station);
