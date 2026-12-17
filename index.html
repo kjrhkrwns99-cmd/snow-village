@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./install/wish-tree-3d-apple-180.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-solstice1217r1">
+<meta name="snow-village-build" content="snow-village-cinema1217r1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -189,23 +189,6 @@ body:has(#onlineList[style*="flex"],#vMenu[style*="flex"]){touch-action:auto}
  #hudMain button,#hudMain #chip,#hudSide button{padding-left:6px;padding-right:6px}#dock button{width:42px}}
 @media(max-width:370px){#hudBrand{display:none}#hudMain #worldOpen{max-width:91px}#hudMain #chip{max-width:73px}#hudSide button{padding-left:5px;padding-right:5px}}
 
-#svCinema{color:#fff6e4;background:linear-gradient(150deg,#24344f,#121b2e 75%);border:1px solid #b79766;border-radius:20px;padding:16px;width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 86px #02070cd6;touch-action:pan-y}
-#svCinema::backdrop{background:#071222bc}
-#svCinema header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
-#svCinema h2{font-size:clamp(18px,4vw,24px);margin:0;color:#ffe7af}
-#svCinema small{display:block;color:#f3c990;font-size:11px;letter-spacing:.09em;margin-bottom:4px}
-#svCinema p{font-size:13px;line-height:1.45;margin:8px 0;color:#d9e2ed}
-#svCinema button,#svCinema a{color:#fff2d9;background:#243651;border:1px solid #aa8f684e;border-radius:11px;min-height:42px;padding:8px 12px;font:inherit;text-decoration:none;cursor:pointer}
-#svCinema button:focus-visible,#svCinema a:focus-visible{outline:2px solid #ffdfa5;outline-offset:2px}
-#svCinema #svPlayCinema{color:#1a2537;background:#ffda99;font-size:15px;font-weight:800}
-#svCinema .svCinemaStage{width:100%;min-width:0;background:radial-gradient(ellipse at 50% 0%,#512f51,#161c33 69%);border:1px solid #e6bd7566;border-radius:13px;min-height:200px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;text-align:center}
-#svCinema .svCinemaStage video{width:100%;height:100%;display:block;background:#080c15;object-fit:contain;grid-row:1;grid-column:1;touch-action:auto}
-#svCinema .svCinemaShows{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
-#svCinema .svCinemaStage iframe{width:100%;height:100%;min-height:200px;display:block;border:0;grid-row:1;grid-column:1;touch-action:auto}
-#svCinema .svCinemaStage>div{padding:16px 10px}
-#svCinema .svCinemaStage strong{display:block;font-size:clamp(18px,5vw,32px);margin-bottom:6px;color:#fff0cf}
-#svCinema .svCinemaBottom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px;font-size:12px}
-body:has(#svCinema[open]){touch-action:auto}
 #svSutHint{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(157px + env(safe-area-inset-bottom,0px));padding:11px 16px;background:#342518;color:#fff0ce;border:1px solid #d9ae60;border-radius:13px;white-space:nowrap;box-shadow:0 4px 17px #071016b0}
 body:has(#svSut[open]){touch-action:auto}
 #svSut{width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;touch-action:pan-y;color:#fff1d5;background:linear-gradient(160deg,#49301f,#231d1b);border:1px solid #af8152;border-radius:18px;padding:15px;font-size:14px}
@@ -489,7 +472,8 @@ body:has(#winterAlbum[open]){touch-action:pan-y}
 body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 @media(max-height:460px){#skyPair{bottom:calc(70px + env(safe-area-inset-bottom,0px));left:35%}#skyPair:not([hidden])~#act{left:65%}}
 @media(max-width:375px){#skyPair{font-size:14px;padding:8px 12px}}
-</style></head><body>
+</style><link rel="stylesheet" href="./snow-cinema.css?v=cinema1217r1">
+</head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
  <div class="aurora-lens" aria-hidden="true"></div>
@@ -703,14 +687,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <div id="svRoastCook" hidden><progress id="svRoastMeter" max="100" aria-label="굽기 진행률"></progress><span id="svRoastTime"></span></div>
  <button type="button" id="svRoastNext" hidden>꺼내기</button>
 </dialog>
-<dialog id="svCinema" aria-labelledby="svCinemaTitle">
- <header><div><small>SNOW VILLAGE · SPECIAL SCREENING</small><h2 id="svCinemaTitle">눈꽃 야외극장</h2></div><button id="svCinemaClose" type="button" aria-label="상영 메뉴 닫기" autofocus>닫기</button></header>
- <div id="svCinemaStage" class="svCinemaStage">
-  <div id="svCinemaCurtain"><strong>오늘의 상영작</strong><p>보고 싶은 영상을 골라 주세요.</p><div class="svCinemaShows"><button id="svPlayCinema" type="button">▶ 카리나 직캠</button><button id="svPlayDor" type="button">▶ 제리타임</button><button id="svPlayJinyoung" type="button">▶ 생각을 멈추다 보면 · 박진영</button></div><p id="svCinemaMessage" role="status" hidden></p></div>
- </div>
- <div class="svCinemaBottom"><button id="svCinemaWinter" type="button">❄️ 마을 스크린 보기</button><button id="svCinemaBack" type="button" hidden>다른 상영작</button><a id="svCinemaSource" href="https://www.youtube.com/watch?v=0qGNqMTzayc" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 카리나 직캠 ↗</a><a id="svDorSource" href="https://dor.gg/post/juniiiiii/922505" target="_blank" rel="noopener noreferrer">DOR에서 제리타임 원본 ↗</a></div>
- <p>출처: 카리나 직캠 · 걸그룹갤러리(YouTube) / 제리타임 · juniiiiii(DOR) / 생각을 멈추다 보면 · Dive_Nyoung(YouTube).</p>
-</dialog>
+<dialog id="svCinema" aria-labelledby="svCinemaTitle"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -6350,7 +6327,7 @@ const villageWorld=(()=>{
  const range=380,seed=i=>{const k=Math.sin(i*53.173+3.173)*23436.322;return k-Math.floor(k);};
  const districts=[
   {id:'plaza',name:'소원 광장',icon:'🎄',x:-28.5,z:11.4,yaw:.16,note:'소원 트리 · 통나무집'},
-  {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'카리나 직캠 · 제리타임 · 박진영'},
+  {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'상영작 4편 · 영화 보기'},
   {id:'grove',name:'별빛 숲',icon:'🏮',x:-187,z:114,yaw:0,note:'눈길 산책 · 별빛 랜턴'},
   {id:'lake',name:'달빛 호수',icon:'🌙',x:176,z:-93,yaw:-1.5,note:'얼어붙은 호수 · 나무 데크'},
   {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'망원경으로 오로라 관측'}
@@ -6583,7 +6560,7 @@ const villageWorld=(()=>{
  }
  const board=grp(151.5,112);board.rotation.y=-.46;
  box(board,beam,0,1.6,0,.34,3.2,.33);box(board,signMat,0,2.4,0,4.2,2.3,.31);
- const poster=signTag('특별 상영 · 카리나 / 제리',{reach:44,h:1.33});poster.position.set(0,3.72,.20);board.add(poster);
+ const poster=signTag('오늘의 상영작 · 4편',{reach:44,h:1.33});poster.position.set(0,3.72,.20);board.add(poster);
  sign(120,111,'눈꽃 야외극장',.23);
  for(let k=0;k<3;k++){
   const c=grp(162+k*7,102+k*5);c.rotation.y=-.47;
@@ -6595,70 +6572,20 @@ const villageWorld=(()=>{
   lantern(c,-2.6,1.9,0,true);
  }
  let lastFilm=-1, lastStamp='', lit=true, view=null, takeSeat=false;
- const cinemaDialog=$('svCinema'),cinemaStage=$('svCinemaStage'),cinemaCurtain=$('svCinemaCurtain');
- let cinemaFrame=null, cinemaSelection=null;
- function openCinema(){
-  if(cinemaDialog.open)return;
+ // A theater module failure must not block village startup.
+ const cinemaReady=import('./snow-cinema.mjs?v=cinema1217r1').then(({createCinema})=>{
+  const ui=createCinema($('svCinema'));
+  ui.setAudio(active=>Music.muteForCinema(active));
+  return ui;
+ }).catch(err=>{console.warn('Snow Village cinema unavailable',err);return null;});
+ async function openCinema(){
+  if($('svCinema').open)return;
   for(const k of Object.keys(keys))delete keys[k];
-  if(typeof cinemaDialog.showModal==='function')cinemaDialog.showModal();
+  const ui=await cinemaReady;
+  if(!ui){toast('상영 목록을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return;}
+  ui.open($('act'));
  }
- function stopCinema(){
-  const previous=cinemaFrame;cinemaFrame=null;
-  if(previous){
-   if(previous.tagName==='VIDEO'){previous.pause();previous.removeAttribute('src');previous.load();}
-   previous.remove();
-  }
-  cinemaCurtain.hidden=false;
-  $('svCinemaBack').hidden=true;
-  $('svCinemaSource').hidden=true;
-  $('svDorSource').hidden=false;
-  $('svCinemaMessage').hidden=true;
-  Music.muteForCinema(false);
- }
- function playCinemaYoutube(id,title,label,selection){
-  if(!cinemaDialog.open||cinemaFrame)return;
-  cinemaSelection=selection;
-  const f=document.createElement('iframe');
-  f.title=title+' · YouTube';
-  f.referrerPolicy='strict-origin-when-cross-origin';
-  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-  f.allowFullscreen=true;
-  f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
-  const source=$('svCinemaSource');
-  source.href='https://www.youtube.com/watch?v='+id;source.textContent='YouTube에서 '+label+' ↗';
-  Music.muteForCinema(true);
-  cinemaCurtain.hidden=true;cinemaFrame=f;cinemaStage.append(f);
-  $('svCinemaBack').hidden=false;$('svCinemaSource').hidden=false;$('svDorSource').hidden=true;
- }
- $('svPlayCinema').addEventListener('click',()=>playCinemaYoutube('0qGNqMTzayc','카리나 KISS N TELL 직캠','카리나 직캠','svPlayCinema'));
- $('svPlayJinyoung').addEventListener('click',()=>playCinemaYoutube('7WmQYYHkCqg','생각을 멈추다 보면 · 박진영 part 연속재생','박진영 영상','svPlayJinyoung'));
- $('svPlayDor').addEventListener('click',()=>{
-  if(!cinemaDialog.open||cinemaFrame)return;
-  cinemaSelection='svPlayDor';
-  const v=document.createElement('video');
-  v.controls=true;v.playsInline=true;v.preload='none';
-  v.setAttribute('aria-label','제리타임 · juniiiiii (DOR)');
-  v.setAttribute('controlslist','nodownload');
-  v.addEventListener('error',()=>{
-   if(cinemaFrame!==v)return;
-   stopCinema();
-   const message=$('svCinemaMessage');
-   message.textContent='영상을 불러오지 못했어요. 아래 DOR 원본에서 볼 수 있어요.';
-   message.hidden=false;
-  },{once:true});
-  Music.muteForCinema(true);
-  cinemaCurtain.hidden=true;cinemaFrame=v;cinemaStage.append(v);
-  $('svCinemaBack').hidden=false;
-  v.src='https://media.dor.gg/videos/135114_feed_1796644998.mp4';
-  v.play().catch(()=>{});
- });
- $('svCinemaBack').addEventListener('click',()=>{const prev=cinemaSelection;stopCinema();if(prev)$(prev).focus();});
- const dismissCinema=()=>{stopCinema();if(cinemaDialog.open)cinemaDialog.close();};
- $('svCinemaClose').addEventListener('click',dismissCinema);
- $('svCinemaWinter').addEventListener('click',dismissCinema);
- cinemaDialog.addEventListener('cancel',stopCinema);
- cinemaDialog.addEventListener('close',stopCinema);
- addEventListener('keydown',e=>{if(cinemaDialog.open)e.stopImmediatePropagation();},true);
+ addEventListener('keydown',e=>{if($('svCinema').open&&!['Escape','Tab','Enter',' '].includes(e.key))e.stopImmediatePropagation();},true);
  function drawFilm(ms){
   const step=Math.floor((((ms%32000)+32000)%32000/1000)*12);if(step===lastFilm)return;lastFilm=step;const t=step/12,W=560,H=300;
   const ctx=fx;const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0d1738');sky.addColorStop(.63,'#38456a');sky.addColorStop(1,'#e9bac1');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
