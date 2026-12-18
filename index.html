@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./install/wish-tree-3d-apple-180.png">
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
-<meta name="snow-village-build" content="snow-village-public-holidays1217r1">
+<meta name="snow-village-build" content="snow-village-public-festival1218">
 <link rel="stylesheet" href="./village-holidays-2026.css?v=1217r1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -570,7 +570,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <button type="button" id="focusPortrait" hidden aria-pressed="false" aria-controls="cards">크게 보기</button>
  <button type="button" id="walkPreview" hidden aria-pressed="false">걸어 보기</button>
 </div><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
-<aside id="svHolidayNotice" aria-label="마을 연말 행사 안내"><p id="svHolidayChristmasLine"><strong>12월 24~25일</strong> 흰 눈꽃과 금빛 별꽃이 펑펑 내려요.</p><p><strong>1월 1일 0시</strong> 한국시간 기준, 모두 함께 새해 카운트다운과 64초 불꽃놀이를 즐겨요.</p></aside>
+<aside id="svHolidayNotice" aria-label="마을 연말 행사 안내"><p><strong>12월 24일~1월 3일</strong> 흰 꽃눈과 금빛 별꽃눈이 내려요. 매일 밤 8시 점등식 직후 소원 광장에서 18초간 불꽃놀이가 열려요.</p><p id="svHolidayChristmasLine"><strong>12월 24·25일</strong> 흰 꽃눈과 금빛 별꽃눈이 더 펑펑 내려요.</p><p id="svHolidayNewYearLine"><strong>1월 1일 0시</strong> 새해 카운트다운 뒤 64초간 대형 불꽃놀이가 열려요.</p><p>모두 함께 즐기는 행사입니다. 시간은 한국시간 기준이에요.</p></aside>
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
@@ -7392,11 +7392,11 @@ function drawSharedWalkCamera(){
 }
 
 let svPublicHoliday=null;
-void import('./village-holidays-2026.mjs?v=1217r1').then(api=>{
+void import('./village-holidays-2026.mjs?v=festival1218').then(api=>{
  const lowPower=/iPhone|iPod|iPad/.test(navigator.userAgent)||innerWidth<650||
   (navigator.deviceMemory>0&&navigator.deviceMemory<=4)||navigator.connection?.saveData===true;
  svPublicHoliday=api.createVillageHoliday(T,scene,ren,cam,groundY,()=>reduceLandingMotion.matches,{
-  lowPower,notice:$('svHolidayNotice'),christmasLine:$('svHolidayChristmasLine'),panel:$('svHolidayCountdown'),
+  lowPower,notice:$('svHolidayNotice'),christmasLine:$('svHolidayChristmasLine'),newYearLine:$('svHolidayNewYearLine'),panel:$('svHolidayCountdown'),
   label:$('svHolidayCountdownLabel'),number:$('svHolidayCountdownNumber'),hint:$('svHolidayCountdownHint')
  });
  svPublicHoliday.step({wall:chatServerNow()});

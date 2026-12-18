@@ -3,6 +3,7 @@ import {createFestiveFall} from './festive-fall.mjs?v=3';
 export const NEW_YEAR_START=Date.parse('2027-01-01T00:00:00+09:00');
 export const SHOW_MS=64_000;
 export const NEW_YEAR_END=NEW_YEAR_START+SHOW_MS;
+export const DAILY_SHOW_SECONDS=18;
 export const RISE=1.31;
 export const TAIL_LIFE=6.8;
 export const BANK_TIMES=Object.freeze([0,7.1,14.2,21.35,28.48,35.75,42.86,50.03,57.34]);
@@ -98,7 +99,7 @@ export function createWorldShow(T,scene,renderer,camera,{lowPower=true}={}){
  const starCount=lowPower?19:34,sections=lowPower?7:9,maxShots=48,limit=maxShots*starCount*sections;
  const data=SHELLS.map(s=>buildStars(starCount,20270101+s.i*5279));
  const p=[0,0,0],q=[0,0,0],o=[0,0,0],a=[0,0,0],probe=new T.Vector2();
- let tails=null,heads=null,lastSlot=-1,lastAnchor=null,lastCalm=false;
+ let tails=null,heads=null,lastSlot=-1,lastAnchor=null,lastCalm=false,lastShort=false;
  function create(){
   const attr=(n,d)=>new T.BufferAttribute(new Float32Array(n*d),d).setUsage(T.DynamicDrawUsage);
   const tg=new T.BufferGeometry(),tp=attr(limit*2,3),tc=attr(limit*2,3);
@@ -119,18 +120,19 @@ export function createWorldShow(T,scene,renderer,camera,{lowPower=true}={}){
   tails.obj.visible=heads.obj.visible=false;
   lastSlot=-1;
  }
- function draw(seconds,launch,calm=false,official=false){
-  if(!launch||seconds<0||seconds>=SHOW_MS/1000){hide();return;}
+ function draw(seconds,launch,calm=false,official=false,short=false){
+  const duration=short?DAILY_SHOW_SECONDS:SHOW_MS/1000;
+  if(!launch||seconds<0||seconds>=duration){hide();return;}
   if(!tails)create();
   tails.obj.visible=heads.obj.visible=true;
   // Lower-motion mode preserves the actual moving launch and fall at gentler density.
   const slot=Math.floor(seconds*(calm?22:lowPower?25:32));
-  if(slot===lastSlot&&lastAnchor===launch&&lastCalm===calm)return;
-  lastSlot=slot;lastAnchor=launch;lastCalm=calm;
+  if(slot===lastSlot&&lastAnchor===launch&&lastCalm===calm&&lastShort===short)return;
+  lastSlot=slot;lastAnchor=launch;lastCalm=calm;lastShort=short;
   const stage=seconds;
   renderer.getDrawingBufferSize(probe);
   heads.obj.material.uniforms.uPx.value=probe.y*.5/(Math.tan(camera.fov*Math.PI/360)||.6);
-  const colorFade=Math.min(1,(SHOW_MS/1000-seconds)*1.10)*(calm?.74:1);
+  const colorFade=Math.min(1,(duration-seconds)*1.10)*(calm?.74:1);
   let ti=0,hi=0;
   function trail(x,y,col,v,w){
    if(ti+1>=tails.p.count)return;
@@ -142,6 +144,7 @@ export function createWorldShow(T,scene,renderer,camera,{lowPower=true}={}){
    heads.p.setXYZ(hi,x[0],x[1],x[2]);heads.c.setXYZ(hi,col[0]*v,col[1]*v,col[2]*v);heads.r.setX(hi++,r);
   }
   for(const s of SHELLS){
+   if(short&&(s.bank>1||s.link||s.n%3!==0))continue;
    const lead=official&&s.i===0?s.rise:0, age=stage-s.at+lead;
    if(age<0||age>s.rise+(s.link?4.2:TAIL_LIFE+1.2))continue;
    const col=COLORS[s.color],shellGlow=s.link?.71:.86+((s.n+s.bank)%4)*.045;

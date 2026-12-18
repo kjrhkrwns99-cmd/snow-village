@@ -87,8 +87,8 @@ const FRAG=`
   gl_FragColor=vec4(tint,a);
  }
 `;
-export function createFestiveFall(T,scene,renderer,camera,{lowPower=true,christmas=false}={}){
- const life=christmas?172800:64;
+export function createFestiveFall(T,scene,renderer,camera,{lowPower=true,christmas=false,seasonal=false}={}){
+ const life=christmas?172800:seasonal?86400:64;
  let mesh=null,uniforms=null,last=-Infinity;
  const eye=new T.Vector3(),size=new T.Vector2();
  function mount(){
@@ -112,7 +112,7 @@ export function createFestiveFall(T,scene,renderer,camera,{lowPower=true,christm
   g.setAttribute('position',new T.BufferAttribute(pos,3));
   g.setAttribute('aField',new T.BufferAttribute(field,4));
   g.setAttribute('aMotion',new T.BufferAttribute(motion,3));
-  uniforms={uTime:{value:0},uEye:{value:eye},uPx:{value:750},uFade:{value:1},uCalm:{value:0},uChristmas:{value:christmas?1:0}};
+  uniforms={uTime:{value:0},uEye:{value:eye},uPx:{value:750},uFade:{value:1},uCalm:{value:0},uChristmas:{value:christmas||seasonal?1:0}};
   const material=new T.ShaderMaterial({uniforms,vertexShader:VERTEX,fragmentShader:FRAG,
    transparent:true,depthTest:true,depthWrite:false});
   mesh=new T.Points(g,material);mesh.name=christmas?'christmas-white-snow-and-gold-stars':'nye-falling-crystals-and-star-blossoms';mesh.frustumCulled=false;mesh.renderOrder=8;
