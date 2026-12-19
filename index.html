@@ -38,6 +38,8 @@ body:has(#worldMap[style*="flex"]){touch-action:auto}#worldOpen{background:#3549
 #worldPlaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:11px 0}
 #worldPlaces button{font-size:13px;padding:5px 7px;text-align:left;min-height:40px;line-height:1.45}
 #worldPlaces small{display:block;color:#c4d4e9;font-size:10px;margin-left:2px}
+#worldMap #worldPlaces [data-district=camp]{border-color:#ffc48a99;background:#573b36;color:#fff1de}#worldMap #worldPlaces [data-district=camp] small{color:#ffe2b8}#worldMap button:focus-visible{outline:2px solid #ffe09b;outline-offset:2px}
+@media(max-width:600px){#worldMap #worldPlaces button{min-height:48px;padding:7px 9px}#worldMap #worldPlaces small{font-size:.75rem;line-height:1.25}}
 #worldClose{width:100%;padding:5px 10px;font-size:13px}
 @media(max-width:450px){#worldOpen{order:-2}#worldMap .g{padding:12px}#worldSvg{max-height:245px}#worldPlaces{gap:4px}}
 canvas#cv{position:fixed;inset:0;width:100%;height:100%}
@@ -6335,6 +6337,7 @@ const villageWorld=(()=>{
   {id:'lake',name:'달빛 호수',icon:'🌙',x:176,z:-93,yaw:-1.5,note:'얼어붙은 호수 · 나무 데크'},
   {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'망원경으로 오로라 관측'}
  ];
+ const campStop={id:'camp',name:'모닥불 쉼터',icon:'🔥',x:campX+1.3,z:campZ+5.6,yaw:.34,note:'간식 굽기 · 모닥불 앉기'};
  const ways=[
   [[25,29],[63,67],[96,101],[124,113],[137,101]],
   [[-32,28],[-43,63],[-51,89],[-85,105],[-137,121],[-187,114]],
@@ -6700,7 +6703,7 @@ const villageWorld=(()=>{
   name:homes?.themes[i].title||id+' 오두막',note:homes?.themes[i].host||'입구로 이동',icon:'🏡'
  }));
  function travel(id){
-  const d=districts.find(a=>a.id===id)||doorways.find(a=>a.id===id)||STOPS.find(a=>a.id===id);if(!d)return;
+  const d=districts.find(a=>a.id===id)||doorways.find(a=>a.id===id)||STOPS.find(a=>a.id===id)||(id===campStop.id?campStop:null);if(!d)return;
   if(!travelAllowed()){toast('탑승이나 실내 이용을 마친 뒤 이동할 수 있어요');return;}
   clearView();clearTreeView();dropOrbit=null;me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
   if(winterLights){
@@ -6709,6 +6712,7 @@ const villageWorld=(()=>{
    if(id==='lake'){cy=1.99;cp=.22;dist=15;}
    if(id==='ridge'){cp=.08;dist=15;}
   }
+  if(id==='camp'){cy=campStop.yaw;cp=.31;dist=13;}
   if(d.cz!=null){cy=0;cp=.1;dist=14;}
   if(d.door){cp=.075;dist=13;me.rampReverse=false;zen=false;}
   closeWorldMap();
@@ -6734,7 +6738,7 @@ const villageWorld=(()=>{
  const places=$('worldPlaces');
  function listPlaces(cabins=false){
   places.dataset.view=cabins?'cabins':'districts';
-  const items=cabins?doorways:[...districts,...STOPS.map((s,i)=>({...s,icon:'🚠',note:STOPS[1-i].short+'행 · 30초'}))];
+  const items=cabins?doorways:[campStop,...districts,...STOPS.map((s,i)=>({...s,icon:'🚠',note:STOPS[1-i].short+'행 · 30초'}))];
   places.innerHTML=items.map(d=>'<button class="sel" data-district="'+d.id+'"><strong>'+(d.door?d.id+' · ':d.icon+' ')+d.name+'</strong><small>'+d.note+'</small></button>').join('')+
    '<button class="sel" id="placeSwitch">'+(cabins?'<strong>↩ 마을 명소</strong><small>전체 지도 보기</small>':'<strong>🏡 오두막 5곳</strong><small>테마별 입구로 이동</small>')+'</button>';
  }
@@ -6802,7 +6806,7 @@ const villageWorld=(()=>{
  }
  function openWorldMap(id=''){
   listPlaces();mapFocus=id;$('onlineList').style.display='none';mapDialog.style.display='flex';$('worldOpen').setAttribute('aria-expanded','true');
-  drawFriendMap();(mapNodes.get(id)?.button||$('worldClose')).focus();
+  drawFriendMap();mapDialog.querySelector('.g').scrollTop=0;(mapNodes.get(id)?.button||places.firstElementChild||$('worldClose')).focus({preventScroll:true});
  }
  // Photo album highlights the existing map control; it never moves the player itself.
  function openAlbumMap(id){
