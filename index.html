@@ -477,6 +477,16 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 @media(max-width:375px){#skyPair{font-size:14px;padding:8px 12px}}
 </style><link rel="stylesheet" href="./snow-cinema.css?v=cinema1217r1">
 <link rel="stylesheet" href="./wish-postcard.css?v=1">
+<style id="svUpdateStyle">
+#svUpdatePreview{display:block;margin:7px auto 9px;padding:4px 9px;border:0;background:none;color:#ffebbc;font-weight:700;font-size:13px;cursor:pointer}
+#svUpdateDialog{box-sizing:border-box;width:min(360px,calc(100% - 32px));max-height:calc(100dvh - 30px);overflow:auto;padding:18px;border-radius:20px;border:1px solid #d9af72;color:#fff3d7;background:radial-gradient(ellipse at 0 0,#344367,#121d37 75%);box-shadow:0 18px 65px #090d23aa;font:inherit;text-align:left}
+#svUpdateDialog::backdrop{background:#071022a8}
+#svUpdateDialog header{display:flex;align-items:center;justify-content:space-between;color:#ffdfa1;font-size:13px;font-weight:700}
+#svUpdateDialog header span{font-size:26px;line-height:1;text-shadow:0 0 12px #ffd18488}
+#svUpdateDialog h2{margin:9px 0 6px;font-size:21px;line-height:1.25;color:#fff4d2}
+#svUpdateDialog p{margin:0 0 15px;color:#f2e9dc;line-height:1.55;font-size:14px}
+#svUpdateClose{width:100%;min-height:44px;border:1px solid #ffe0a1;border-radius:11px;background:#ffda90;color:#482b18;font-weight:800;cursor:pointer}
+</style>
 </head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
@@ -574,11 +584,42 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <button type="button" id="walkPreview" hidden aria-pressed="false">걸어 보기</button>
 </div><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
 <aside id="svHolidayNotice" aria-label="마을 연말 행사 안내"><p><strong>12월 24일~1월 3일</strong> 흰 꽃눈과 금빛 별꽃눈이 내려요. 매일 밤 8시 점등식 직후 소원 광장에서 18초간 불꽃놀이가 열려요.</p><p id="svHolidayChristmasLine"><strong>12월 24·25일</strong> 흰 꽃눈과 금빛 별꽃눈이 더 펑펑 내려요.</p><p id="svHolidayNewYearLine"><strong>1월 1일 0시</strong> 새해 카운트다운 뒤 64초간 대형 불꽃놀이가 열려요.</p><p>모두 함께 즐기는 행사입니다. 시간은 한국시간 기준이에요.</p></aside>
-<!-- 출시할 때 아래 날짜와 변경점 1~2줄만 갱신. 입장을 막는 팝업은 사용하지 않아요. -->
-<aside id="svUpdateNews" aria-label="최근 업데이트"><b>✨ 최근 업데이트</b> <time datetime="2026-12-19">12.19</time><p>소원에 사진 엽서를 붙일 수 있어요. 사진은 이 기기에서만 보여요.</p></aside>
+<button type="button" id="svUpdatePreview">✨ 최근 업데이트 보기</button>
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
+<!-- 신규 업데이트가 있을 때마다 data-release를 새 값으로 바꾸고 제목 아래 1~2줄만 갱신합니다. -->
+<dialog id="svUpdateDialog" data-release="2026-12-19-wish-photo" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
+ <header><span aria-hidden="true">✦</span><time datetime="2026-12-19">12월 19일</time></header>
+ <h2 id="svUpdateTitle">스노우빌리지 업데이트</h2>
+ <p id="svUpdateBody">소원에 사진 엽서를 한 장 붙일 수 있어요. 트리 모양은 그대로이고, 사진은 올린 기기에서만 보여요.</p>
+ <button type="button" id="svUpdateClose" autofocus>확인</button>
+</dialog>
+<script id="svUpdateClient">
+(()=>{
+ const dialog=document.getElementById('svUpdateDialog'),close=document.getElementById('svUpdateClose'),preview=document.getElementById('svUpdatePreview');
+ const key='sv_last_update_popup',release=dialog.dataset.release;
+ let seen=false;
+ const focusHud=()=>document.querySelector('#intro').style.display==='none'&&document.getElementById('worldOpen')?.focus({preventScroll:true});
+ function show(force){
+  if(!release||dialog.open||typeof dialog.showModal!=='function')return;
+  if(!force){
+   if(seen)return;
+   try{if(localStorage.getItem(key)===release)return;}catch{}
+  }
+  try{dialog.showModal()}catch{return;}
+  close.focus({preventScroll:true});
+ }
+ close.onclick=()=>dialog.close();
+ preview.onclick=()=>show(true);
+ dialog.addEventListener('close',()=>{
+  seen=true;try{localStorage.setItem(key,release)}catch{}
+  focusHud();
+ });
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ document.addEventListener('sv:entered-village',()=>show(false));
+})();
+</script>
 <aside id="svHolidayCountdown" aria-label="마을 새해 행사" hidden><strong><span id="svHolidayCountdownLabel"></span><b id="svHolidayCountdownNumber"></b></strong><span id="svHolidayCountdownHint"></span></aside>
 <div class="m" id="wish" role="dialog" aria-labelledby="wlWishTitle" aria-modal="true"><div class="g">
 <header class="wlHead"><h2 id="wlWishTitle">소원 트리</h2><p id="wishPlace"></p><button type="button" class="wlX" id="wx" aria-label="소원 트리 닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m11 11 10 10m0-10L11 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
@@ -3216,7 +3257,7 @@ function ledgeWings(){
 function walkAxes(){
  let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  let iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- if($('wishPostcard').open||$('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
+ if($('svUpdateDialog').open||$('wishPostcard').open||$('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
  const len=Math.max(1,Math.hypot(ix,iz));return [ix/len,iz/len];
 }
 // Movement follows the onscreen camera even if the avatar changes pose or
@@ -3415,7 +3456,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
+ return started&&!$('svUpdateDialog').open&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -4110,7 +4151,7 @@ let photoIndex={};try{photoIndex=JSON.parse(localStorage.getItem(wishPhotoIndexK
 const persistPhotoIndex=next=>{localStorage.setItem(wishPhotoIndexKey,JSON.stringify(next));photoIndex=next;};
 const hasAttachedWishPhoto=id=>Object.hasOwn(photoIndex,wishPhotoKey(id));
 const wishPhotoUI=photoModule?.mountPostcardUI(w=>{const next={...photoIndex};delete next[w.id];try{persistPhotoIndex(next)}catch{photoIndex=next}rw();});
-if(!wishPhotoUI)$('svUpdateNews').querySelector('p').textContent='소원 사진 엽서를 준비 중이에요. 새로고침해 주세요.';
+if(!wishPhotoUI)$('svUpdateBody').textContent='소원 사진 엽서를 준비 중이에요. 새로고침해 주세요.';
 async function postPhotoWish(w,blob){
  const ref=fdb&&joined&&connected?roomRef().child('wishes').push():null;
  const id=ref?.key||'l'+Date.now()+friendToken(3),key=wishPhotoKey(id);
@@ -7265,7 +7306,7 @@ function reportDailyVillageEntry(){
  try{if(navigator.locks)void navigator.locks.request(key,once).catch(()=>{});else void once();}catch(e){}
 }
 let started=false;
-$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=publicActor(pc);setChar(me,me.c,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=actorIcon(me.c)+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;reportDailyVillageEntry();me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=twilight?.35:.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true)};
+$('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=publicActor(pc);setChar(me,me.c,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=actorIcon(me.c)+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;reportDailyVillageEntry();me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=twilight?.35:.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true);document.dispatchEvent(new Event('sv:entered-village'));};
 $('chip').onclick=()=>{
  setPortrait(false);showPv(me.c);$('intro').style.display='flex';
 };$('ni').onkeydown=e=>e.stopPropagation();
