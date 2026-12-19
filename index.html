@@ -700,7 +700,11 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
-let iceMod=null;try{iceMod=await import('./ice-path.mjs?v=thin-ice-prod-1219');}catch(e){console.warn('Ice sound path unavailable',e);}
+let asmrMod=null,fixedSignMod=null;
+try{asmrMod=await import('./footstep-trail.mjs?v=asmr-dense-1219');}catch(e){console.warn('ASMR zone unavailable',e);}
+try{fixedSignMod=await import('./fixed-map-sign.mjs?v=1');}catch(e){console.warn('Fixed signs unavailable',e);}
+const fixedMapSign=fixedSignMod?.fixedMapSign,fixedSigns=!!fixedMapSign;
+const asmrStops=asmrMod?[asmrMod.asmrStop,asmrMod.zoneSnowStop,asmrMod.zoneIceStop]:[];
 const {makeRideDragCamera}=await import('./ride-camera.mjs?v=orbit-20261217');
 const rideDrag=makeRideDragCamera(T);
 const {makeGondola,STOPS}=await import('./gondola.mjs?v=solstice1217r1');
@@ -908,6 +912,7 @@ function signPlaqueTexture(txt,o={}){
  return {map,W,H};
 }
 function signTag(txt,o={}){
+ if(fixedSigns)return fixedMapSign(T,txt,o,signPlaqueTexture);
  const min=o.min||31,{map,W,H}=signPlaqueTexture(txt,o);
  const tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false}));
  tag.userData.signText=txt;tag.renderOrder=5;tag.scale.set(6*(W/H),6,1);
@@ -915,7 +920,8 @@ function signTag(txt,o={}){
 }
 const sign24Forward=new T.Vector3(),sign24Delta=new T.Vector3(),sign24Ndc=new T.Vector3();
 function updateSignTags(){
- cam.updateMatrixWorld();cam.getWorldDirection(sign24Forward);
+ cam.updateMatrixWorld();
+ if(fixedSigns)return;cam.getWorldDirection(sign24Forward);
  const H=innerHeight,W=innerWidth,perspective=2*Math.tan(cam.fov*Math.PI/360)/H, candidates=[];
  for(const s of signs24){
   if(!s.at)s.at=s.tag.getWorldPosition(new T.Vector3());const at=s.at,m=s.tag.material;
@@ -1650,9 +1656,9 @@ const rampView=(()=>{
  }
  add(arch,new T.BoxGeometry(2*half+.84,.20,.30),beam,0,4.55,0);
  add(arch,new T.BoxGeometry(2*half+.93,.083,.33),snow,0,4.67,0);
- const marker=tsp('✨ 별 전망대 오르는 길',{w:768,h:105,sx:6.0,c:'#fff1c6',bg:'#623f38'});
- marker.position.set(entry.x,5.29,entry.z);g.add(marker);
- const stop=tsp('🌟 별 전망대',{w:640,h:100,sx:4.7,c:'#fff1cc',bg:'#654733'});
+ const marker=fixedSigns?signTag('별 전망대 오르는 길',{h:.92,width:7.3}):tsp('✨ 별 전망대 오르는 길',{w:768,h:105,sx:6.0,c:'#fff1c6',bg:'#623f38'});
+ marker.position.set(entry.x,fixedSigns?5.44:5.29,entry.z);g.add(marker);
+ const stop=fixedSigns?signTag('별 전망대',{h:1.10,post:3.9,yaw:.4}):tsp('🌟 별 전망대',{w:640,h:100,sx:4.7,c:'#fff1cc',bg:'#654733'});
  stop.position.set(d.x,d.y+5.15,d.z);g.add(stop);
  // Keep selective camera probes independent of the hundreds of rail instances.
  passageVeil.tag(g);return {arch,marker,stop};
@@ -1941,7 +1947,7 @@ const winterLook=(()=>{
    const len=.17+beat(idx*11+i+60)*.32;
    mesh(g,icicleGeo,icy,(i-3.5)*.86,6.48-len*.50,8.65,.062,len,.056).rotation.z=PI;
   }
-  const sign=signTag(name,{reach:52,h:1.2,min:29,near:8});sign.position.set(0,7.49,8.84);g.add(sign);
+  const sign=signTag(name,{reach:52,h:1.2,min:29,near:8,frontOnly:true});sign.position.set(0,7.49,8.84);g.add(sign);
   box(g,charcoal,2.04,4.61,5.91,.43,.63,.31);box(g,glass,2.04,4.62,6.09,.30,.45,.08);
   const warm=gl(0xffbc76,3.0,.32);warm.position.set(2.04,4.65,6.25);g.add(warm);
   
@@ -2004,7 +2010,7 @@ const winterLook=(()=>{
    if(winterLights){
     const bun=soft(0xc07c39), glaze=soft(0xffdd98);
     box(cart,clayRed,.49,1.27,1.016,1.89,.80,.08);
-    const cocoaSign=tsp('COCOA',{w:256,h:76,sx:1.71,f:'bold 51px Georgia,serif',c:'#ffeab2'});
+    const cocoaSign=fixedSigns?signTag('COCOA',{h:.33,width:1.70,frontOnly:true,depth:.10}):tsp('COCOA',{w:256,h:76,sx:1.71,f:'bold 51px Georgia,serif',c:'#ffeab2'});
     cocoaSign.position.set(.49,1.3,1.18);cart.add(cocoaSign);
     box(cart,gold,-.70,2.21,.62,1.03,.08,.59);
     for(let i=0;i<3;i++){
@@ -2995,10 +3001,10 @@ const sp2=[],sc2=[];for(let i=0;i<8;i++){const A=sc[i],B=sc[(i+1)%8];for(let k=0
 const sgx=new T.BufferGeometry();sgx.setAttribute('position',new T.Float32BufferAttribute(sp2,3));sgx.setAttribute('color',new T.Float32BufferAttribute(sc2,3));const strM=new T.PointsMaterial({size:1.1,map:glow,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});if(!twilight)scene.add(new T.Points(sgx,strM));
 const car=new T.Group();car.position.set(52,0,44);scene.add(car);add(car,new T.CylinderGeometry(8,8.6,1,24),mat(0x599686),0,.5,0);add(car,new T.CylinderGeometry(.7,.7,10,8),mat(0xe8b84a),0,5.5,0);add(car,new T.ConeGeometry(9.5,4,24),new T.MeshLambertMaterial({color:0xbb6b82,map:yarn30,emissive:0x2a131b}),0,11.5,0);add(car,new T.ConeGeometry(4,1.8,24),mat(0xf6faff),0,13.4,0);const cb=gl(0xffe0a0,6);cb.position.y=14.5;car.add(cb);holiday31.carousel(car);
 const spin=new T.Group();car.add(spin);const horses=[];for(let i=0;i<6;i++){const a=i/6*PI*2,g=new T.Group();g.position.set(Math.cos(a)*5.5,2,Math.sin(a)*5.5);g.rotation.y=-(a+PI/2);spin.add(g);add(g,new T.CylinderGeometry(.1,.1,7,6),mb(0xe8b84a),0,3,0);add(g,new T.BoxGeometry(2.6,1.1,.9),mat([0xffffff,0xffd0e0,0xd0e8ff][i%3]),0,0,0);add(g,new T.BoxGeometry(.8,1.1,.8),mat(0xffffff),1.3,.8,0);add(g,new T.BoxGeometry(.3,.9,.3),mat(0x8a5a38),-1.4,-.2,0);horses.push(g)}
-const cl=signTag('회전목마',{reach:92,h:2.08});cl.position.set(52,17,44);scene.add(cl);cols.push([52,44,9]);
+const cl=signTag('회전목마',{reach:92,h:1.7,post:3.7,yaw:-.25});cl.position.set(fixedSigns?42:52,fixedSigns?3.7:17,fixedSigns?52:44);scene.add(cl);cols.push([52,44,9]);
 const trC=[14,74],tr=[];function tp(i){const g=new T.Group();if(i===0){add(g,new T.BoxGeometry(4,1.8,2.2),mat(0x559486),0,0,0);add(g,new T.CylinderGeometry(.9,.9,2.6,10),mat(0x222831),1.2,1.4,0).rotation.z=PI/2;add(g,new T.CylinderGeometry(.3,.4,1.2,8),mat(0x222831),1.8,2.6,0);add(g,new T.BoxGeometry(1.6,2.2,2.3),mat(0x559486),-1.2,1.4,0)}else{add(g,new T.BoxGeometry(3.6,1.6,2.1),mat(gcols[i%4]),0,0,0);add(g,new T.BoxGeometry(3.7,.4,2.2),mat(0xf6faff),0,1,0);for(let q=0;q<3;q++)add(g,new T.BoxGeometry(.8,.8,.8),mat(gcols[(i+q)%4]),-1+q,1.4,0)}[-1.2,1.2].forEach(x=>[-1.1,1.1].forEach(z=>{add(g,new T.CylinderGeometry(.5,.5,.3,10),mat(0x222831),x,-.6,z).rotation.x=PI/2}));scene.add(g);tr.push(g)}
 for(let i=0;i<4;i++)tp(i);add(scene,new T.TorusGeometry(14,.2,6,64),mat(0x777f8c),trC[0],.15,trC[1]).rotation.x=PI/2;
-const tl2=signTag('눈꽃 기차',{reach:86,h:1.89});tl2.position.set(14,9,74);scene.add(tl2);
+const tl2=signTag('눈꽃 기차',{reach:86,h:1.65,post:3.6,yaw:.15});tl2.position.set(14,fixedSigns?3.6:9,fixedSigns?55:74);scene.add(tl2);
 function props(t,dt){cer=[20,21].includes(new Date().getHours())?1:0;const k=cer?1.6:1;bmat.size=(.93+.17*Math.sin(t*2.1))*k;strM.size=(1.1+.4*Math.sin(t*4))*k;tl.intensity=(.20+.036*Math.sin(t*3))*(cer?1.45:1);spin.rotation.y+=dt*.6;horses.forEach((o,i)=>{o.position.y=2.2+Math.sin(t*2+i*1.1)*.7});tr.forEach((o,i)=>{const th=t*.35-i*.24;o.position.set(trC[0]+Math.cos(th)*14,.9,trC[1]+Math.sin(th)*14);o.rotation.y=-(th+PI/2)});if(Math.random()<.2){const e=tr[0].position;puff(e.x,5,e.z,rnd(-.5,.5),rnd(2,3),rnd(-.5,.5),2.5,2.5,0xe8e8f8,0)}}
 // ===== NPC 전용 3D 모델 3종 — 플레이어(산타·루돌프·눈사람)와 실루엣부터 다르게 =====
 function buildNpc(type){
@@ -3978,7 +3984,7 @@ const Music=(()=>{
   piano:{bpm:77,swing:.5,lead:.78,parts:[['triangle',1,.50],['sine',2.002,.17],['sine',3.007,.037]],attack:.007},
   jazz:{bpm:107,swing:.64,lead:.78,parts:[['sine',1,.64],['triangle',2,.10],['sine',3,.035]],attack:.018}
  };
- let on=true,current='musicbox',bus=null,master=null,timer=null,songAt=0,ix=0,cinemaMuted=false;
+ let on=true,current='musicbox',bus=null,master=null,timer=null,songAt=0,ix=0,cinemaMuted=false,asmrDuck=false;
  try{on=localStorage.getItem('sv_bgm')!=='0';const pref=localStorage.getItem('sv_bgm_track');if(Object.hasOwn(arrangements,pref))current=pref}catch(e){}
  const P={C3:48,F3:53,G3:55,A3:57,B3:59,C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,G5:79};
  const MEL=[['E5',2],['E5',2],['E5',4],['E5',2],['E5',2],['E5',4],['E5',2],['G5',2],['C5',2],['D5',2],['E5',8],
@@ -4047,7 +4053,7 @@ const Music=(()=>{
   button.textContent=on?'♫ 캐럴 켜짐':'캐럴 꺼짐';button.style.opacity=on?'1':'.55';
   button.setAttribute('aria-pressed',String(on));style.value=current;
  }
- function setGain(){if(master)master.gain.setTargetAtTime(on&&!cinemaMuted?VOL:0,AC.currentTime,.035);}
+ function setGain(){if(master)master.gain.setTargetAtTime(on&&!cinemaMuted?VOL*(asmrDuck?.17:1):0,AC.currentTime,.035);}
  function changeBus(){
   if(!master)return;
   const old=bus;
@@ -4061,7 +4067,7 @@ const Music=(()=>{
   try{
    if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
    if(AC.state==='suspended')AC.resume().catch(()=>{});
-   if(!master){master=AC.createGain();master.gain.value=on&&!cinemaMuted?VOL:0;master.connect(AC.destination);changeBus();}
+   if(!master){master=AC.createGain();master.gain.value=on&&!cinemaMuted?VOL*(asmrDuck?.17:1):0;master.connect(AC.destination);changeBus();}
    if(timer===null)timer=setInterval(sched,90);
    sched();
   }catch(e){}
@@ -4075,7 +4081,7 @@ const Music=(()=>{
  paint();
  style.addEventListener('change',()=>select(style.value));
  button.addEventListener('click',toggle);
- return {start,toggle,muteForCinema(v){cinemaMuted=!!v;setGain();if(!cinemaMuted)sched();},get on(){return on},get arrangement(){return current}};
+ return {start,toggle,duckForASMR(v){if(asmrDuck===v)return;asmrDuck=v;setGain();},muteForCinema(v){cinemaMuted=!!v;setGain();if(!cinemaMuted)sched();},get on(){return on},get arrangement(){return current}};
 })();
 // 소원
 let dsel=1;const sv=()=>{try{localStorage.setItem('sv_like',JSON.stringify(lk))}catch(e){}};
@@ -4210,7 +4216,7 @@ const cl2=new T.Mesh(new T.PlaneGeometry(SL.hw*2,2.6),new T.MeshBasicMaterial({m
 add(scene,new T.CylinderGeometry(.15,.2,3.2,6),mat(0x6a4426),-32,1.6,44);const si=signTag('썰매 언덕',{reach:76,h:1.65});si.position.set(-32,4.35,44);scene.add(si);
 [-1,1].forEach(s=>{pine(SL.x+s*14,SL.plat+3.2,1.1,SL.H);pine(SL.x+s*11.2,SL.plat+1.4,.8,SL.H)});
 const topSled=buildSled(1);topSled.position.set(SL.x+6.5,SL.H,SL.plat+5.5);topSled.rotation.y=2.3;topSled.scale.setScalar(.72);scene.add(topSled);
-const pk=signTag('설산 정상',{reach:40,h:1.52});pk.position.set(SL.x+8.5,SL.H+2.6,SL.plat+2.2);scene.add(pk);
+const pk=signTag('설산 정상',{reach:40,h:1.52,post:2.6,yaw:.10});pk.position.set(SL.x+8.5,SL.H+2.6,SL.plat+2.2);scene.add(pk);
 }
 
 // Alpine resort details: warm lanterns, snowbanks, summit chalet and marked runs.
@@ -4218,7 +4224,7 @@ const warmLamp=mb(0xffc17c), timber=mat(0x71472f), snowCap=mat(0xf1f5ff);
 for(let i=0;i<14;i++){const z=SL.top+SL.run*i/14,y=groundY(SL.x,z);for(const side of [-1,1]){const x=SL.x+side*(SL.hw-3);add(scene,new T.CylinderGeometry(.16,.24,4.8,8),timber,x,y+2.4,z);add(scene,new T.BoxGeometry(.8,1.05,.8),warmLamp,x,y+4.8,z);add(scene,new T.ConeGeometry(.72,.55,4),snowCap,x,y+5.55,z);const halo=gl(0xffad64,5,.48);halo.position.set(x,y+4.8,z);scene.add(halo);if(i%2===0)pine(SL.x+side*(SL.hw-1),z,.55,y)}}
 for(const o of [-10,0,10]){const stripe=add(scene,new T.BoxGeometry(.16,.06,Math.hypot(SL.run,SL.H)-4),mat(0xc4d9ed),SL.x+o,SL.H/2+.45,(SL.top+SL.bot)/2);stripe.rotation.x=SLOPE}
 const lodge=new T.Group();lodge.position.set(SL.x-15,SL.H,SL.plat+7);scene.add(lodge);add(lodge,new T.BoxGeometry(10,5,9),timber,0,2.5,0);const roof=add(lodge,new T.CylinderGeometry(0,7.7,4.2,4),snowCap,0,7,0);roof.rotation.y=PI/4;for(const x of [-3,3]){add(lodge,new T.BoxGeometry(2,2,.12),warmLamp,x,2.8,4.56);const h=gl(0xffb36b,6,.45);h.position.set(x,2.8,4.7);lodge.add(h)}const sign=signTag('정상 휴게소',{reach:58,h:1.8});sign.position.set(0,5.5,5);lodge.add(sign);
-const summit=signTag('설산 전망대 · 82m',{reach:75,h:2.1});summit.position.set(SL.x,SL.H+4,SL.plat+2);scene.add(summit);
+const summit=signTag('설산 전망대 · 82m',{reach:75,h:2.1,post:4.0});summit.position.set(SL.x,SL.H+4,SL.plat+2);scene.add(summit);
 // Campfire circle: stone hearth, eight individual seats, cushions and lanterns.
 for(let i=0;i<14;i++){const a=i*PI*2/14;add(logs,new T.DodecahedronGeometry(.52,0),mat(0x77717b),Math.cos(a)*2.05,.28,Math.sin(a)*2.05)}
 // Local +Z is the seat front. The backrest is at -Z (away from the fire).
@@ -4239,7 +4245,7 @@ for(let i=0;i<12;i++){const a=i*PI/6,r=plazaRing.lamps,x=Math.cos(a)*r,z=Math.si
  if(plazaRing.omit.includes(i))continue;
  if(winterLights){nightAir.light(x,z,{r:4.7,h:4,s:.32});continue;}
  add(scene,new T.CylinderGeometry(.16,.25,4,8),timber,x,2,z);add(scene,new T.BoxGeometry(.85,1,.85),warmLamp,x,4,z);const h=gl(0xffb36b,5,.45);h.position.set(x,4,z);scene.add(h)}
-const campSign=signTag('모닥불 쉼터',{reach:83,h:1.88});campSign.position.set(-42,4.8,36);scene.add(campSign);
+const campSign=signTag('모닥불 쉼터',{reach:83,h:1.88,post:3.2,yaw:.1});campSign.position.set(fixedSigns?-36.8:-42,fixedSigns?3.2:4.8,36);scene.add(campSign);
 
 // A personal campfire snack: no inventory, account, or room writes.
 const campSnack=(()=>{
@@ -4511,7 +4517,7 @@ for(const q of [liftBase,liftTop]){
  }
 }
 
-const liftSign=signTag('정상 리프트',{reach:90,h:2.02,priority:1.25});liftSign.position.set(liftBase.x+5.9,5.35,liftBase.z+3.4);scene.add(liftSign);
+const liftSign=signTag('정상 리프트',{reach:90,h:2.02,priority:1.25,post:3.5,yaw:.2});liftSign.position.set(liftBase.x+(fixedSigns?7.75:5.9),fixedSigns?3.5:5.35,liftBase.z+3.4);scene.add(liftSign);
 let liftRide=null;
 function startLift(){if(liftRide||me.ride)return;clearTreeView();me.sit=0;me.jh=0;liftRide={t:performance.now()};occupiedLift.visible=true;cy=1.26;cp=.39;dist=17;toast('🚡 전망 리프트로 올라갑니다')}
 
@@ -6329,7 +6335,7 @@ for(const rad of [13.2,14.8]){const rail=add(detail,new T.TorusGeometry(rad,.08,
 for(let i=0;i<14;i++){const z=SL.top+8+i*(SL.run-16)/13,y=groundY(SL.x,z);for(const s of [-1,1]){const x=SL.x+s*(SL.hw-1.4);box(detail,x,y+1.05,z,.22,2.1,.22,red);box(detail,x,y+2,z,.7,.35,.08,cream)}}
 
 }
-const icePath=iceMod?.createIcePath(T,scene,signTag,true);
+const trail=asmrMod?.createFootstepTrail(T,scene,signTag,true,'dense',fixedSigns);
 const villageWorld=(()=>{
  const range=380,seed=i=>{const k=Math.sin(i*53.173+3.173)*23436.322;return k-Math.floor(k);};
  const districts=[
@@ -6337,7 +6343,7 @@ const villageWorld=(()=>{
   {id:'cinema',name:'눈꽃 야외극장',icon:'🎬',x:137,z:101,yaw:0,note:'상영작 4편 · 영화 보기'},
   {id:'grove',name:'별빛 숲',icon:'🏮',x:-187,z:114,yaw:0,note:'눈길 산책 · 별빛 랜턴'},
   {id:'lake',name:'달빛 호수',icon:'🌙',x:176,z:-93,yaw:-1.5,note:'얼어붙은 호수 · 나무 데크'},
-  ...(icePath?[iceMod.iceStart]:[]),
+  ...asmrStops,
   {id:'ridge',name:'오로라 전망대',icon:'🌌',x:113,z:-254,yaw:0,note:'망원경으로 오로라 관측'}
  ];
  const campStop={id:'camp',name:'모닥불 쉼터',icon:'🔥',x:campX+1.3,z:campZ+5.6,yaw:.34,note:'간식 굽기 · 모닥불 앉기'};
@@ -6441,7 +6447,7 @@ const villageWorld=(()=>{
  }
  const edgeSpots=[[-229,121,112],[-164,220,78],[105,206,79],[247,81,71],[228,-150,92],[95,-289,88],[-52,-239,79],[-233,-100,113]];
  const reserved=[[-186,115,17],[137,94,42],[161,109,15],[114,-105,100],[176,-93,23],[113,-254,23]];
- const free=(x,z)=>Math.hypot(x,z)<414&&!inHill(x,z,8)&&!reserved.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&!trailSamples.some(p=>Math.hypot(x-p[0],z-p[1])<8);
+ const free=(x,z)=>Math.hypot(x,z)<414&&!(asmrMod&&z>-112&&z<12&&(Math.abs(x+222)<8||Math.abs(x+258)<8))&&!inHill(x,z,8)&&!reserved.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&!trailSamples.some(p=>Math.hypot(x-p[0],z-p[1])<8);
  edgeSpots.forEach(([x,z,r],n)=>{
   const points=[];for(let i=0;i<43;i++){const a=seed(n*149+i*3)*PI*2,d=r*Math.sqrt(seed(n*129+i*3+1)),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;
    if(free(X,Z)&&!points.some(q=>Math.hypot(X-q[0],Z-q[1])<7.0))points.push([X,Z,.72+seed(i*3+9)*1.18]);}
@@ -6472,7 +6478,7 @@ const villageWorld=(()=>{
   add(hole,new T.CylinderGeometry(.06,.06,2.2,6),mat(0x6b4426),2.6,1.1,0);
   const hflag=add(hole,new T.ConeGeometry(.3,.8,4),mat(0xd02a2a),2.6,2.1,0);hflag.rotation.z=-PI/2;
  }
- const fishSign=signTag('🎣 빙어낚시',{reach:34,h:1.5});fishSign.position.set(114,3.2,-108);scene.add(fishSign);
+ const fishSign=signTag('🎣 빙어낚시',{reach:34,h:1.5,post:3.2});fishSign.position.set(114,3.2,-108);scene.add(fishSign);
  const riverBank=grp();for(let i=0;i<L;i+=2){const [x,z]=shore(i);if(Math.hypot(x-176,z+93)<17)continue;blob(riverBank,softSnow,x,.08,z,3.8+seed(i)*2,.46+seed(i+3)*.33,2.7);}
  const stone=mat(0x887f91);
  for(let i=0;i<12;i++){const a=i*2.4,r=14+5*seed(i+15),b=grp(174+Math.cos(a)*r,-93+Math.sin(a)*r);blob(b,stone,0,.28,0,1.13,.53,1.30);blob(b,softSnow,0,.58,.07,1.12,.30,1.15);}
@@ -6569,7 +6575,7 @@ const villageWorld=(()=>{
  }
  const board=grp(151.5,112);board.rotation.y=-.46;
  box(board,beam,0,1.6,0,.34,3.2,.33);box(board,signMat,0,2.4,0,4.2,2.3,.31);
- const poster=signTag('오늘의 상영작 · 4편',{reach:44,h:1.33});poster.position.set(0,3.72,.20);board.add(poster);
+ const poster=signTag('오늘의 상영작 · 4편',{reach:44,h:1.05,width:4.04,frontOnly:true,depth:.12});poster.position.set(0,fixedSigns?2.88:3.72,fixedSigns?.31:.20);board.add(poster);
  sign(120,111,'눈꽃 야외극장',.23);
  for(let k=0;k<3;k++){
   const c=grp(162+k*7,102+k*5);c.rotation.y=-.47;
@@ -6715,7 +6721,7 @@ const villageWorld=(()=>{
    if(id==='lake'){cy=1.99;cp=.22;dist=15;}
    if(id==='ridge'){cp=.08;dist=15;}
   }
-  if(icePath&&id===iceMod.iceStart.id){cy=iceMod.iceStart.yaw;cp=.43;dist=14;void icePath.startAudio(false);}
+  if(asmrStops.includes(d)){cy=d.yaw;cp=.42;dist=d===asmrStops[0]?24:16;void trail?.warm();}
   if(id==='camp'){cy=campStop.yaw;cp=.31;dist=13;}
   if(d.cz!=null){cy=0;cp=.1;dist=14;}
   if(d.door){cp=.075;dist=13;me.rampReverse=false;zen=false;}
@@ -6737,7 +6743,7 @@ const villageWorld=(()=>{
   {id:'ridge',x:scopeX,z:scopeZ,r:scopeRange,l:'🔭 망원경 사용',f:ridgeView}
  ];
  const mapPath=points=>points.map((q,i)=>(i?'L':'M')+(200+q[0]*.39).toFixed(1)+','+(158+q[1]*.39).toFixed(1)).join(' ');
- const mapMarks=districts.map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
+ const mapMarks=districts.filter(d=>!asmrStops.includes(d)||d===asmrStops[0]).map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
  $('worldSvg').innerHTML='<image href="./winter-map.svg" width="400" height="303"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+mapMarks+'<g id="mapFriendLayer"></g><circle id="worldDot" cx="188" cy="162" r="4"/>';
  const places=$('worldPlaces');
  function listPlaces(cabins=false){
@@ -6841,7 +6847,7 @@ const villageWorld=(()=>{
   const here=inside!==null?doorways[inside].name:nearestDistrict().name;
   if(here!==lastStamp){lastStamp=here;$('worldOpen').textContent='🗺 '+here;}
  }
- return {range,actions,step,clearView,openWorldMap,showAurora,districts,openAlbumMap,travelAllowed,photoPlace:()=>inside===null?nearestDistrict():null,stepScopeWalk,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
+ return {range,actions,step,travel,clearView,openWorldMap,showAurora,districts,openAlbumMap,travelAllowed,photoPlace:()=>inside===null?nearestDistrict():null,stepScopeWalk,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
 })();
 
 function prepareCableCamera(){cy=0;cp=0;setCameraMagnify(1);}
@@ -7514,8 +7520,9 @@ if(inside!==null){
 const rr=Math.hypot(me.x,me.z);if(inside===null&&rr>villageWorld.range){me.x*=villageWorld.range/rr;me.z*=villageWorld.range/rr}
 if(jumpHeld&&me.jh>0&&validReward(outfit.back)&&!me.ride&&!liftRide&&!attraction&&!(me.gy>1.2&&spiralWish.surface(me.x,me.z,me.gy))&&performance.now()-jumpHeldAt>=180){if(!me.glideUsed){me.glideUsed=true;me.glide=1.5;me.jh=Math.max(me.jh,1.5);me.jv=0;toast('🪽 날개 활공!')}if(me.glide>0){me.glide=Math.max(0,me.glide-dt);const nx=me.x+Math.sin(me.ry)*14*dt,nz=me.z+Math.cos(me.ry)*14*dt;
  [me.x,me.z]=skiAirMove(me.x,me.z,nx,nz,previousFeet);me.jv=0;}}else if(me.glideUsed){me.glide=0;}if(!spiralStep&&!(inside===null&&me.gy>0&&spiralWish.surface(me.x,me.z,me.gy)))cols.forEach(c=>{const dx=me.x-c[0],dz=me.z-c[1],d=Math.hypot(dx,dz);if(d<c[2]&&d>.01){me.x=c[0]+dx/d*c[2];me.z=c[1]+dz/d*c[2]}});const moundY=inside===null&&!spiralStep?snowCapY(me.x,me.z):0;
- const onSnowCap=moundY>0||inside===null&&!spiralStep&&snowCapY(previousX,previousZ)>0;
- let floor=spiralStep?.y??Math.max(groundY(me.x,me.z,inside===null?(me.gy||0):undefined),moundY);
+ const trailHeight=inside===null&&!spiralStep?(trail?.floor(me.x,me.z)||0):0;
+ const onSnowCap=moundY>0||trailHeight>0||inside===null&&!spiralStep&&(snowCapY(previousX,previousZ)>0||(trail?.floor(previousX,previousZ)||0)>0);
+ let floor=spiralStep?.y??Math.max(groundY(me.x,me.z,inside===null?(me.gy||0):undefined),moundY,trailHeight);
  if(me.jh>0&&skiSideEntry(previousX,previousZ,me.x,me.z)){
   [me.x,me.z]=skiAirMove(previousX,previousZ,me.x,me.z,previousFeet);
   floor=groundY(me.x,me.z,me.gy);
@@ -7535,7 +7542,9 @@ if(me.jh>0){
  if(landed){floor=landed.y;me.jh=0;me.rampReverse=false;}
  if(me.jh<=0){me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),floor+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=floor;me.y=me.gy+(me.jh||0)}
-if(icePath){const outdoorIce=started&&inside===null&&!attraction&&!liftRide&&!me.ride&&!me.iceRide&&!treeView&&$('worldMap').style.display!=='flex';icePath.step(t,me,outdoorIce&&!me.sit&&!fishSession&&(me.jh||0)<.1,outdoorIce);}
+const clearForTrail=started&&inside===null&&!attraction&&!liftRide&&!gondola.active&&!me.iceRide&&!me.ride&&!me.sit&&!fishSession&&!treeView&&!zen&&!villageWorld.view&&$('worldMap').style.display!=='flex';
+trail?.step(t,me,clearForTrail);
+Music.duckForASMR(!!(asmrMod&&started&&inside===null&&!gondola.active&&asmrMod.soundZone(me.x,me.z,'dense')));
 if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide&&!me.iceRide)winterLook.stepPrints(me);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
 const peerTypingNow=chatServerNow();
 const co=gondola.passenger;
@@ -7615,6 +7624,13 @@ if(bounce){
 sm.rotation.y=Math.atan2(cam.position.x,cam.position.z)+.075*Math.sin(t*.85);
 {const obscuring=campSnack.conceal();try{if($('intro').style.display==='none'||now-lastLandscape>150){ren.render(scene,cam);lastLandscape=now;}}finally{if(obscuring)obscuring.visible=true;}}if(started&&now-lastP>120){lastP=now;sync()}}
 requestAnimationFrame(frame);
+if(trail&&asmrStops.length){
+ const trailEntry=document.createElement('button');
+ trailEntry.type='button';trailEntry.textContent='🎧 ASMR존으로 바로 가기';
+ trailEntry.style.cssText='display:block;margin:9px auto 14px;min-height:48px;width:min(93%,420px);border:1px solid #93d2ea;border-radius:16px;background:#162a49;color:#e9fbff;font:bold 16px system-ui';
+ $('enter').before(trailEntry);
+ trailEntry.onclick=()=>{void trail.warm();$('enter').click();if(started)villageWorld.travel(asmrStops[0].id);};
+}
 const devButton=$('devLogin');
 const devVisitsButton=document.createElement('button');devVisitsButton.type='button';devVisitsButton.hidden=true;devVisitsButton.style.display='none';
 devVisitsButton.textContent='📊 입장 통계';devVisitsButton.onclick=()=>window.open('https://snow-village-entry-stats.dancingplume128.chatgpt.site/','_blank','noopener,noreferrer');
