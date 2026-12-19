@@ -476,6 +476,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 @media(max-height:460px){#skyPair{bottom:calc(70px + env(safe-area-inset-bottom,0px));left:35%}#skyPair:not([hidden])~#act{left:65%}}
 @media(max-width:375px){#skyPair{font-size:14px;padding:8px 12px}}
 </style><link rel="stylesheet" href="./snow-cinema.css?v=cinema1217r1">
+<link rel="stylesheet" href="./wish-postcard.css?v=1">
 </head><body>
 <canvas id="cv"></canvas>
 <section id="auroraHUD" aria-label="오로라 관측 망원경" hidden>
@@ -573,6 +574,8 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <button type="button" id="walkPreview" hidden aria-pressed="false">걸어 보기</button>
 </div><div id="avatarMoods" hidden aria-label="표정 미리보기"><button type="button" data-mood="0">🙂 미소</button><button type="button" data-mood="1">😄 활짝</button><button type="button" data-mood="2">😗 삐침</button><button type="button" data-mood="3">💗 하트</button></div><input id="ni" aria-label="닉네임" maxlength="8" placeholder="닉네임 (최대 8자)" style="text-align:center">
 <aside id="svHolidayNotice" aria-label="마을 연말 행사 안내"><p><strong>12월 24일~1월 3일</strong> 흰 꽃눈과 금빛 별꽃눈이 내려요. 매일 밤 8시 점등식 직후 소원 광장에서 18초간 불꽃놀이가 열려요.</p><p id="svHolidayChristmasLine"><strong>12월 24·25일</strong> 흰 꽃눈과 금빛 별꽃눈이 더 펑펑 내려요.</p><p id="svHolidayNewYearLine"><strong>1월 1일 0시</strong> 새해 카운트다운 뒤 64초간 대형 불꽃놀이가 열려요.</p><p>모두 함께 즐기는 행사입니다. 시간은 한국시간 기준이에요.</p></aside>
+<!-- 출시할 때 아래 날짜와 변경점 1~2줄만 갱신. 입장을 막는 팝업은 사용하지 않아요. -->
+<aside id="svUpdateNews" aria-label="최근 업데이트"><b>✨ 최근 업데이트</b> <time datetime="2026-12-19">12.19</time><p>소원에 사진 엽서를 붙일 수 있어요. 사진은 이 기기에서만 보여요.</p></aside>
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
@@ -583,8 +586,22 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <div class="wlField"><label for="wi">나의 소원</label><span id="wiCount">0 / 40</span></div>
 <input id="wi" maxlength="40" placeholder="이번 겨울, 어떤 소원을 빌까요?" aria-describedby="wiCount" autocomplete="off">
 <p class="wlSub" id="wlDecTitle">트리에 달 장식</p><div class="row" id="dec" role="group" aria-labelledby="wlDecTitle"><button type="button" class="sel on" data-d="1" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="5" r="3" fill="none" stroke="#ab773d" stroke-width="1.6"/><rect x="11" y="6" width="10" height="5" rx="1" fill="#e7ab51"/><circle cx="16" cy="19" r="11.6" fill="#6255a0"/><circle cx="15" cy="18" r="10" fill="#a693df"/><path d="m6 17 4 3 6-4 6 4 4-3" fill="none" stroke="#ffe8ac" stroke-width="2"/><path d="M10 14q1-3 5-3" stroke="white" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>구슬</button><button type="button" class="sel" data-d="0" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 4 8 9 1-6.5 7 1.5 9-8-4-8 4 1.5-9L3 12l9-1z" fill="#fbb941" stroke="#e49021" stroke-width="2" stroke-linejoin="round"/><path d="m16 6 3 7-3 3-9-2 6-1Z" fill="#ffe99a"/></svg>별</button><button type="button" class="sel" data-d="2" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29C-14 9 10-3 16 10c6-13 30-1 0 19Z" fill="#c93250"/><path d="M16 25C-10 9 10-3 16 10c6-13 26-1 0 15Z" fill="#fc738e"/><path d="M7 12q1-4 4-3" stroke="#ffdddf" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>하트</button><button type="button" class="sel" data-d="3" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="./winter-symbols.svg#bell"/></svg>종</button></div>
+<section id="wishPhotoBox" class="wishPhoto" hidden aria-label="소원 사진">
+<strong>📷 사진 엽서 <small style="display:inline">선택 · 1장</small></strong>
+<small>사진은 이 기기에만 저장돼요. 같은 방에는 소원 글만 보여요.</small>
+<input id="wishPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+<button id="wishPhotoPick" type="button">사진 고르기</button><button id="wishPhotoSample" type="button" hidden>예시 사진</button>
+<button id="wishPhotoClear" type="button" hidden>사진 빼기</button>
+<img id="wishPhotoPreview" alt="첨부할 사진 미리보기" hidden>
+<p id="wishPhotoStatus" class="wishPhotoStatus" role="status"></p></section>
 <button type="button" class="go" id="wgo">트리에 소원 달기</button><p class="wlHint" role="status" id="wlHint">같은 방에서 소원을 볼 수 있어요.</p>
 <div id="wl" aria-label="소원 목록"></div></div></div></div>
+<dialog id="wishPostcard" aria-labelledby="wishPostcardTitle">
+ <header><h2 id="wishPostcardTitle">❄ 소원 엽서</h2><button id="wishPostcardClose" type="button">닫기</button></header>
+ <figure><img id="wishPostcardImg" alt="소원에 첨부한 사진" hidden><figcaption id="wishPostcardText"></figcaption></figure>
+ <p id="wishPostcardStatus" role="status"></p>
+ <footer><small>이 기기에만 저장된 엽서</small><button id="wishPostcardRemove" type="button">사진 삭제</button></footer>
+</dialog>
 
 
 
@@ -3199,7 +3216,7 @@ function ledgeWings(){
 function walkAxes(){
  let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  let iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- if($('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
+ if($('wishPostcard').open||$('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
  const len=Math.max(1,Math.hypot(ix,iz));return [ix/len,iz/len];
 }
 // Movement follows the onscreen camera even if the avatar changes pose or
@@ -3398,7 +3415,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
+ return started&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -4086,9 +4103,50 @@ const Music=(()=>{
 // 소원
 let dsel=1;const sv=()=>{try{localStorage.setItem('sv_like',JSON.stringify(lk))}catch(e){}};
 document.querySelectorAll('#dec button').forEach(b=>b.onclick=()=>{dsel=+b.dataset.d;document.querySelectorAll('#dec button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})});
-function rw(){const L=$('wl');L.textContent='';[...localW,...wishes].slice(0,30).forEach(w=>{const r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');s.textContent=['⭐','🔮','💗','🔔'][w.d|0]+' '+w.t+' — '+(w.n||'');b.textContent='❤️ '+(w.l|0);b.onclick=async()=>{if(lk[w.id]||String(w.id).startsWith('l'))return;lk[w.id]=1;sv();if(fdb&&joined){try{await roomRef().child('wishes/'+w.id).transaction(x=>{if(x)x.l=(x.l|0)+1;return x})}catch(e){}}else{const q=wishes.find(o=>o.id===w.id);if(q)q.l=(q.l|0)+1;rw()}};b.hidden=String(w.id).startsWith('l');b.disabled=!!lk[w.id];r.append(s,b);L.appendChild(r)})}
-$('wgo').onclick=()=>{const t=$('wi').value.trim().slice(0,40);if(!t){$('wlHint').textContent='먼저 소원을 적어 주세요.';$('wlHint').setAttribute('data-error','');$('wi').focus();return;}$('wi').value='';wlInputState();const pos=inside===null&&!attraction&&!liftRide&&!me.ride?spiralWish.fields(me.x,me.z,me.gy):{};
+function rw(){const L=$('wl');L.textContent='';[...localW,...wishes].slice(0,30).forEach(w=>{const r=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');s.textContent=['⭐','🔮','💗','🔔'][w.d|0]+' '+w.t+' — '+(w.n||'');b.textContent='❤️ '+(w.l|0);b.onclick=async()=>{if(lk[w.id]||String(w.id).startsWith('l'))return;lk[w.id]=1;sv();if(fdb&&joined){try{await roomRef().child('wishes/'+w.id).transaction(x=>{if(x)x.l=(x.l|0)+1;return x})}catch(e){}}else{const q=wishes.find(o=>o.id===w.id);if(q)q.l=(q.l|0)+1;rw()}};b.hidden=String(w.id).startsWith('l');b.disabled=!!lk[w.id];r.append(s,b);if(wishPhotoUI&&hasAttachedWishPhoto(w.id)){const ph=document.createElement('button');ph.type='button';ph.className='wishPhotoLink';ph.textContent='📷 엽서 열기';ph.onclick=()=>wishPhotoUI.open({...w,id:wishPhotoKey(w.id)});r.className='wishRowPhoto';r.append(ph);}L.appendChild(r)})}
+const wishPhotoIndexKey='sv_wish_photos_index_v1', wishPhotoKey=id=>(String(id).startsWith('l')?'local':roomId)+'/'+id;
+const photoModule=await import('./wish-postcard.mjs?v=1').catch(()=>null);
+let photoIndex={};try{photoIndex=JSON.parse(localStorage.getItem(wishPhotoIndexKey)||'{}')||{}}catch{}
+const persistPhotoIndex=next=>{localStorage.setItem(wishPhotoIndexKey,JSON.stringify(next));photoIndex=next;};
+const hasAttachedWishPhoto=id=>Object.hasOwn(photoIndex,wishPhotoKey(id));
+const wishPhotoUI=photoModule?.mountPostcardUI(w=>{const next={...photoIndex};delete next[w.id];try{persistPhotoIndex(next)}catch{photoIndex=next}rw();});
+if(!wishPhotoUI)$('svUpdateNews').querySelector('p').textContent='소원 사진 엽서를 준비 중이에요. 새로고침해 주세요.';
+async function postPhotoWish(w,blob){
+ const ref=fdb&&joined&&connected?roomRef().child('wishes').push():null;
+ const id=ref?.key||'l'+Date.now()+friendToken(3),key=wishPhotoKey(id);
+ await photoModule.savePhoto(key,blob);
+ try{
+  persistPhotoIndex({...photoIndex,[key]:Date.now()});
+  if(ref)await ref.set(w);
+  else{
+   const next=[{...w,id},...localW].slice(0,30);
+   localStorage.setItem('sv_local_wishes',JSON.stringify(next));localW=next;
+  }
+ }catch(e){
+  const next={...photoIndex};delete next[key];try{persistPhotoIndex(next)}catch{photoIndex=next}
+  await photoModule.dropPhoto(key).catch(()=>{});throw e;
+ }
+ const keys=Object.keys(photoIndex).sort((a,b)=>photoIndex[b]-photoIndex[a]),trim=keys.slice(90);
+ if(trim.length){
+  const next={...photoIndex};for(const k of trim)delete next[k];
+  try{persistPhotoIndex(next);for(const k of trim)photoModule.dropPhoto(k).catch(()=>{})}catch{}
+ }
+ return {id,online:!!ref};
+}
+$('wgo').onclick=async()=>{if(wishPhotoUI?.saving)return;if(wishPhotoUI?.pending){$('wlHint').textContent='사진 준비가 끝나면 다시 눌러 주세요.';return;}const t=$('wi').value.trim().slice(0,40);if(!t){$('wlHint').textContent='먼저 소원을 적어 주세요.';$('wlHint').setAttribute('data-error','');$('wi').focus();return;}const pos=inside===null&&!attraction&&!liftRide&&!me.ride?spiralWish.fields(me.x,me.z,me.gy):{};
  const w={t:t,d:dsel,n:me.n||'',l:0,ts:Date.now(),...pos};const place=spiralWish.anchor(w);
+ if(wishPhotoUI?.blob){
+  wishPhotoUI.saving=true;$('wgo').disabled=true;$('wlHint').textContent='소원과 사진을 저장하는 중이에요.';
+  try{
+   const {id,online}=await postPhotoWish(w,wishPhotoUI.blob);
+   $('wi').value='';wishPhotoUI.clear();wlInputState();
+   $('wlHint').textContent=online?'소원 글을 달았어요. 사진은 이 기기에서만 보여요.':'소원과 사진을 이 기기에 저장했어요.';
+   rw();try{ornament({...w,id});}catch{}toast('✨ 사진 엽서를 달았어요');
+  }catch{$('wlHint').textContent='저장하지 못했어요. 소원 글과 사진은 그대로예요.';}
+  finally{wishPhotoUI.saving=false;$('wgo').disabled=false;}
+  return;
+ }
+ $('wi').value='';wlInputState();
  const loc=()=>{localW.unshift(Object.assign({id:'l'+Date.now()+friendToken(3)},w)); localW=localW.slice(0,30);
  let saved=false;
  try{localStorage.setItem('sv_local_wishes',JSON.stringify(localW));saved=true;}catch(e){}

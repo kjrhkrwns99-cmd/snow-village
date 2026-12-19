@@ -1,0 +1,19 @@
+.wishPhoto[hidden],.wishPhoto [hidden],#wishPostcard [hidden],#wl [hidden]{display:none!important}
+.wishPhoto{margin:12px 0;padding:11px 12px;background:#fff9ed;border:1px solid #deba86;border-radius:12px;color:#392526;}
+.wishPhoto strong,.wishPhoto small{display:block}.wishPhoto small{margin:5px 0;color:#614b43;line-height:1.4}
+.wishPhoto button,#wl .wishPhotoLink,#wishPostcard button{border:1px solid #d5b780;background:#fff1d0;color:#513124;border-radius:9px;padding:8px 10px;font-weight:700;cursor:pointer}
+.wishPhoto button{margin:4px 5px 0 0;font-size:13px}
+.wishPhoto img{display:block;max-width:100%;max-height:104px;border-radius:8px;margin-top:8px}
+#wish #wl .wishRowPhoto{align-items:flex-start;flex-wrap:wrap}
+#wish #wl .wishRowPhoto>span{flex-basis:100%;overflow-wrap:anywhere}
+.wishPhotoStatus{font-size:12px;color:#614b43;margin-top:5px}
+#wishPostcard{box-sizing:border-box;width:min(390px,calc(100% - 26px));max-height:calc(100dvh - 32px);padding:14px;border:1px solid #d8ac73;border-radius:18px;background:#fff3dd;color:#492d25;box-shadow:0 12px 45px #100d1ba8;overflow:auto}
+#wishPostcard::backdrop{background:#070c22b5}
+#wishPostcard header,#wishPostcard footer{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#wishPostcard h2{margin:0;font-size:19px}
+#wishPostcard figure{margin:12px 0 10px;padding:8px;background:#fffdf5;border:1px solid #e0c6a5;border-radius:10px}
+#wishPostcard img{display:block;width:100%;max-height:45dvh;object-fit:contain;border-radius:6px;background:#ece1d5}
+#wishPostcard figcaption{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 2px 4px}
+#wishPostcard footer small{color:#796052;font-size:12px}
+
+#svUpdateNews{box-sizing:border-box;margin:8px 0;padding:8px 10px;text-align:left;color:#fff6e5;background:#192b50;border:1px solid #48638d;border-radius:10px;font-size:13px;line-height:1.38}#svUpdateNews b{color:#ffe3a9}#svUpdateNews time{color:#c1d1ec;margin-left:5px;font-size:12px}#svUpdateNews p{margin:3px 0 0}
