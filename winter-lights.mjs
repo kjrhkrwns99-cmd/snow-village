@@ -2,7 +2,7 @@
 export function makeTwilight(T, scene, ctex, seed, grain, ground, sl, ringLayout) {
   const tau = 2 * Math.PI;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clock = {value: 0};
+  const clock = {value: 0}, glowLevel={value:1};
   const snow = new T.Color(0xebeaff);
   const lights = [], trees = [], cabins = [], parcels = [];
   const decor = new T.Group();
@@ -144,7 +144,7 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl, ringLayout
     geo.setAttribute('tint',new T.Float32BufferAttribute(colors,3));
     geo.setAttribute('pulse',new T.Float32BufferAttribute(sizes,2));
     const mat = new T.ShaderMaterial({
-      uniforms: {time: clock, screen: {value: 1}},
+      uniforms: {time: clock, screen: {value: 1}, glowLevel},
       vertexShader: `
         uniform float time, screen;
         attribute vec3 tint;
@@ -158,13 +158,14 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl, ringLayout
           gl_Position = projectionMatrix * p;
         }`,
       fragmentShader: `
+        uniform float glowLevel;
         varying vec3 col;
         void main(){
           vec2 uv = 2.*gl_PointCoord - 1.;
           float r2 = dot(uv,uv);
           float ray = exp(-min(abs(uv.x),abs(uv.y))*28.)*exp(-r2*6.);
-          gl_FragColor = vec4(col*(.39*exp(-4.3*r2)+.53*exp(-36.*r2)+.47*ray)
-            + vec3(1.,.85,.50)*exp(-175.*r2),1.);
+          gl_FragColor = vec4((col*(.39*exp(-4.3*r2)+.53*exp(-36.*r2)+.47*ray)
+            + vec3(1.,.85,.50)*exp(-175.*r2))*glowLevel,1.);
         }`,
       transparent:true, depthWrite:false, blending:T.AdditiveBlending
     });
@@ -537,7 +538,8 @@ export function makeTwilight(T, scene, ctex, seed, grain, ground, sl, ringLayout
     bakeProps();
     flakes=flurries();
   }
-  function step(t,cam,inside,observing) {
+  function step(t,cam,inside,observing,brightness=1) {
+    glowLevel.value=brightness;
     clock.value = calm ? 0 : t;
     decor.visible = !inside;
     flakes.visible = !observing;

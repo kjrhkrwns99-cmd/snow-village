@@ -589,10 +589,10 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
 <!-- 신규 업데이트가 있을 때마다 data-release를 새 값으로 바꾸고 제목 아래 1~2줄만 갱신합니다. -->
-<dialog id="svUpdateDialog" data-release="2026-12-19-wish-photo" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
+<dialog id="svUpdateDialog" data-release="2026-12-19-day-night-cycle" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
  <header><span aria-hidden="true">✦</span><time datetime="2026-12-19">12월 19일</time></header>
  <h2 id="svUpdateTitle">스노우빌리지 업데이트</h2>
- <p id="svUpdateBody">소원에 사진 엽서를 한 장 붙일 수 있어요. 트리 모양은 그대로이고, 사진은 올린 기기에서만 보여요.</p>
+ <p id="svUpdateBody">마을에 낮과 밤이 생겼어요. 낮 8분, 노을 4분, 밤 18분으로 바뀌고 불꽃놀이 시간에는 모두 같은 밤하늘을 봐요.</p>
  <button type="button" id="svUpdateClose" autofocus>확인</button>
 </dialog>
 <script id="svUpdateClient">
@@ -799,7 +799,7 @@ function dragRideMode(){
 const cozyVillage=true;
 const scopeUpgraded=true;
 const homeModule=import('./village-homes.mjs?v=69').catch(e=>{console.warn('Cabin decorations unavailable',e);return null});
-const effectsModule=cozyVillage?import('./winter-lights.mjs?v=69').catch(e=>{console.warn('Winter lights unavailable',e);return null}):null;
+const effectsModule=cozyVillage?import('./winter-lights.mjs?v=day-cycle-1').catch(e=>{console.warn('Winter lights unavailable',e);return null}):null;
 const avatarModule=await import('./snow-village-avatars.mjs?v=holly-pair-2').catch(e=>{console.error('Snow Village avatar update could not load',e);return null;});
 const FB_URL='https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
 // Firebase public web configuration; authentication and database share the default app.
@@ -841,8 +841,18 @@ function showWebGLFallback(){
   };
  }catch(e){btn.remove();note.textContent='Firebase 인증을 시작하지 못했습니다.'}
 }
-let ren;try{ren=new T.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:true})}catch(e){showWebGLFallback();return}
-ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const dayCycle=await import('./day-cycle.mjs?v=1').catch(()=>null);
+function makeVillageRenderer(){
+ const settings={canvas:$('cv'),antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'};
+ try{return new T.WebGLRenderer(settings);}catch(first){
+  const current=settings.canvas,canvas=current.cloneNode(false);current.replaceWith(canvas);
+  const safe={alpha:false,antialias:false,depth:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false};
+  const context=canvas.getContext('webgl',safe)||canvas.getContext('experimental-webgl',safe);
+  if(!context)throw first;
+  return new T.WebGLRenderer({canvas,context,...safe});
+ }
+}
+let ren;try{ren=makeVillageRenderer()}catch(e){showWebGLFallback();return;}
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.5,1500);
 // Keep the player camera's pose unchanged. Dither only scenery fragments
 // in the camera-to-avatar corridor, never turn an entire tree batch off.
@@ -1149,11 +1159,41 @@ const nightAir=(()=>{
  const seed=i=>{const n=Math.sin(i*67.573+3.81)*26317.193;return n-Math.floor(n);};
  const layers=new T.Group();scene.add(layers);
  const sky=new T.Group();layers.add(sky);
+ const phaseStops=[
+  [[0,'#0c113c'],[.21,'#18205e'],[.32,'#303785'],[.395,'#644fa7'],[.452,'#c97db4'],[.50,'#ffc3ab'],[.60,'#ac8bba'],[1,'#6759a1']],
+  [[0,'#111342'],[.21,'#292356'],[.32,'#634476'],[.395,'#9a537e'],[.452,'#ea867c'],[.50,'#ffad88'],[.60,'#bb7896'],[1,'#714e86']],
+  [[0,'#080b22'],[.21,'#0e1536'],[.32,'#1c2852'],[.395,'#302e58'],[.452,'#50406d'],[.50,'#726080'],[.60,'#655476'],[1,'#37395b']]
+ ];
  const skyTex=ctex(16,256,(g,w,h)=>{
   const c=g.createLinearGradient(0,0,0,h);
   (cozyVillage?[[0,'#0c113c'],[.21,'#18205e'],[.32,'#303785'],[.395,'#644fa7'],[.452,'#c97db4'],[.50,'#ffc3ab'],[.60,'#ac8bba'],[1,'#6759a1']]:[[0,'#161b36'],[.20,'#293151'],[.37,'#46496b'],[.49,'#877c9e'],[.57,'#aa92a7'],[.67,'#7583a0'],[1,'#485874']]).forEach(([p,v])=>c.addColorStop(p,v));
   g.fillStyle=c;g.fillRect(0,0,w,h);
  });
+ const nightObjects=[],auroraPowers=[];
+ const skyPalette=dayCycle?phaseStops.map(phase=>phase.map(([p,hex])=>[p,new T.Color(hex)])):null;
+ let lastSky='';
+ function shade(cycle){
+  if(!cycle)return;
+  const weights=[cycle.day,cycle.sunset,cycle.night];
+  const q=weights.map(x=>Math.round(x*60)).join('/');
+  if(q!==lastSky){
+   lastSky=q;
+   const canvas=skyTex.image,c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,0,canvas.height);
+   for(let i=0;i<8;i++){
+    const mix=new T.Color(0,0,0);
+    for(let j=0;j<3;j++){const x=skyPalette[j][i][1],w=weights[j];mix.r+=x.r*w;mix.g+=x.g*w;mix.b+=x.b*w;}
+    g.addColorStop(skyPalette[0][i][0],'#'+mix.getHexString());
+   }
+   c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);skyTex.needsUpdate=true;
+  }
+  const stars=cycle.day+.84*cycle.sunset+cycle.night;
+  for(const {o,opacity} of nightObjects){
+   o.visible=true;
+   if(opacity!==undefined)o.material.opacity=opacity*stars;
+  }
+  for(const {power,full} of auroraPowers)power.value=full*(cycle.day+.88*cycle.sunset+cycle.night);
+  lampPool.material.opacity=(twilight?.26:.71)*(cycle.day+1.08*cycle.sunset+1.24*cycle.night);
+ }
  const dome=add(sky,new T.SphereGeometry(1080,22,24),mb(0xffffff,{map:skyTex,side:T.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-20;
  const disc=ctex(48,48,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);
   [[0,'rgba(255,255,255,1)'],[.28,'rgba(255,255,255,.95)'],[.67,'rgba(255,255,255,.34)'],[1,'rgba(255,255,255,0)']].forEach(([a,v])=>g.addColorStop(a,v));c.fillStyle=g;c.fillRect(0,0,w,w);
@@ -1166,10 +1206,10 @@ const nightAir=(()=>{
    const s=.42+seed(j*5+4)*.57;rgb.set([s*.88,s*.93,s],i*3);
   }
   const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(p,3));G.setAttribute('color',new T.BufferAttribute(rgb,3));
-  const o=new T.Points(G,new T.PointsMaterial({map:disc,size:k?3.5:2,sizeAttenuation:false,transparent:true,opacity:k?.92:.81,vertexColors:true,depthWrite:false,fog:false}));o.renderOrder=-18;sky.add(o);
+  const o=new T.Points(G,new T.PointsMaterial({map:disc,size:k?3.5:2,sizeAttenuation:false,transparent:true,opacity:k?.92:.81,vertexColors:true,depthWrite:false,fog:false}));o.renderOrder=-18;sky.add(o);nightObjects.push({o,opacity:o.material.opacity});
  }
  const moon=gl(0xffcda7,178,.46);moon.material.fog=false;moon.position.set(84,326,-760);sky.add(moon);
- add(sky,new T.SphereGeometry(24,32,20),mb(0xfff3da,{fog:false}),84,326,-761);
+ const moonSolid=add(sky,new T.SphereGeometry(24,32,20),mb(0xfff3da,{fog:false,transparent:!!dayCycle,depthWrite:!dayCycle}),84,326,-761);nightObjects.push({o:moon,opacity:.46},{o:moonSolid,opacity:1});
  // Three lightweight procedural aurora ribbons. No bitmap edges at high zoom.
  const time={value:0},auroraFocus={value:0};
  const calmSky=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1215,7 +1255,7 @@ const nightAir=(()=>{
      gl_FragColor=vec4(col,opacity);
     }`,
    transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
-  const o=new T.Mesh(G,M);o.renderOrder=-12+k;o.frustumCulled=false;layers.add(o);
+  const o=new T.Mesh(G,M);o.renderOrder=-12+k;o.frustumCulled=false;layers.add(o);auroraPowers.push({o,power:M.uniforms.power,full:M.uniforms.power.value});
  }
  curtain(2,900,165,-800,201);
  curtain(1,720,130,-613,159);
@@ -1309,11 +1349,11 @@ const nightAir=(()=>{
  }
  const local=[];
  let sampleClock=-1;
- function step(t,inside,focused=false){
+ function step(t,inside,focused=false,cycle=null){
   time.value=calmSky?0:t;auroraFocus.value=focused?1:0;
   dome.material.color.copy(focused?skyTint:normalSky);layers.visible=!inside;lampPool.visible=!inside;
   if(inside)return;
-  sky.position.copy(cam.position);
+  shade(cycle);sky.position.copy(cam.position);
   clouds[0].rotation.y=t*.00165;clouds[1].rotation.y=-t*.00265;
   if(t-sampleClock>.36){
    sampleClock=t;local.length=0;
@@ -1342,6 +1382,18 @@ function setWinterLighting(indoor){
  backLight.intensity=indoor?.08:.27;
 }
 setWinterLighting(false);
+const cycleLight=dayCycle?[
+ {sky:new T.Color(0xb5c3ff),ground:new T.Color(0xc28199),key:new T.Color(0xffb179),fog:new T.Color(0x9389bf),hemi:.615,direct:.52,back:.27,density:.0051,height:50},
+ {sky:new T.Color(0xd2a9cf),ground:new T.Color(0xbd7482),key:new T.Color(0xffae82),fog:new T.Color(0xaf849f),hemi:.52,direct:.48,back:.23,density:.00515,height:30},
+ {sky:new T.Color(0x929ce0),ground:new T.Color(0x866c9b),key:new T.Color(0xffae81),fog:new T.Color(0x5d5b89),hemi:.45,direct:.30,back:.20,density:.00525,height:40}
+]:null;
+function applyCycleLight(v){
+ const d=v.day,s=v.sunset,n=v.night,[a,b,c]=cycleLight;
+ const scalar=key=>a[key]*d+b[key]*s+c[key]*n;
+ const tint=(target,key)=>target.setRGB(a[key].r*d+b[key].r*s+c[key].r*n,a[key].g*d+b[key].g*s+c[key].g*n,a[key].b*d+b[key].b*s+c[key].b*n);
+ tint(skyLight.color,'sky');tint(skyLight.groundColor,'ground');tint(dl.color,'key');tint(scene.fog.color,'fog');
+ skyLight.intensity=scalar('hemi');dl.intensity=scalar('direct');backLight.intensity=scalar('back');scene.fog.density=scalar('density');dl.position.y=scalar('height');
+}
 // A small warm bounce keeps outfits and faces legible when they turn away from the key light.
 const bounce=twilight?new T.PointLight(0xffddb8,.52,7.8):null;
 if(bounce)scene.add(bounce);
@@ -7711,10 +7763,13 @@ clearForeground(following,following&&hereOnTree);
 talk.step(t,dt,(following||inside!==null)&&!me.iceRide&&cameraInputAllowed()&&$('svPhotoTools').hidden&&$('svPhotoCount').hidden);
 if(!fishSession&&me.g?.userData.nickname)me.g.userData.nickname.visible=!gondola.active&&inside===null&&!hereOnTree&&$('npcTalk').hidden&&!roadPlaqueOverlapsNickname(me.g.userData.nickname);
 if(me.g?.userData.rewardMeshes?.badge)me.g.userData.rewardMeshes.badge.visible=!gondola.active;
-nightAir.step(t,inside!==null,!!villageWorld.aurora);
-svPublicHoliday?.step({wall:chatServerNow(),started,outdoors:inside===null,visible:!document.hidden});
-winterLights?.step(t,cam,inside!==null,!!villageWorld.aurora);
+const wall=chatServerNow(),cycle=dayCycle?.cycleAt(wall);
+nightAir.step(t,inside!==null,!!villageWorld.aurora,cycle);
+svPublicHoliday?.step({wall,started,outdoors:inside===null,visible:!document.hidden});
+winterLights?.step(t,cam,inside!==null,!!villageWorld.aurora,cycle ? cycle.day+1.08*cycle.sunset+1.24*cycle.night : 1);
 setWinterLighting(inside!==null);
+if(cycle&&inside===null)applyCycleLight(cycle);
+else if(cycle&&inside!==null){scene.fog.color.setHex(0x9389bf);scene.fog.density=.0051;}
 if(bounce){
  bounce.position.set(cam.position.x-me.x,0,cam.position.z-me.z).setLength(3.6);
  bounce.position.x+=me.x;bounce.position.y=me.y+4.1;bounce.position.z+=me.z;
