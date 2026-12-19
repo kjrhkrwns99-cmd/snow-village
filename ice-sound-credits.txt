@@ -1,0 +1,6 @@
+Footsteps and thin ice crunches — spinopel, via Pixabay (December 25, 2025).
+Original and author: https://pixabay.com/sound-effects/footsteps-and-thin-ice-crunches-456415/
+Pixabay Content License: https://pixabay.com/service/license-summary/
+Edits for Snow Village: four isolated steps trimmed to 255 ms, high-pass filtered, leveled, faded,
+and arranged into an audio sprite triggered and spatialized by the game's 3D tile mechanic.
+Not offered as a standalone recording or resource pack.
