@@ -1,6 +1,6 @@
 import {createIceAudio,preloadIceAudio} from "./ice-audio.mjs?v=thin-ice-prod-1219";
 // Small, local-only winter sound experiment. No physics, network or external audio assets.
-export const iceStart={id:'ice-path',name:'얼음길 소리 쉼터',icon:'🧊',x:136.0,z:-131.62,yaw:Math.PI/2,note:'발밑이 쩌적 · 소리를 켜고 걸어보세요'};
+export const iceStart={id:'ice-path',name:'얼음길 소리 쉼터',icon:'🧊',x:136.0,z:-131.62,yaw:Math.PI/2,note:'발밑이 쩌적 · 걸으면 얼음 소리가 나요'};
 export function createIcePath(T,scene,signTag,enabled){
  const stepSize=3.55, count=7, startX=132.7, centerZ=-133.15, after=3.8, melt=1.35;
  const patches=[]; let last=null, armed=false, activating=false;const audio=createIceAudio();let preloaded=false,clearing=false;
@@ -47,20 +47,41 @@ export function createIcePath(T,scene,signTag,enabled){
  }
  const sign=signTag('얼음길 소리 쉼터',{reach:40,h:1.45});sign.position.set(134.4,2.7,-137.5);root.add(sign);
  }
- const btn=document.createElement('button');btn.type='button';btn.id='icePathSound';btn.textContent='🔊 얼음 소리 켜기';btn.setAttribute('aria-pressed','false');btn.hidden=true;
+ const soundKey='snowVillage.iceSound';
+ let wantsSound=true,pendingStep=null;
+ try{wantsSound=globalThis.localStorage?.getItem(soundKey)!=='off';}catch{}
+ const btn=document.createElement('button');btn.type='button';btn.id='icePathSound';btn.hidden=true;
  btn.style.cssText='position:fixed;z-index:18;left:50%;transform:translateX(-50%);top:max(63px,calc(env(safe-area-inset-top) + 59px));min-height:44px;padding:8px 13px;color:#e9fbff;font:bold 14px system-ui;border:1px solid #81b7d1;border-radius:21px;background:#142947ed;box-shadow:0 3px 14px #141c3378;white-space:nowrap';
+ function updateToggle(){
+  btn.textContent=wantsSound?'🔊 얼음 소리 켜짐':'🔇 얼음 소리 꺼짐';
+  btn.setAttribute('aria-pressed',String(wantsSound));
+ }
+ updateToggle();
  if(enabled)document.body.append(btn);
- async function startAudio(preview=true){
-  if(!enabled||activating)return false;
+ async function startAudio(preview=false){
+  if(!enabled||!wantsSound||activating)return false;
+  if(armed&&audio.state()==='running')return true;
   activating=true;const ok=await audio.enable();activating=false;
-  armed=ok;btn.textContent=ok?'🔊 얼음 소리 켜짐':'🔇 눌러서 소리 다시 켜기';
-  btn.setAttribute('aria-pressed',String(ok));
-  if(ok&&preview)audio.play(0,0,true);
+  if(!wantsSound){audio.mute();return false;}
+  armed=ok;
+  if(ok&&pendingStep&&last===pendingStep){
+   const p=pendingStep;audio.play(p.i+p.j-1,(p.j-.5)*.35);
+  }else if(ok&&preview){audio.play(0,0,true);}
+  pendingStep=null;
   return ok;
  }
- btn.onclick=()=>{if(armed&&audio.state()==='running'){armed=false;audio.mute();
-  btn.textContent='🔇 얼음 소리 켜기';btn.setAttribute('aria-pressed','false');}
-  else void startAudio();
+ function prepareOnInput(e){
+  if(!e.isTrusted||e.target===btn||e.target?.closest?.('#icePathSound'))return;
+  if(e.type==='keydown'&&(e.repeat||['Shift','Alt','Control','Meta','Escape'].includes(e.key)))return;
+  void startAudio(false);
+ }
+ if(enabled)for(const event of ['pointerup','click','keydown'])document.addEventListener(event,prepareOnInput,true);
+ btn.onclick=()=>{
+  wantsSound=!wantsSound;
+  try{globalThis.localStorage?.setItem(soundKey,wantsSound?'on':'off');}catch{}
+  updateToggle();
+  if(!wantsSound){armed=false;pendingStep=null;audio.mute();}
+  else void startAudio(true);
  };
  function step(t,me,allowed,show){
   if(!enabled)return;
@@ -75,7 +96,7 @@ export function createIcePath(T,scene,signTag,enabled){
   }
   // Remember the last tile through small gaps: standing still or jitter cannot retrigger it.
   if(!close||!allowed||(!p&&Math.abs(me.z-centerZ)>3.45))last=null;
-  if(p&&p!==last){last=p;if(t-p.at>.24){p.at=t;if(armed)audio.play(p.i+p.j-1,(p.j-.5)*.35);}}
+  if(p&&p!==last){last=p;if(t-p.at>.24){p.at=t;if(wantsSound){if(armed&&audio.state()==='running')audio.play(p.i+p.j-1,(p.j-.5)*.35);else if(activating)pendingStep=p;}}}
   let active=0;
   for(const q of patches){
    const age=t-q.at,fade=Math.max(0,Math.min(1,1-(age-after)/melt));
