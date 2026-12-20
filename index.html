@@ -589,10 +589,10 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
 <!-- 신규 업데이트가 있을 때마다 data-release를 새 값으로 바꾸고 제목 아래 1~2줄만 갱신합니다. -->
-<dialog id="svUpdateDialog" data-release="2026-12-20-village-sharpness" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
+<dialog id="svUpdateDialog" data-release="2026-12-20-moonlight-balance" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
  <header><span aria-hidden="true">✦</span><time datetime="2026-12-20">12월 20일</time></header>
  <h2 id="svUpdateTitle">스노우빌리지 업데이트</h2>
- <p id="svUpdateBody">마을 풍경을 더 선명하게 다듬었어요. 밤하늘과 불꽃놀이 시간은 그대로예요.</p>
+ <p id="svUpdateBody">밤하늘은 어둡게, 눈과 지붕의 윤곽은 달빛으로 더 또렷하게 다듬었어요.</p>
  <button type="button" id="svUpdateClose" autofocus>확인</button>
 </dialog>
 <script id="svUpdateClient">
@@ -1389,7 +1389,7 @@ setWinterLighting(false);
 const cycleLight=dayCycle?[
  {sky:new T.Color(0xb5c3ff),ground:new T.Color(0xc28199),key:new T.Color(0xffb179),fog:new T.Color(0x9389bf),hemi:.615,direct:.52,back:.27,density:.0051,height:50},
  {sky:new T.Color(0xd2a9cf),ground:new T.Color(0xbd7482),key:new T.Color(0xffae82),fog:new T.Color(0xaf849f),hemi:.52,direct:.48,back:.23,density:.00515,height:30},
- {sky:new T.Color(0x929ce0),ground:new T.Color(0x866c9b),key:new T.Color(0xffae81),fog:new T.Color(0x5d5b89),hemi:.45,direct:.30,back:.20,density:.00525,height:40}
+ {sky:new T.Color(0x96a8e4),ground:new T.Color(0x796885),key:new T.Color(0xffb079),fog:new T.Color(0x5d5b89),hemi:.435,direct:.32,back:.255,density:.00525,height:40}
 ]:null;
 function applyCycleLight(v){
  const d=v.day,s=v.sunset,n=v.night,[a,b,c]=cycleLight;
