@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./snow-yard.css?v=field2x">
 <link rel="manifest" href="./manifest.webmanifest?v=tree3d1217">
 <link rel="icon" type="image/png" sizes="48x48" href="./install/wish-tree-3d-favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./install/wish-tree-3d-192.png">
@@ -588,11 +589,26 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <button class="go" id="enter"><span aria-hidden="true">✦</span> 마을 입장하기 <span aria-hidden="true">✦</span></button>
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
+<div id="yardHint" hidden></div>
+<dialog id="snowWardrobe" aria-labelledby="snowTitle">
+ <header><h2 id="snowTitle">☃ 눈사람 공방</h2><strong id="snowCount"></strong><button type="button" id="snowClose" aria-label="눈사람 꾸미기 닫기">✕ 닫기</button></header>
+ <p id="snowMessage" role="status"></p>
+ <div id="snowLayout">
+  <div id="snowFitting"><canvas id="snowFigure" width="360" height="470" aria-label="내 눈사람 미리보기"></canvas></div>
+  <div>
+   <div id="snowSlots" aria-label="장식 부위"></div>
+   <div id="snowChoices"></div>
+   <button id="snowOff" type="button">장식 빼기</button>
+  </div>
+ </div>
+ <p id="snowOdds"></p>
+ <footer><button id="snowReset" type="button">다시 만들기</button><button id="snowMove" type="button">자리 옮기기</button><button id="snowDone" type="button">꾸미기 완료</button></footer>
+</dialog>
 <!-- 신규 업데이트가 있을 때마다 data-release를 새 값으로 바꾸고 제목 아래 1~2줄만 갱신합니다. -->
-<dialog id="svUpdateDialog" data-release="2026-12-20-moonlight-balance" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
+<dialog id="svUpdateDialog" data-release="2026-12-21-snow-workshop" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
  <header><span aria-hidden="true">✦</span><time datetime="2026-12-20">12월 20일</time></header>
  <h2 id="svUpdateTitle">스노우빌리지 업데이트</h2>
- <p id="svUpdateBody">밤하늘은 어둡게, 눈과 지붕의 윤곽은 달빛으로 더 또렷하게 다듬었어요.</p>
+ <p id="svUpdateBody">지도에서 눈사람 공방을 찾아가세요! 직접 눈을 굴려 3단 눈사람을 만들고, 선물상자에서 전설 등급까지 장식 12종을 모아 보세요.</p>
  <button type="button" id="svUpdateClose" autofocus>확인</button>
 </dialog>
 <script id="svUpdateClient">
@@ -656,6 +672,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <header><div><h2 id="closetTitle">내 옷장</h2><p id="rewardStatus"></p></div>
  <button type="button" id="claimGift">선물 상자 열기</button>
  <button id="rewardClose" type="button">닫기</button></header>
+ <p id="giftSnowDetail" role="status" aria-live="polite" hidden style="margin:8px 0;padding:10px 12px;border:1px solid #6995ad;border-radius:12px;background:#112e43;color:#fff4d6;font-size:15px"></p>
  <button type="button" id="svCopyOpen" aria-haspopup="dialog" hidden>앱으로 옷장 복사</button>
  <dialog id="svCopyDialog" aria-labelledby="svCopyTitle">
   <h2 id="svCopyTitle">브라우저에서 앱으로</h2>
@@ -2361,11 +2378,13 @@ winterLook.storyLane();
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
+const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard.mjs?v=field2x');
+const {planGift}=await import('./snow-gift.mjs?v=gift6');
 const planted31=[];
 function pine(x,z,s,y=0){
  if(Math.hypot(x+42,z-28)<28)return;
  if(x>-65&&x<-25&&z>70&&z<135)return;
- if([[137,98,37],[177,-93,23],[-187,114,26],[113,-254,24]].some(p=>Math.hypot(x-p[0],z-p[1])<p[2]))return;
+ if([yardClearance,[137,98,37],[177,-93,23],[-187,114,26],[113,-254,24]].some(p=>Math.hypot(x-p[0],z-p[1])<p[2]))return;
  if([[-22,-32],[26,-38],[-24,48],[60,12],[8,50],[-12,14],[42,22],[-48,48],[76,60],[-43,-54]].some(p=>Math.hypot(x-p[0],z-p[1])<9))return;
  if(y>0)knitFirs31.individual(x,z,s,y);else planted31.push([x,z,s,y]);
 
@@ -3313,7 +3332,7 @@ function ledgeWings(){
 function walkAxes(){
  let ix=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  let iz=jz+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- if($('svUpdateDialog').open||$('wishPostcard').open||$('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
+ if(snowYard.stacking||$('snowWardrobe').open||$('svUpdateDialog').open||$('wishPostcard').open||$('winterAlbum').open||fishSession||$('giftRank').open||sutda.open()||campSnack.open()||['worldMap','chat','vMenu','onlineList','wish','rewards','intro'].some(id=>$(id).style.display==='flex'))return [0,0];
  const len=Math.max(1,Math.hypot(ix,iz));return [ix/len,iz/len];
 }
 // Movement follows the onscreen camera even if the avatar changes pose or
@@ -3512,7 +3531,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!$('svUpdateDialog').open&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
+ return started&&!$('snowWardrobe').open&&!$('svUpdateDialog').open&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -5887,7 +5906,7 @@ function rewardUI(){
  const choices=devMode?rewardCatalog.map((_,i)=>i):owned.filter(i=>!rewardCatalog[i].dev);
  $('rewardStatus').textContent=devMode?'개발자 모드 · 전 품목 '+choices.length+'개':'선물 '+got.length+'/10 · 보유 '+choices.length+'개';
  $('claimGift').hidden=devMode;
- $('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i));
+ $('claimGift').disabled=got.length<10||localStorage.getItem(gday+'_claimed')==='1'||(!snowYard.canGetSnow()&&rewardCatalog.every((v,i)=>v.dev||v.fish||owned.includes(i)));
  $('tryLook').hidden=!devMode;
  $('unequipAll').disabled=!Object.values(outfit).some(validReward);
  for(const b of $('closetSlots').children)b.setAttribute('aria-pressed',String(b.dataset.slot===selectedSlot));
@@ -6258,7 +6277,19 @@ const openClosetFromMenu=()=>{$('vMenuClose').click();openCloset();};
 $('wlCloset').onclick=openClosetFromMenu;
 $('wlGifts').onclick=openClosetFromMenu;
 $('wlMap').onclick=()=>{$('vMenuClose').click();$('worldOpen').click();};$('rewardClose').onclick=closeCloset;
-$('claimGift').onclick=()=>{if(got.length<10||localStorage.getItem(gday+'_claimed')==='1')return;const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));if(!pool.length)return;let roll=Math.random()*pool.reduce((a,v)=>a+v.w,0),pick=pool.find(v=>(roll-=v.w)<=0)||pool[pool.length-1];owned.push(pick.i);localStorage.setItem(gday+'_claimed','1');setReward(pick.i,false);ring(7);toast('🎁 '+rewardCatalog[pick.i].n+' 획득!');rewardUI()};
+$('claimGift').onclick=()=>{
+ const pool=rewardCatalog.map((v,i)=>({i,w:[50,30,15,5][v.r]/rewardCatalog.filter(q=>q.r===v.r&&!q.fish).length})).filter(v=>!rewardCatalog[v.i].dev&&!rewardCatalog[v.i].fish&&!owned.includes(v.i));
+ const plan=planGift({count:got.length,claimed:localStorage.getItem(gday+'_claimed')==='1',normalPool:pool,canGetSnow:snowYard.canGetSnow()});
+ if(!plan)return;
+ localStorage.setItem(gday+'_claimed','1');
+ if(plan.normal){owned.push(plan.normal.i);setReward(plan.normal.i,false);}
+ const prize=plan.snow?snowYard.boxGift():null, detail=$('giftSnowDetail');
+ detail.textContent=prize?'⛄ '+prize+' · 눈사람 커스텀 아이템. 눈사람 공방의 꾸미기에서 사용할 수 있어요.':'';
+ detail.hidden=!prize;
+ ring(7);
+ toast(prize?'🎁 '+prize+' · 눈사람 커스텀 아이템':plan.normal?'🎁 '+rewardCatalog[plan.normal.i].n+' 획득!':'🎁 이번 상자에는 눈사람 장식이 없어요');
+ rewardUI();
+};
 const wardrobeFit=villageCast?.wardrobe;
 const noRewards=emptyOutfit();
 function clearReward(g){
@@ -6491,6 +6522,18 @@ for(let i=0;i<14;i++){const z=SL.top+8+i*(SL.run-16)/13,y=groundY(SL.x,z);for(co
 
 }
 const trail=asmrMod?.createFootstepTrail(T,scene,signTag,true,'dense',fixedSigns);
+const yardPaths=[];
+const yardViewAngle=spot=>Math.hypot(spot.x+149,spot.z+11-63)<30?0:Math.atan2(-149-spot.x,63-spot.z);
+const snowYard=createYard({
+ viewAngle:yardViewAngle,yaw:()=>cy,blocked:(x,z)=>inHill(x,z,5)||Math.abs(groundY(x,z))>.1||yardPaths.some(([a,b])=>Math.hypot(a-x,b-z)<8),
+ T,scene,add,mat,mb,signTag,gl,tsp,winterLights,cols,toast,ring,puff,
+ giftDay:()=>localGiftDay,showResult:(spot)=>{
+  const angle=spot?yardViewAngle(spot):0;
+  me.x=spot?spot.x+Math.sin(angle)*11:yardStop.x;me.z=spot?spot.z+Math.cos(angle)*11:yardStop.z;me.ry=angle+Math.PI;me.y=me.gy=me.jh=me.jv=0;
+  cy=angle;cp=.39;dist=15;skyV=0;
+ },
+ reduceMotion:reduceLandingMotion,previewRenderer:()=>pvR,focusGame:()=>{cvEl.tabIndex=-1;cvEl.focus({preventScroll:true})}
+});
 const villageWorld=(()=>{
  const range=380,seed=i=>{const k=Math.sin(i*53.173+3.173)*23436.322;return k-Math.floor(k);};
  const districts=[
@@ -6520,7 +6563,7 @@ const villageWorld=(()=>{
  });
  const roadM=mb(0xb6b2c9,{map:gRoad,opacity:.75,transparent:true,depthWrite:false,side:T.DoubleSide});
  const roads=ways.map(points=>new T.CatmullRomCurve3(points.map(p=>new T.Vector3(p[0],0,p[1]))));
- const trailSamples=[];
+ const trailSamples=yardPaths;
  function lantern(g,x,z,y=0,mini=false){
   const v=mini?.79:1;box(g,beam,x,y+1.36*v,z,.22,2.72*v,.22);
   box(g,iron,x,y+2.63*v,z,.67*v,.18,.67*v);box(g,glowY,x,y+2.99*v,z,.49*v,.64*v,.49*v);
@@ -6601,7 +6644,7 @@ const villageWorld=(()=>{
   forestChunks.push({chunk,x:groupPoints.reduce((a,b)=>a+b[0],0)/groupPoints.length,z:groupPoints.reduce((a,b)=>a+b[1],0)/groupPoints.length});
  }
  const edgeSpots=[[-229,121,112],[-164,220,78],[105,206,79],[247,81,71],[228,-150,92],[95,-289,88],[-52,-239,79],[-233,-100,113]];
- const reserved=[[-186,115,17],[137,94,42],[161,109,15],[114,-105,100],[176,-93,23],[113,-254,23]];
+ const reserved=[yardClearance,[-186,115,17],[137,94,42],[161,109,15],[114,-105,100],[176,-93,23],[113,-254,23]];
  const free=(x,z)=>Math.hypot(x,z)<414&&!(asmrMod&&z>-112&&z<12&&(Math.abs(x+222)<8||Math.abs(x+258)<8))&&!inHill(x,z,8)&&!reserved.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&!trailSamples.some(p=>Math.hypot(x-p[0],z-p[1])<8);
  edgeSpots.forEach(([x,z,r],n)=>{
   const points=[];for(let i=0;i<43;i++){const a=seed(n*149+i*3)*PI*2,d=r*Math.sqrt(seed(n*129+i*3+1)),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;
@@ -6867,7 +6910,7 @@ const villageWorld=(()=>{
   name:homes?.themes[i].title||id+' 오두막',note:homes?.themes[i].host||'입구로 이동',icon:'🏡'
  }));
  function travel(id){
-  const d=districts.find(a=>a.id===id)||doorways.find(a=>a.id===id)||STOPS.find(a=>a.id===id)||(id===campStop.id?campStop:null);if(!d)return;
+  const d=id===yardStop.id?yardStop:districts.find(a=>a.id===id)||doorways.find(a=>a.id===id)||STOPS.find(a=>a.id===id)||(id===campStop.id?campStop:null);if(!d)return;
   if(!travelAllowed()){toast('탑승이나 실내 이용을 마친 뒤 이동할 수 있어요');return;}
   clearView();clearTreeView();dropOrbit=null;me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
   if(winterLights){
@@ -6881,11 +6924,12 @@ const villageWorld=(()=>{
   if(d.cz!=null){cy=0;cp=.1;dist=14;}
   if(d.door){cp=.075;dist=13;me.rampReverse=false;zen=false;}
   closeWorldMap();
-  if(d.door){cvEl.tabIndex=-1;cvEl.focus({preventScroll:true});}
+  if(d.door||id===yardStop.id){cvEl.tabIndex=-1;cvEl.focus({preventScroll:true});}
   else toast((d.icon||'🚠')+' '+d.name+'에 도착했어요');
   sync(true);
  }
  const actions=[
+  snowYard.action,
   {id:'cinema',x:137,z:103,r:17,l:'🎬 영화 보기',f:()=>{
    if(takeSeat){me.sit=0;clearView();sync(true);return;}
    const open=seats.filter(s=>![...players.values()].some(p=>p.sit&&Math.hypot((p.tx??p.x)-s[0],(p.tz??p.z)-s[1])<1.75));
@@ -6898,12 +6942,12 @@ const villageWorld=(()=>{
   {id:'ridge',x:scopeX,z:scopeZ,r:scopeRange,l:'🔭 망원경 사용',f:ridgeView}
  ];
  const mapPath=points=>points.map((q,i)=>(i?'L':'M')+(200+q[0]*.39).toFixed(1)+','+(158+q[1]*.39).toFixed(1)).join(' ');
- const mapMarks=districts.filter(d=>!asmrStops.includes(d)||d===asmrStops[0]).map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
+ const mapMarks=[yardStop,...districts].filter(d=>!asmrStops.includes(d)||d===asmrStops[0]).map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
  $('worldSvg').innerHTML='<image href="./winter-map.svg" width="400" height="303"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+mapMarks+'<g id="mapFriendLayer"></g><circle id="worldDot" cx="188" cy="162" r="4"/>';
  const places=$('worldPlaces');
  function listPlaces(cabins=false){
   places.dataset.view=cabins?'cabins':'districts';
-  const items=cabins?doorways:[campStop,...districts,...STOPS.map((s,i)=>({...s,icon:'🚠',note:STOPS[1-i].short+'행 · 30초'}))];
+  const items=cabins?doorways:[yardStop,campStop,...districts,...STOPS.map((s,i)=>({...s,icon:'🚠',note:STOPS[1-i].short+'행 · 30초'}))];
   places.innerHTML=items.map(d=>'<button class="sel" data-district="'+d.id+'"><strong>'+(d.door?d.id+' · ':d.icon+' ')+d.name+'</strong><small>'+d.note+'</small></button>').join('')+
    '<button class="sel" id="placeSwitch">'+(cabins?'<strong>↩ 마을 명소</strong><small>전체 지도 보기</small>':'<strong>🏡 오두막 5곳</strong><small>테마별 입구로 이동</small>')+'</button>';
  }
@@ -6999,7 +7043,7 @@ const villageWorld=(()=>{
 
   if(Math.hypot(me.x-137,me.z-82)<115)drawFilm(filmTime());
   if(view&&((me.moving&&!view.walk)||inside!==null||attraction||liftRide||me.ride||me.iceRide||(me.jh||0)>.10))clearView();
-  const here=inside!==null?doorways[inside].name:nearestDistrict().name;
+  const here=inside!==null?doorways[inside].name:snowYard.contains(me)?yardStop.name:nearestDistrict().name;
   if(here!==lastStamp){lastStamp=here;$('worldOpen').textContent='🗺 '+here;}
  }
  return {range,actions,step,travel,clearView,openWorldMap,showAurora,districts,openAlbumMap,travelAllowed,photoPlace:()=>inside===null?nearestDistrict():null,stepScopeWalk,get aurora(){return view?.aurora?view:null;},get view(){return view;},get takeSeat(){return takeSeat;}};
@@ -7398,7 +7442,7 @@ function anim(pl,t,now,cabin=false){if(pl===me)pl.outfit=outfit;showReward(pl,t)
  avatarMood(g,el<1850?({2:3,3:1,5:2}[pl.e]??0):0);
  const story=g.userData.story,walk=pl.moving&&!pl.ride&&!pl.sled&&!pl.sit&&!(pl.jh>.12),stride=walk?Math.sin(t*11.8):0;
  if(story){if(story.hairFlow)story.hairFlow.rotation.z=(walk?.048:.012)*Math.sin(t*(walk?9.4:2.9));const [a,d]=story.arms;a.rotation.x=-stride*.44;d.rotation.x=stride*.44;
- story.arms.forEach((o,i)=>{o.rotation.z=pl===me&&ledgeFlight?(i===0?.42:-.42):0;});
+ story.arms.forEach((o,i)=>{o.rotation.y=0;o.rotation.z=pl===me&&ledgeFlight?(i===0?.42:-.42):0;});
  story.legs.forEach((o,i)=>{o.rotation.x=pl===me&&ledgeFlight?(i===0?.28:-.36):pl.ride||pl.sled?((pl.gear|0)===0?-.77:-.20):pl.sit?-.88:stride*(i?-.59:.59);});
  if(story.pose)story.pose(t,stride,story.moodState,pl.ride||pl.sled,reduceLandingMotion.matches);
  else{
@@ -7428,7 +7472,9 @@ function anim(pl,t,now,cabin=false){if(pl===me)pl.outfit=outfit;showReward(pl,t)
   b.rotation.z=Math.sin(t*1.4)*.025;
  }else if(walk)b.position.y=story?.stepHeight?.(stride)??Math.abs(stride)*.135;
 b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=(g.userData.outfit.kind===2?-.61:-1.37)+Math.sin(t*13)*.34;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3&&!reduceLandingMotion.matches)b.rotation.z=Math.sin(t*14)*.078}
-seatPose(g,cabin);if(cabin)jy=0;g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
+seatPose(g,cabin);
+if(!cabin&&pl.snowRoll&&!pl.jh)snowYard.pushPose(pl,stride);
+if(cabin)jy=0;g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 // Only scenery may react to occlusion; this hook never changes the camera.
 function followView(_dt,active,onTree){
  const arch=rampView.arch.position;
@@ -7555,6 +7601,12 @@ const talk=(()=>{
 passageVeil.tag(tree);passageVeil.tag(car);tr.forEach(passageVeil.tag);
 const cabinLook31=new T.Vector3();
 function drawSharedWalkCamera(){
+ if(snowYard.rolling){
+  const a=cy+.4,d=Math.max(10,Math.min(dist,15)),tilt=1.1;
+  cam.position.set(me.x+Math.sin(a)*Math.cos(tilt)*d,me.y+Math.sin(tilt)*d+1.8,me.z+Math.cos(a)*Math.cos(tilt)*d);
+  cam.lookAt(me.x-Math.sin(cy)*1.7,me.y+1,me.z-Math.cos(cy)*1.7);
+  return;
+ }
  const cd=dist,cpp=cp,baseY=me.y-(me.jh||0),viewY=baseY+Math.min(2,(me.jh||0)*.35);
  if(cpp<0){
  const reach=Math.max(6,cd*Math.cos(cpp*.39)),x=me.x+Math.sin(cy)*reach,z=me.z+Math.cos(cy)*reach;
@@ -7646,7 +7698,7 @@ const previousX=me.x,previousZ=me.z,previousFeet=me.y;
 let spiralStep=null;
 if(il>.08){
  clearTreeView();me.sit=0;
- const g0=me.gy||0,spd=15*dt,oldX=me.x,oldZ=me.z;
+ const g0=me.gy||0,spd=(snowYard.rolling?rollSpeed:15)*dt,oldX=me.x,oldZ=me.z;
  spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,walkYaw(),me.rampReverse,skyV||!!dropOrbit):null;
  if(spiralStep){if(spiralStep.arrive){if(!skyV&&!dropOrbit)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit&&!skyV)me.rampReverse=(spiralStep.x-oldX)*oldZ-(spiralStep.z-oldZ)*oldX>0; if(spiralStep.groundYaw!==undefined)cy=spiralStep.groundYaw;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
  else{
@@ -7698,6 +7750,7 @@ if(me.jh>0){
  if(me.jh<=0){me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),floor+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
 me.gy=floor;me.y=me.gy+(me.jh||0)}
 const clearForTrail=started&&inside===null&&!attraction&&!liftRide&&!gondola.active&&!me.iceRide&&!me.ride&&!me.sit&&!fishSession&&!treeView&&!zen&&!villageWorld.view&&$('worldMap').style.display!=='flex';
+if(started)snowYard.step(me,clearForTrail&&!ledgeFlight&&cameraInputAllowed(),dt,players);
 trail?.step(t,me,clearForTrail);
 Music.duckForASMR(!!(asmrMod&&started&&inside===null&&!gondola.active&&asmrMod.soundZone(me.x,me.z,'dense')));
 if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide&&!me.iceRide)winterLook.stepPrints(me);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
@@ -7717,7 +7770,7 @@ updateNpcs(t,dt);if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 $('skyPair').hidden=!!(ab.style.display!=='block'||attraction||inside!==null||treeView||!near||!STOPS.some(s=>s.id===near.id)||!cameraInputAllowed());
-gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!gondola.active&&!ledgeFlight&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물을 찾았어요! '+got.length+'/10');if(got.length===10){openCloset()}}});
+gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&!gondola.active&&!ledgeFlight&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물 '+got.length+'/10');if(got.length===10){openCloset()}}});
 giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
 fire.forEach((f,i)=>{f.scale.set(1,.8+.4*Math.sin(t*9+i*2),1);f.position.y=1.5+.2*Math.sin(t*7+i)});fl2.intensity=.49+.11*Math.sin(t*11);
@@ -7765,7 +7818,7 @@ followView(dt,following,hereOnTree);
 updateSignTags();
 clearForeground(following,following&&hereOnTree);
 talk.step(t,dt,(following||inside!==null)&&!me.iceRide&&cameraInputAllowed()&&$('svPhotoTools').hidden&&$('svPhotoCount').hidden);
-if(!fishSession&&me.g?.userData.nickname)me.g.userData.nickname.visible=!gondola.active&&inside===null&&!hereOnTree&&$('npcTalk').hidden&&!roadPlaqueOverlapsNickname(me.g.userData.nickname);
+if(!fishSession&&me.g?.userData.nickname)me.g.userData.nickname.visible=!snowYard.rolling&&!gondola.active&&inside===null&&!hereOnTree&&$('npcTalk').hidden&&!roadPlaqueOverlapsNickname(me.g.userData.nickname);
 if(me.g?.userData.rewardMeshes?.badge)me.g.userData.rewardMeshes.badge.visible=!gondola.active;
 const wall=chatServerNow(),cycle=dayCycle?.cycleAt(wall);
 nightAir.step(t,inside!==null,!!villageWorld.aurora,cycle);
