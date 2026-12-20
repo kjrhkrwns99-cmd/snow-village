@@ -1,8 +1,12 @@
 // Public, local-only display. Visitors share the KST clock and one physical plaza launch site.
-import {createWorldShow,showPhase,NEW_YEAR_START,NEW_YEAR_END,DAILY_SHOW_SECONDS,SHELLS,shellPositions} from './new-year-world-show.mjs?v=festival1218';
+import {showPhase,NEW_YEAR_START,NEW_YEAR_END,DAILY_SHOW_SECONDS} from './new-year-world-show.mjs?v=festival1218';
 import {createChristmasDownpour,christmasPhase} from './christmas-outdoor.mjs?v=public20261217';
 import {createFestiveFall} from './festive-fall.mjs?v=festival1218';
+import {createCodexOpening} from './codex-opening.mjs?v=tree1220';
 const LEAD=10000;
+const OPENING_SECONDS=6;
+export function codexLoopPhase(seconds){return Number.isFinite(seconds)&&seconds>=0?seconds%OPENING_SECONDS:-1;}
+export const TREE_FIREWORK_SKY=Object.freeze([0,97,-23]);
 const DAY=86_400_000;
 export const FESTIVAL_START=Date.parse('2026-12-24T00:00:00+09:00');
 export const FESTIVAL_END=Date.parse('2027-01-04T00:00:00+09:00');
@@ -31,23 +35,13 @@ export function holidayStatus(wall,started,outdoors,visible){
  return {christmas:allow?christmas:null,newYear:allow?newYear:null,festival:allow?festival:null,daily:allow?daily:null,label,number,hint,banner:wall<FESTIVAL_END,showChristmasNotice:wall<CHRISTMAS_NOTICE_END,showNewYearNotice:wall<NEW_YEAR_END};
 }
 const CHRISTMAS_NOTICE_END=Date.parse('2026-12-26T00:00:00+09:00');
-export function plazaLaunch(groundY){
- const x=-44,z=-109,forward=[0,-1],right=[1,0],v=groundY(x,z);
- const launch={origin:[x,(Number.isFinite(v)?v:0)+.48,z],apex:[x,36,z],forward,right};
- const grounds=[[],[],[],[]],from=[0,0,0],to=[0,0,0];
- for(const shell of SHELLS){
-  if(shell.bank!==0||shell.link)continue;
-  shellPositions(shell,launch,from,to);
-  const y=groundY(from[0],from[2]);grounds[shell.row+1.5][Math.round(shell.side)+2]=Number.isFinite(y)?y+.48:launch.origin[1];
- }
- launch.grounds=grounds;return launch;
-}
 export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,options={}){
  const downpour=createChristmasDownpour(T,scene,renderer,camera,options);
  const seasonal=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower,seasonal:true});
- const show=createWorldShow(T,scene,renderer,camera,options);
+ const newYearFall=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower});
+ const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY);
  const {notice,christmasLine,newYearLine,panel,label,number,hint}=options;
- let launch=null,last='',lastNotice;
+ let last='',lastNotice;
  function updateDOM(view){
   // Hide the notice once the event has ended, including for a tab kept open.
   const nkey=String(view.banner)+String(view.showChristmasNotice)+String(view.showNewYearNotice);
@@ -71,13 +65,15 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
   const reduced=motion();
   if(view.christmas)downpour.draw(view.christmas.seconds,reduced);else downpour.hide();
   if(view.festival&&!view.christmas&&!view.newYear)seasonal.draw(view.festival.seconds,reduced);else seasonal.hide();
+  const dailyLead=view.festival && view.festival.seconds>=DAILY_START_OFFSET/1000-20 && view.festival.seconds<DAILY_START_OFFSET/1000+DAILY_SHOW_SECONDS;
+  if(dailyLead||Math.abs(wall-NEW_YEAR_START)<20000||view.newYear)codex.preload();
   if(view.newYear){
-   launch||=plazaLaunch(groundY);
-   show.drawFalling(view.newYear.seconds,reduced);
-   show.draw(view.newYear.seconds,launch,reduced,true);
-  }else if(view.daily){
-   launch||=plazaLaunch(groundY);
-   show.draw(view.daily.seconds,launch,reduced,false,true);
-  }else show.hide();
+   newYearFall.draw(view.newYear.seconds,reduced);
+   codex.draw(codexLoopPhase(view.newYear.seconds),reduced);
+  }else{
+   newYearFall.hide();
+   if(view.daily)codex.draw(codexLoopPhase(view.daily.seconds),reduced);
+   else codex.hide();
+  }
  }};
 }
