@@ -589,10 +589,10 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <button type="button" id="svInstall" hidden>📲 앱 설치</button></div></div>
 
 <!-- 신규 업데이트가 있을 때마다 data-release를 새 값으로 바꾸고 제목 아래 1~2줄만 갱신합니다. -->
-<dialog id="svUpdateDialog" data-release="2026-12-19-day-night-cycle" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
- <header><span aria-hidden="true">✦</span><time datetime="2026-12-19">12월 19일</time></header>
+<dialog id="svUpdateDialog" data-release="2026-12-20-village-sharpness" aria-labelledby="svUpdateTitle" aria-describedby="svUpdateBody">
+ <header><span aria-hidden="true">✦</span><time datetime="2026-12-20">12월 20일</time></header>
  <h2 id="svUpdateTitle">스노우빌리지 업데이트</h2>
- <p id="svUpdateBody">마을에 낮과 밤이 생겼어요. 낮 8분, 노을 4분, 밤 18분으로 바뀌고 불꽃놀이 시간에는 모두 같은 밤하늘을 봐요.</p>
+ <p id="svUpdateBody">마을 풍경을 더 선명하게 다듬었어요. 밤하늘과 불꽃놀이 시간은 그대로예요.</p>
  <button type="button" id="svUpdateClose" autofocus>확인</button>
 </dialog>
 <script id="svUpdateClient">
@@ -843,8 +843,12 @@ function showWebGLFallback(){
 }
 const dayCycle=await import('./day-cycle.mjs?v=1').catch(()=>null);
 function makeVillageRenderer(){
- const settings={canvas:$('cv'),antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'};
- try{return new T.WebGLRenderer(settings);}catch(first){
+ const settings={canvas:$('cv'),antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'};
+ try{
+  const renderer=new T.WebGLRenderer(settings);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.4));
+  return renderer;
+ }catch(first){
   const current=settings.canvas,canvas=current.cloneNode(false);current.replaceWith(canvas);
   const safe={alpha:false,antialias:false,depth:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false};
   const context=canvas.getContext('webgl',safe)||canvas.getContext('experimental-webgl',safe);
