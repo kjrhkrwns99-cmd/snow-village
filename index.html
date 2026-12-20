@@ -2378,9 +2378,9 @@ winterLook.storyLane();
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
-const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard.mjs?v=field2x');
+const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard.mjs?v=watchlive1');
 const {planGift}=await import('./snow-gift.mjs?v=gift6');
-const {startSculptureSync}=await import('./snow-display.mjs?v=yard-share1');
+const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=watchlive1');
 const planted31=[];
 function pine(x,z,s,y=0){
  if(Math.hypot(x+42,z-28)<28)return;
@@ -7410,6 +7410,10 @@ let started=false;
 startSculptureSync({
  room:roomId,snapshot:()=>started?snowYard.snapshot(me.n):null,
  render:rows=>snowYard.sharedDisplay(rows),visible:()=>started&&snowYard.displayVisible()
+});
+watchSculpting({
+ room:roomId,active:()=>started&&snowYard.contains(me),
+ snapshot:()=>snowYard.buildSnapshot(me.n),render:rows=>snowYard.buildingDisplay(rows)
 });
 $('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=publicActor(pc);setChar(me,me.c,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=actorIcon(me.c)+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;reportDailyVillageEntry();me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=twilight?.35:.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true);document.dispatchEvent(new Event('sv:entered-village'));};
 $('chip').onclick=()=>{

@@ -47,3 +47,41 @@ export function startSculptureSync({room, snapshot, render, visible, relay="http
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
  sync();
 }
+
+export function activeSculpture(value){
+ if(!value||!inYardPlacement(value.x,value.z)||!Number.isInteger(value.stage)||value.stage<0||value.stage>2)return null;
+ const b=value.ball;
+ const ball=b&&[b.x,b.z,b.r].every(Number.isFinite)&&b.r>=.65&&b.r<=1.7&&yardDistance(b.x,b.z)<=yardArea.radius+3
+  ?{x:+b.x.toFixed(2),z:+b.z.toFixed(2),r:+b.r.toFixed(2)}:null;
+ if(!ball&&value.stage===0)return null;
+ return {x:value.x,z:value.z,stage:value.stage,ball,name:displayName(value.name)};
+}
+export function watchSculpting({room,active,snapshot,render,relay="https://snow-village-display-service.dancingplume128.chatgpt.site"}){
+ if(!validRoom(room))return;
+ const endpoint=relay+'/api/yard-build/'+room;
+ let busy=false,listed=false,last='',sent=0;
+ async function sync(){
+  if(busy||document.hidden)return;
+  const here=active();
+  if(!here&&!last){if(listed)render([]);listed=false;return;}
+  let identity;try{identity=JSON.parse(localStorage.getItem('sv-yards-display-v1'));}catch{return;}
+  if(!keyPattern.test(identity?.id||'')||!keyPattern.test(identity?.secret||''))return;
+  busy=true;
+  const value=here?activeSculpture(snapshot()):null;
+  const payload=value?JSON.stringify(value):'';
+  try{
+   const put=(payload!==last||payload&&Date.now()-sent>=5000)?fetch(endpoint+'/'+identity.id,{method:'PUT',headers:{'content-type':'application/json','x-yard-owner':identity.secret},body:payload||'null',cache:'no-store',signal:AbortSignal.timeout?.(3000)}).then(r=>{if(r.ok){last=payload;sent=Date.now();}}).catch(()=>{}):Promise.resolve();
+   if(here){
+    const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout?.(3000)});
+    if(r.ok){
+     const rows=await r.json();
+     if(Array.isArray(rows))render(rows.filter(o=>keyPattern.test(o?.id||'')&&o.id!==identity.id&&activeSculpture(o)).slice(0,12));
+    }
+   }else if(listed){render([]);}
+   listed=here;
+   await put;
+  }catch{}finally{busy=false;}
+ }
+ setInterval(sync,900);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}

@@ -284,6 +284,61 @@ export function createYard(options){
   }
   for(const [id,obj] of shared)if(!keep.has(id)){obj.model.body.removeFromParent();if(obj.label){obj.label.material.map.dispose();obj.label.material.dispose();}shared.delete(id);}
  }
+ const building=new Map();
+ function buildSnapshot(name){
+  if(!state.spot||state.stage>=3)return null;
+  const visibleBall=ball.visible&&(rolling||full()&&state.park)&&!flight;
+  return {...state.spot,name,stage:state.stage,ball:visibleBall?{
+   x:ball.position.x+x,z:ball.position.z+z,r:ball.scale.x
+  }:null};
+ }
+ function buildingDisplay(rows){
+  const keep=new Set();
+  for(const row of rows){
+   if(!valid(row))continue;
+   keep.add(row.id);
+   let o=building.get(row.id);
+   if(!o){
+    o={figure:models.sculpture(root),ball:models.ball()};root.add(o.ball);
+    o.ball.visible=false;building.set(row.id,o);
+   }
+   o.figure.body.position.set(row.x-x,0,row.z-z);
+   o.figure.body.rotation.y=options.viewAngle(row);
+   if(o.stage!==row.stage){o.figure.dress(row.stage,[-1,-1,-1]);o.stage=row.stage;}
+   o.figure.body.visible=row.stage>0;
+   if(o.name!==row.name){
+    if(o.label){o.label.removeFromParent();o.label.material.map.dispose();o.label.material.dispose();}
+    o.label=options.tsp(row.name+' · 눈사람 만드는 중',{w:432,h:76,sx:6.3,bg:'#245472',c:'#fff5d7'});
+    root.add(o.label);o.name=row.name;
+   }
+   o.goal=row.ball;
+   if(o.goal&&!o.ball.visible){
+    o.ball.position.set(o.goal.x-x,o.goal.r,o.goal.z-z);o.ball.scale.setScalar(o.goal.r);
+   }
+   o.ball.visible=!!o.goal;
+   o.label.visible=!!o.goal||row.stage>0;
+   o.label.position.set((o.goal?.x??row.x)-x,o.goal?o.goal.r*2+1.25:2.7+row.stage*1.8,(o.goal?.z??row.z)-z);
+  }
+  for(const [id,o] of building)if(!keep.has(id)){
+   o.figure.body.removeFromParent();o.ball.removeFromParent();
+   if(o.label){o.label.removeFromParent();o.label.material.map.dispose();o.label.material.dispose();}
+   building.delete(id);
+  }
+ }
+ function animateBuilding(dt){
+  const lerp=reduceMotion.matches?1:1-Math.exp(-8*dt);
+  for(const o of building.values())if(o.goal&&o.ball.visible){
+   const a=o.ball.position,b=o.goal,nx=a.x+(b.x-x-a.x)*lerp,nz=a.z+(b.z-z-a.z)*lerp;
+   const roll=Math.hypot(nx-a.x,nz-a.z);
+   if(roll>1e-4&&!reduceMotion.matches){
+    const axis=new T.Vector3(nz-a.z,0,a.x-nx).normalize();
+    o.ball.rotateOnWorldAxis(axis,roll/Math.max(.65,b.r));
+   }
+   const r=o.ball.scale.x+(b.r-o.ball.scale.x)*lerp;
+   a.set(nx,r,nz);o.ball.scale.setScalar(r);
+   if(o.label)o.label.position.set(nx,r*2+1.25,nz);
+  }
+ }
  const displays=[];
  function friends(players){
   let count=0;
@@ -356,13 +411,14 @@ export function createYard(options){
    }
   });
   if(players.size||displays.length)friends(players);
+  if(root.visible&&building.size)animateBuilding(dt);
   if(root.visible&&!reduceMotion.matches){
    ghost.opacity=.27+Math.sin(performance.now()*.003)*.08;
    figure.sparkle.position.y=Math.sin(performance.now()*.004)*.13;
   }
  }
  addEventListener('pagehide',()=>{if(rolling)save()});
- return {action,step,reward,boxGift,canGetSnow:()=>state.owned.length<12,snapshot,sharedDisplay,displayVisible:()=>root.visible,contains,presence,pushPose,get rolling(){return rolling},get stacking(){return !!flight}};
+ return {action,step,reward,boxGift,canGetSnow:()=>state.owned.length<12,snapshot,sharedDisplay,buildSnapshot,buildingDisplay,displayVisible:()=>root.visible,contains,presence,pushPose,get rolling(){return rolling},get stacking(){return !!flight}};
 }
 
 function createWardrobe({T,previewRenderer,focusGame},models,state,save,reset){
