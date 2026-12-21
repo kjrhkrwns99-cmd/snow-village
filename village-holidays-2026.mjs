@@ -2,10 +2,8 @@
 import {showPhase,NEW_YEAR_START,NEW_YEAR_END,DAILY_SHOW_SECONDS} from './new-year-world-show.mjs?v=festival1218';
 import {createChristmasDownpour,christmasPhase} from './christmas-outdoor.mjs?v=public20261217';
 import {createFestiveFall} from './festive-fall.mjs?v=festival1218';
-import {createCodexOpening} from './codex-opening.mjs?v=tree1220';
+import {createPlazaFireworks} from './plaza-fireworks.mjs?v=1';
 const LEAD=10000;
-const OPENING_SECONDS=6;
-export function codexLoopPhase(seconds){return Number.isFinite(seconds)&&seconds>=0?seconds%OPENING_SECONDS:-1;}
 export const TREE_FIREWORK_SKY=Object.freeze([0,97,-23]);
 const DAY=86_400_000;
 export const FESTIVAL_START=Date.parse('2026-12-24T00:00:00+09:00');
@@ -39,7 +37,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
  const downpour=createChristmasDownpour(T,scene,renderer,camera,options);
  const seasonal=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower,seasonal:true});
  const newYearFall=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower});
- const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY);
+ const fireworks=createPlazaFireworks(T,scene,renderer,camera,TREE_FIREWORK_SKY,options);
  const {notice,christmasLine,newYearLine,panel,label,number,hint}=options;
  let last='',lastNotice;
  function updateDOM(view){
@@ -54,7 +52,10 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
   const key=view.label+'|'+view.number+'|'+view.hint;
   if(key===last)return;
   last=key;
-  if(panel)panel.hidden=!view.label;
+  if(panel){
+   panel.hidden=!view.label;
+   panel.classList.toggle('watchingFireworks',!!(view.daily||view.newYear));
+  }
   if(label)label.textContent=view.label;
   if(number)number.textContent=view.number;
   if(hint)hint.textContent=view.hint;
@@ -65,15 +66,8 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
   const reduced=motion();
   if(view.christmas)downpour.draw(view.christmas.seconds,reduced);else downpour.hide();
   if(view.festival&&!view.christmas&&!view.newYear)seasonal.draw(view.festival.seconds,reduced);else seasonal.hide();
-  const dailyLead=view.festival && view.festival.seconds>=DAILY_START_OFFSET/1000-20 && view.festival.seconds<DAILY_START_OFFSET/1000+DAILY_SHOW_SECONDS;
-  if(dailyLead||Math.abs(wall-NEW_YEAR_START)<20000||view.newYear)codex.preload();
-  if(view.newYear){
-   newYearFall.draw(view.newYear.seconds,reduced);
-   codex.draw(codexLoopPhase(view.newYear.seconds),reduced);
-  }else{
-   newYearFall.hide();
-   if(view.daily)codex.draw(codexLoopPhase(view.daily.seconds),reduced);
-   else codex.hide();
-  }
+  if(view.newYear)newYearFall.draw(view.newYear.seconds,reduced);else newYearFall.hide();
+  const show=view.newYear||view.daily;
+  if(show)fireworks.draw(show.seconds,!!view.newYear,reduced);else fireworks.hide();
  }};
 }
