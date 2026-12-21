@@ -2398,7 +2398,7 @@ winterLook.storyLane();
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
-const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard.mjs?v=watchlive1');
+const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=peerlive1');
 const {planGift}=await import('./snow-gift.mjs?v=gift6');
 const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=watchlive1');
 const planted31=[];
@@ -3625,7 +3625,7 @@ const roomRef=()=>fdb.ref('snow_village/rooms/'+roomId);
 let myKey='';try{myKey=sessionStorage.getItem('sv_pid')||''}catch(e){}
 if(!myKey){myKey='p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);try{sessionStorage.setItem('sv_pid',myKey)}catch(e){}}
 let wishes=[],localW=[];try{localW=JSON.parse(localStorage.getItem('sv_local_wishes')||'[]').slice(0,30);localW.forEach(ornament)}catch(e){}let lk={};try{lk=JSON.parse(localStorage.getItem('sv_like')||'{}')}catch(e){}
-let pvRef=null,joined=false,connected=false,seenEv={},lastSentS='',lastSentT=0;
+let pvRef=null,joined=false,connected=false,seenEv={};
 let onlinePeople=[];
 // Guest identity is device-local. Firebase relays signed requests, not private keys.
 const friendKeyRx=/^[A-Za-z0-9_-]{43}$/,friendNonceRx=/^[a-f0-9]{24}$/;
@@ -3800,6 +3800,36 @@ for(const [id,mode] of [['tabNear','near'],['tabRequests','requests'],['tabFrien
 addEventListener('storage',e=>{if(friendIdentity&&e.key==='sv_social_v1:'+friendIdentity.id){friendLocalRead();for(const [id,m] of friendIncoming)if(friendState.friends[id]||friendState.handled[id]?.nonce===m.nonce)friendIncoming.delete(id);friendRefresh();}});
 
 const {freshPeer,peerPose,shouldRefreshPeer,positionRemote,recoverRemoteScene}=await import('./peer-visibility.mjs?v=peer-recovery1');
+const {createPresence}=await import('./presence-retry.mjs?v=presence-retry-1221');
+ const {yardArea,inYardPlacement,displayName,sculptureData}=await import('./snow-display.mjs?v=watchlive1');
+ const yardKeyRx=/^[a-f0-9]{32}$/;
+ let liveYardId='', allowLiveYard=true,lastRelayBuild=[],lastYardPaint='';
+ function yardSenderId(){
+  if(!liveYardId)try{
+   const saved=JSON.parse(localStorage.getItem('sv-yards-display-v1')||'null');
+   if(yardKeyRx.test(saved?.id||''))liveYardId=saved.id;
+   else liveYardId=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  }catch{}
+  return liveYardId;
+ }
+ function validLiveYard(v,n){
+  if(!v||!yardKeyRx.test(v.id||'')||!inYardPlacement(v.x,v.z)||!Number.isInteger(v.stage)||v.stage<0||v.stage>3)return null;
+  if(v.stage===3&&!sculptureData({...v,name:n}))return null;
+  const b=v.ball;
+  const ball=b&&[b.x,b.y,b.z,b.r].every(Number.isFinite)&&b.r>=.65&&b.r<=1.7&&b.y>=0&&b.y<=16&&Math.hypot(b.x-yardArea.x,b.z-yardArea.z)<=yardArea.radius+3?{x:b.x,y:b.y,z:b.z,r:b.r}:null;
+  if(v.stage===0&&!ball)return null;
+  return {id:v.id,x:v.x,z:v.z,stage:v.stage,ball,name:displayName(n),flying:!!v.flying,progress:Math.max(0,Math.min(100,Number(v.progress)||0)),...(v.stage===3?{wear:[...v.wear]}:{})};
+ }
+ function repaintLiveYard(){
+  const inWorkshop=started&&snowYard.contains(me);
+  if(!inWorkshop&&!lastYardPaint)return;
+  const combined=new Map(inWorkshop?lastRelayBuild.map(row=>[row.id,row]):[]);
+  if(inWorkshop)for(const peer of players.values())if(peer.yardLive)combined.set(peer.yardLive.id,peer.yardLive);
+  const result=[...combined.values()].slice(0,16),encoded=JSON.stringify(result);
+  if(encoded===lastYardPaint)return;
+  lastYardPaint=inWorkshop?encoded:'';
+  snowYard.buildingDisplay(result);
+ }
 const peerRefreshTimes=new Map();
 function applyPeerState(k,d,now,force=false){
  const pose=peerPose(d);if(!pose||!freshPeer(d,now))return null;
@@ -3812,6 +3842,7 @@ function applyPeerState(k,d,now,force=false){
  const typingUntil=d.typingUntil,serverNow=chatServerNow();
  pl.typingUntil=Number.isFinite(typingUntil)&&typingUntil>serverNow&&typingUntil<=serverNow+CHAT_TYPING_TTL+2500?typingUntil:0;
  pl.fishPresence=decodePeerFishing(d,serverNow);
+ pl.yardLive=validLiveYard(d.yardLive,d.n);
  pl.mapPos=typeof d.fid==='string'&&friendKeyRx.test(d.fid)?{x:pose.x,z:pose.z,ts:d.ts,fid:d.fid,name:Array.from(String(d.n||'친구')).slice(0,8).join('')}:null;
  if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=Date.now();if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
  pl.sit=d.sit|0;pl.gear=d.gear|0;pl.outfit=readOutfit(d.outfitV2,d.reward);pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
@@ -3828,7 +3859,69 @@ function refreshThrowPeer(d){
  }).catch(()=>{});
 }
 function netStatus(t){const e=$('netStatus');if(e)e.textContent=t}
+let sendState='offline', playerReadFailed=false, playerReading=false, playerReadTimer=null, playerReadFailures=0;
+const publishPresence=createPresence({
+ send:async payload=>{
+  if(!payload.yardLive)return pvRef.set(payload);
+  try{return await pvRef.set(payload);}
+  catch(err){
+   if(!/permission.?denied/i.test(String(err?.code||err?.message||'')))throw err;
+   // Keep the unchanged legacy payload if this optional field is not writable.
+   allowLiveYard=false;
+   const {yardLive,...base}=payload;return pvRef.set(base);
+  }
+ },
+ register:()=>pvRef.onDisconnect().remove(),
+ status:s=>{sendState=s;paintPresenceStatus();}
+});
+function paintPresenceStatus(){
+ if(!connected){netStatus('◌ 재연결 중');return;}
+ if(playerReadFailed){netStatus('◌ 친구 연결 복구 중');return;}
+ netStatus(({ready:'● 서버 연결',retrying:'◌ 위치 다시 보내는 중',syncing:'◌ 위치 연결 중'})[sendState]||'◌ 연결 중');
+}
 function setSledOn(pl,on){try{if(pl.sl&&pl.slGear!==(pl.gear|0)){pl.g.remove(pl.sl);pl.sl=null}if(on&&!pl.sl){pl.slGear=pl.gear|0;pl.sl=buildGear(pl.cc|0,pl.slGear);pl.sl.position.y=0;pl.g.add(pl.sl)}else if(!on&&pl.sl){pl.g.remove(pl.sl);pl.sl=null}}catch(e){}}
+function evictPeer(key,peer){
+ dropPeerFishing(peer);
+ if(peer.g){clearReward(peer.g);scene.remove(peer.g);}
+ players.delete(key);
+}
+function presenceRoster(now=chatServerNow()){
+ onlinePeople=[];
+ for(const [id,p] of players){
+  if(!freshPeer({ts:p.lastPresence},now)||(p.missingAt&&now-p.missingAt>=4500)){evictPeer(id,p);continue;}
+  if(p.roster)onlinePeople.push(p.roster);
+ }
+ $('pc').textContent=connected?'👥 '+(1+onlinePeople.length)+'명':'👥 —';
+ if($('onlineList').style.display==='flex')renderOnline();
+ repaintLiveYard();
+}
+function watchRoomPlayers(){
+ if(!connected||playerReading||playerReadTimer!==null)return;
+ playerReading=true;
+ roomRef().child('players').on('value',snap=>{
+  const v=snap.val()||{},now=chatServerNow();
+  if(playerReadFailed){playerReadFailed=false;paintPresenceStatus();}
+  playerReadFailures=0;
+  if(connected)for(const [k,p] of players){if(!Object.prototype.hasOwnProperty.call(v,k))p.missingAt ||= now;}
+  for(const [k,d] of Object.entries(v)){
+   if(k===myKey||!d)continue;
+   const p=applyPeerState(k,d,now);
+   if(p?.lastPresence===d.ts){p.missingAt=0;p.roster={n:String(d.n||'손님').slice(0,8),c:d.c|0,fid:typeof d.fid==='string'&&friendKeyRx.test(d.fid)?d.fid:null};}
+  }
+  // SDK callbacks can hold a cached snapshot while reconnecting. Keep last good
+  // peers only until the normal presence TTL, not indefinitely.
+  presenceRoster(now);
+ },()=>{
+  playerReading=false;playerReadFailed=true;paintPresenceStatus();
+  if(playerReadTimer!==null)return;
+  playerReadTimer=setTimeout(()=>{playerReadTimer=null;watchRoomPlayers();},Math.min(8000,1000*2**Math.min(playerReadFailures++,3)));
+ });
+}
+function resumePresence(){
+ if(document.hidden||!joined)return;
+ if(connected){watchRoomPlayers();sync(true);}
+ else paintPresenceStatus();
+}
 function join(){
  if(joined)return;if(!fdb){netStatus('⚠ 오프라인');return}joined=true;netStatus('◌ 연결 중');
  try{
@@ -3836,24 +3929,16 @@ function join(){
   fdb.ref('.info/serverTimeOffset').on('value',s=>{const offset=s.val();if(Number.isFinite(offset))chatServerOffset=offset;});
   fdb.ref('.info/connected').on('value',s=>{
    const before=connected;connected=s.val()===true;
-    if(connected){watchFestival();flushGiftRecords();}renderGiftRank();
-   if(!connected){clearChatTyping(false);if(before)stopSessionChat();onlinePeople=[];$('pc').textContent='👥 —';}
-   else if(!before){beginSessionChat();sweepRoomEvents();pvRef.onDisconnect().remove().then(()=>sync(true)).catch(()=>netStatus('⚠ 접속 등록 실패'));}
-   if($('onlineList').style.display==='flex')renderOnline();
-   netStatus(connected?'● 서버 연결':'◌ 재연결 중');setChatStatus();friendRefresh();
-  });
-  roomRef().child('players').on('value',snap=>{
-   const v=snap.val()||{},now=chatServerNow();let n=1;onlinePeople=[];
-   function evict(key,peer){dropPeerFishing(peer);if(peer.g){clearReward(peer.g);scene.remove(peer.g)}players.delete(key)}
-   players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k))evict(k,p);});
-   for(const [k,d] of Object.entries(v)){
-    if(k===myKey||!d)continue;
-    if(!freshPeer(d,now)){const dead=players.get(k);if(dead)evict(k,dead);continue}
-    n++;onlinePeople.push({n:String(d.n||'손님').slice(0,8),c:d.c|0,fid:typeof d.fid==='string'&&friendKeyRx.test(d.fid)?d.fid:null});
-    applyPeerState(k,d,now);
+   if(connected){watchFestival();flushGiftRecords();}renderGiftRank();
+   if(!connected){
+    publishPresence.link(false);clearChatTyping(false);
+    if(before)stopSessionChat();
+   }else if(!before){
+    watchRoomPlayers();sync(true);publishPresence.link(true);
+    beginSessionChat();sweepRoomEvents();
    }
-   $('pc').textContent='👥 '+Math.max(1,n)+'명';if($('onlineList').style.display==='flex')renderOnline();
-  },()=>netStatus('⚠ 플레이어 읽기 실패'));
+   presenceRoster();paintPresenceStatus();setChatStatus();friendRefresh();
+  });
   roomRef().child('events').limitToLast(30).on('child_added',s=>{
    const d=s.val()||{};if(d.type==='chat'||seenEv[s.key])return;seenEv[s.key]=1;
    if(!d.ts||Date.now()-d.ts>6000||d.from===myKey)return;
@@ -3867,6 +3952,7 @@ function join(){
    wishes.forEach(w=>{try{ornament(w)}catch(e){}});rw();
   });
   setInterval(sweepRoomEvents,45000);
+  setInterval(()=>{if(started)presenceRoster();},3000);
  }catch(e){}
 }
 function sweepRoomEvents(){
@@ -3884,14 +3970,15 @@ function pushEvent(type,extra){
  try{roomRef().child('events').push(Object.assign({type:type,from:myKey,name:me.n||'',ts:Date.now()},extra||{})).catch(()=>{})}catch(e){}
 }
 let lastP=0,lastS='';
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
+document.addEventListener('visibilitychange',resumePresence);
+addEventListener('online',resumePresence);
+addEventListener('pageshow',resumePresence);
 function sync(force){
  if(!fdb||!joined||!pvRef||!connected)return;
- const fish=encodePeerFishing();
- const now=Date.now(),s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.gear|0,outfitCode(outfit),me.ride?1:0,friendIdentity?.id||'',chatTypingUntil,fish?.h,fish?.s,fish?.t,fish?.k].join('|');
- if(!force&&s===lastSentS&&now-lastSentT<4500)return;
- lastSentS=s;lastSentT=now;
- pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:legacyReward(),outfitV2:outfitCode(outfit),sled:me.ride?1:0,ts:firebase.database.ServerValue.TIMESTAMP,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{})}).catch(()=>{lastSentS='';netStatus('⚠ 위치 동기화 실패')});
+ const fish=encodePeerFishing(), live=allowLiveYard&&started?snowYard.liveSnapshot(me.n):null;
+ const yardLive=live?validLiveYard({...live,id:yardSenderId()},me.n):null;
+ const s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.gear|0,outfitCode(outfit),me.ride?1:0,friendIdentity?.id||'',chatTypingUntil,fish?.h,fish?.s,fish?.t,fish?.k,yardLive&&JSON.stringify(yardLive)].join('|');
+ publishPresence.request({key:s,payload:{c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:legacyReward(),outfitV2:outfitCode(outfit),sled:me.ride?1:0,ts:firebase.database.ServerValue.TIMESTAMP,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{}),...(yardLive?{yardLive}:{})}},force);
 }
 // UI
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
@@ -7548,7 +7635,7 @@ startSculptureSync({
 });
 watchSculpting({
  room:roomId,active:()=>started&&snowYard.contains(me),
- snapshot:()=>snowYard.buildSnapshot(me.n),render:rows=>snowYard.buildingDisplay(rows)
+ snapshot:()=>snowYard.buildSnapshot(me.n),render:rows=>{lastRelayBuild=rows;repaintLiveYard();}
 });
 $('enter').onclick=()=>{const n=($('ni').value.trim()||'눈송이').slice(0,8);me.n=n;me.c=publicActor(pc);setChar(me,me.c,n);fitSled();$('nm').textContent=n;$('chip').firstChild.textContent=actorIcon(me.c)+' ';try{localStorage.setItem('sv_me',JSON.stringify({c:me.c,n}))}catch(e){}$('intro').style.display='none';ring(0);Music.start();if(!started){started=true;reportDailyVillageEntry();me.x=STORY_SPAWN.x;me.z=STORY_SPAWN.z;me.ry=twilight?.35:.78;cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance}join();sync(true);document.dispatchEvent(new Event('sv:entered-village'));};
 $('chip').onclick=()=>{
