@@ -2,9 +2,9 @@
 import {showPhase,NEW_YEAR_START,NEW_YEAR_END,DAILY_SHOW_SECONDS} from './new-year-world-show.mjs?v=festival1218';
 import {createChristmasDownpour,christmasPhase} from './christmas-outdoor.mjs?v=public20261217';
 import {createFestiveFall} from './festive-fall.mjs?v=festival1218';
-import {createCodexOpening} from './codex-opening.mjs?v=tree1220';
+
 const LEAD=10000;
-const OPENING_SECONDS=6;
+const OPENING_SECONDS=18;
 export function codexLoopPhase(seconds){return Number.isFinite(seconds)&&seconds>=0?seconds%OPENING_SECONDS:-1;}
 export const TREE_FIREWORK_SKY=Object.freeze([0,97,-23]);
 const DAY=86_400_000;
@@ -39,7 +39,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
  const downpour=createChristmasDownpour(T,scene,renderer,camera,options);
  const seasonal=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower,seasonal:true});
  const newYearFall=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower});
- const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY);
+ const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY,options.lowPower);
  const {notice,christmasLine,newYearLine,panel,label,number,hint}=options;
  let last='',lastNotice;
  function updateDOM(view){
@@ -76,4 +76,69 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
    else codex.hide();
   }
  }};
+}
+
+function createCodexOpening(T,scene,camera,anchor,lowPower){
+ let mesh,ctx,texture,previous=-1,light;
+ function preload(){
+  if(mesh)return;
+  const canvas=document.createElement('canvas'),size=lowPower?512:1024;
+  canvas.width=canvas.height=size;
+  ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  ctx.scale(size/560,size/560);ctx.translate(40,44);
+  texture=new T.CanvasTexture(canvas);
+  texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;
+  mesh=new T.Mesh(new T.PlaneGeometry(118,118),new T.MeshBasicMaterial({
+   map:texture,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false,toneMapped:false
+  }));
+  mesh.position.set(...anchor);mesh.visible=false;mesh.renderOrder=13;
+  scene.add(mesh);
+  light=new T.PointLight(0xff9955,0,50);light.position.set(0,19,0);scene.add(light);
+ }
+ function hide(){if(mesh){mesh.visible=false;light.intensity=0;previous=-1;}}
+ function draw(time,reduced){
+  if(!(time>=0))return hide();
+  preload();if(!mesh)return;
+  mesh.quaternion.copy(camera.quaternion);mesh.visible=true;
+  mesh.material.opacity=reduced?.48:1;
+  const tick=Math.floor(time*(lowPower?20:30));
+  if(tick===previous)return;
+  previous=tick;light.intensity=0;
+  ctx.clearRect(-40,-44,560,560);
+  paint(ctx,time,(color,power)=>{
+   if(!reduced&&power*.68>light.intensity){light.color.set(color);light.intensity=power*.68;}
+  });
+  texture.needsUpdate=true;
+ }
+ return {preload,draw,hide};
+}
+function paint(c,time,reflect){
+let w=480,h=844,t=time%18,seed=428,r=()=>((seed=seed*16807%2147483647)/2147483647),pi=Math.PI*2
+function glow(x,y,d,col,k){let g=c.createRadialGradient(x,y,0,x,y,d);g.addColorStop(0,col);g.addColorStop(1,'transparent');c.globalAlpha=k;c.fillStyle=g;c.fillRect(x-d,y-d,d*2,d*2);c.globalAlpha=1}
+c.globalCompositeOperation='lighter'
+let colors=['#ff496f','#ffd375','#53ffce','#62aaff','#da70ff','#ff8f49']
+function shell(start,x,y,size,id,n=165,willow=false){
+let a=t-start;seed=234+Math.floor(start*100)
+if(a<-.95||a>4.4)return
+if(a<0){for(let j=0;j<34;j++){let u=-a+j*.008;if(u>1)break;glow(x+Math.sin(u*6)*7,y+(501-y)*u**1.6,4,'#ffba55',1-j/34)}return}
+let col=colors[id%6],power=Math.exp(-a*1.7)
+glow(x,y,size*1.6,col,power*.56);glow(x,y,61,'#fff3ce',Math.exp(-a*8))
+reflect(col,power)
+for(let i=0;i<n;i++){
+let theta=i*2.39996,cos=1-2*(i+.5)/n,rad=Math.sqrt(1-cos*cos)*size*(.83+.23*r()),dx=rad*Math.cos(theta),dy=rad*Math.sin(theta),life=(willow?3.7:2.25)*(.68+.48*r()),cl=id===6?colors[i%6]:r()<.18?'#fff1c0':col
+if(a>life)continue
+let k=(1-a/life)**.64*(.83+.17*Math.sin(a*14+i)),steps=willow?16:9
+c.beginPath()
+for(let j=0;j<=steps;j++){let u=Math.max(0,a-j*(willow?.054:.029)),s=1-Math.exp(-u*1.92),xx=x+dx*s,yy=y+dy*s+(willow?14:8)*u*u
+if(!j){c.moveTo(xx,yy);c.globalAlpha=k;c.fillStyle=cl;c.fillRect(xx-1.5,yy-1.5,3,3);if(i%3===0)glow(xx,yy,6,cl,.62*k)}
+else c.lineTo(xx,yy)}
+c.globalAlpha=k*.84;c.lineWidth=1.1;c.strokeStyle=cl;c.stroke()
+}c.globalAlpha=1}
+shell(1,240,236,210,6,350);shell(1.55,240,236,92,0)
+for(let i=0;i<5;i++)shell(3.8+i*.32,68+i*86,313-87*Math.sin(i*.79),88,i,110)
+shell(7,230,183,196,1,260,true)
+for(let i=0;i<6;i++)shell(9.3+i*.17,240+145*Math.cos(i*pi/6),246+112*Math.sin(i*pi/6),61,i,64)
+for(let i=0;i<9;i++)shell(12+i*.3,83+i%3*153,330-Math.floor(i/3)*95,110,i%6,96)
+shell(14.7,240,207,213,1,290,true)
 }
