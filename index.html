@@ -7896,12 +7896,13 @@ if(bounce){
 sm.rotation.y=Math.atan2(cam.position.x,cam.position.z)+.075*Math.sin(t*.85);
 {const obscuring=campSnack.conceal();try{if($('intro').style.display==='none'||now-lastLandscape>150){ren.render(scene,cam);lastLandscape=now;}}finally{if(obscuring)obscuring.visible=true;}}if(started&&now-lastP>120){lastP=now;sync()}}
 requestAnimationFrame(frame);
-if(trail&&asmrStops.length){
- const trailEntry=document.createElement('button');
- trailEntry.type='button';trailEntry.textContent='🎧 ASMR존으로 바로 가기';
- trailEntry.style.cssText='display:block;margin:9px auto 14px;min-height:48px;width:min(93%,420px);border:1px solid #93d2ea;border-radius:16px;background:#162a49;color:#e9fbff;font:bold 16px system-ui';
- $('enter').before(trailEntry);
- trailEntry.onclick=()=>{void trail.warm();$('enter').click();if(started)villageWorld.travel(asmrStops[0].id);};
+{
+ const yardEntry=document.createElement('button');
+ yardEntry.id='snowYardShortcut';
+ yardEntry.type='button';yardEntry.textContent='⛄ 눈사람 공방으로 바로 가기';
+ yardEntry.style.cssText='display:block;margin:9px auto 14px;min-height:48px;width:min(93%,420px);border:1px solid #93d2ea;border-radius:16px;background:#162a49;color:#e9fbff;font:bold 16px system-ui';
+ $('enter').before(yardEntry);
+ yardEntry.onclick=()=>{$('enter').click();if(started)villageWorld.travel(yardStop.id);};
 }
 const devButton=$('devLogin');
 const devVisitsButton=document.createElement('button');devVisitsButton.type='button';devVisitsButton.hidden=true;devVisitsButton.style.display='none';
