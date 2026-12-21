@@ -7855,7 +7855,7 @@ function drawSharedWalkCamera(){
 }
 
 let svPublicHoliday=null;
-void import('./village-holidays-2026.mjs?v=approved-fire1221').then(api=>{
+void import('./village-holidays-2026.mjs?v=dev-fire-menu-only1222').then(api=>{
  const lowPower=/iPhone|iPod|iPad/.test(navigator.userAgent)||innerWidth<650||
   (navigator.deviceMemory>0&&navigator.deviceMemory<=4)||navigator.connection?.saveData===true;
  svPublicHoliday=api.createVillageHoliday(T,scene,ren,cam,groundY,()=>reduceLandingMotion.matches,{
