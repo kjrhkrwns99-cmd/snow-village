@@ -675,8 +675,26 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <button type="button" id="claimGift">선물 상자 열기</button>
  <button id="rewardClose" type="button">닫기</button></header>
  <p id="giftSnowDetail" role="status" aria-live="polite" hidden style="margin:8px 0;padding:10px 12px;border:1px solid #6995ad;border-radius:12px;background:#112e43;color:#fff4d6;font-size:15px"></p>
+ <button type="button" id="svGiftOpen" aria-haspopup="dialog" style="display:block;width:100%;min-height:44px;margin:0 0 10px;color:#192337;background:#ffdf94;font-weight:800;border-radius:12px">🎁 선물 받기</button>
  <button type="button" id="svCopyOpen" aria-haspopup="dialog" hidden>앱으로 옷장 복사</button>
- <dialog id="svCopyDialog" aria-labelledby="svCopyTitle">
+ <dialog id="svGiftDialog" aria-labelledby="svGiftTitle" style="box-sizing:border-box;width:min(92vw,420px);max-height:86dvh;background:#111f36;color:#fff7e6;border:1px solid #a0bdec;border-radius:17px;padding:18px;overflow:auto">
+ <h2 id="svGiftTitle" style="margin:0 0 8px;font-size:23px">🎁 의상 선물 받기</h2>
+ <p style="margin:0 0 14px;color:#c4d2ed">선물을 받을 앱이나 브라우저에서 아래 수령 ID를 복사해 보내주세요. 받은 코드는 이 화면에 붙여넣으면 돼요.</p>
+ <label for="svGiftReceiver">받을 기기의 수령 ID</label>
+ <div style="display:flex;gap:6px;margin:5px 0 13px">
+  <input id="svGiftReceiver" readonly autocomplete="off" style="width:100%;min-width:0;color:#142039;padding:9px;border-radius:6px;border:0">
+  <button type="button" id="svGiftCopy" style="white-space:nowrap;padding:8px">복사</button>
+ </div>
+ <label for="svGiftCode">받은 선물 코드</label>
+ <textarea id="svGiftCode" rows="3" spellcheck="false" autocapitalize="none" autocomplete="off" style="box-sizing:border-box;width:100%;margin:5px 0 8px;color:#142039;padding:8px;border-radius:6px;border:0"></textarea>
+ <p id="svGiftStatus" role="status" aria-live="polite" style="min-height:2em;color:#ffdf94"></p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button type="button" id="svGiftRedeem" style="background:#ffdf94;color:#152138;border-radius:10px;padding:10px;font-weight:800">선물 받기</button>
+  <button type="button" id="svGiftClose" style="padding:10px">닫기</button>
+ </div>
+</dialog>
+
+<dialog id="svCopyDialog" aria-labelledby="svCopyTitle">
   <h2 id="svCopyTitle">브라우저에서 앱으로</h2>
   <p id="svCopyGuide"></p>
   <p id="svCopyNames">빨간 산타 모자 · 포근한 목도리 · 별빛 지팡이</p>
@@ -5841,6 +5859,58 @@ const slotLabels={head:'머리',neck:'목',body:'몸',back:'날개',hand:'손',h
 let selectedSlot='head',mirrorDrag=null,mirrorAngle=.12,closetFocus=null,lookIndex=0;
 // SV wardrobe copy v1: browser -> installed app only. No accounts or network.
 // The checksum catches paste errors; it is NOT a signature or proof of ownership.
+// Signed, device-bound coupon. The issuer's private signing key is never shipped.
+const svGift=(()=>{
+ const key='sv_gift_device_v1', inventory='sv_rewards', pack=[0,1,7,5,8], aud='sv-gift-prod-v1';
+ const publicKey={"kty":"EC","x":"G_jnDj_rvGCxsCiWB-P-yz1VGjhaFP9EO_yWlAP4NGI","y":"jwifWJ9jIviWMy7JqBOFfTRbGTTtyg3io3ufL2Z1UjE","crv":"P-256"};
+ const d=$('svGiftDialog'),button=$('svGiftOpen'),receive=$('svGiftRedeem'),id=$('svGiftReceiver'),field=$('svGiftCode'),status=$('svGiftStatus');
+ const copy=$('svGiftCopy');
+ const encoder=new TextEncoder();
+ const b64=b=>btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ const bytes=v=>Uint8Array.from(atob(v.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));
+ let busy=false;
+ function device(){
+  let value=localStorage.getItem(key);
+  if(value===null){value=b64(crypto.getRandomValues(new Uint8Array(32)));localStorage.setItem(key,value);}
+  if(!/^[A-Za-z0-9_-]{43}$/.test(value))throw Error('storage');
+  return value;
+ }
+ const recipient=async()=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(device()))));
+ button.onclick=async()=>{
+  field.value='';id.value='';status.textContent='';d.showModal();
+  try{id.value=await recipient();}catch{status.textContent='이 환경에서는 기기 수령 ID를 만들 수 없어요.';}
+ };
+ $('svGiftClose').onclick=()=>{if(!busy)d.close();};
+ d.oncancel=e=>{if(busy)e.preventDefault();};
+ copy.onclick=async()=>{if(!id.value)return;try{await navigator.clipboard.writeText(id.value);status.textContent='수령 ID를 복사했어요.';}catch{id.select();status.textContent='선택된 수령 ID를 복사해 주세요.';}};
+ receive.onclick=async()=>{
+  if(busy||devMode)return;
+  busy=true;receive.disabled=true;
+  try{
+   const match=/^SVG1\.([A-Za-z0-9_-]{20,620})\.([A-Za-z0-9_-]{86})$/.exec(field.value.trim());
+   if(!match){status.textContent='선물 코드 전체를 붙여넣어 주세요.';return;}
+   const k=await crypto.subtle.importKey('jwk',publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+   if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,bytes(match[2]),encoder.encode('SVG1.'+match[1]))){status.textContent='올바른 스노우빌리지 선물 코드가 아니에요.';return;}
+   const p=JSON.parse(new TextDecoder().decode(bytes(match[1])));
+   if(p?.v!==1||p.aud!==aud||!Number.isSafeInteger(p.exp)||!Array.isArray(p.items)||p.items.length!==5||!p.items.every((x,i)=>x===pack[i]&&validReward(x)&&!rewardCatalog[x].dev))throw Error('invalid');
+   if(p.exp<=Math.floor(Date.now()/1000)){status.textContent='기한이 지난 선물 코드예요.';return;}
+   if(p.recipient!==await recipient()){status.textContent='이 선물은 다른 기기 또는 브라우저용이에요.';return;}
+   if(devMode)throw Error('mode');
+   const previous=JSON.parse(localStorage.getItem(inventory)||'[]');
+   if(!Array.isArray(previous)||previous.some(x=>!validReward(x)))throw Error('inventory');
+   const items=[...new Set([...previous,...owned])], added=pack.filter(x=>!items.includes(x));
+   if(!added.length){status.textContent='이미 다섯 아이템이 모두 있어요.';return;}
+   const next=[...items,...added], encoded=JSON.stringify(next);
+   localStorage.setItem(inventory,encoded);if(localStorage.getItem(inventory)!==encoded)throw Error('storage');
+   owned=next;rewardUI();
+   field.value='';status.textContent=added.length+'개를 옷장에 추가했어요. 기존 의상과 착용 상태는 그대로예요.';
+  }catch{status.textContent='선물을 저장하지 못했어요. 코드와 저장 공간을 확인해 주세요.';}
+  finally{busy=false;receive.disabled=false;}
+ };
+ d.addEventListener('keydown',e=>e.stopPropagation());
+ return {};
+})();
+
 const svCopy=(()=>{
  const ids=[0,1,7],key='sv_rewards';
  const open=$('svCopyOpen'),box=$('svCopyDialog'),field=$('svCopyField'),action=$('svCopyConfirm'),status=$('svCopyStatus');
