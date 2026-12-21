@@ -42,26 +42,19 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
  const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY,options.lowPower);
  const {notice,christmasLine,newYearLine,panel,label,number,hint}=options;
  const previewLink=typeof location!=='undefined'&&new URLSearchParams(location.search).get('fireworks')==='dev';
- let preview=false,button,epoch=null,auth,verified=null,revision=0;
- try{
-  auth=globalThis.firebase?.auth?.();
-  auth?.onIdTokenChanged(async user=>{
-   const ticket=++revision;
-   const resume=verified===user&&user!=null;
-   verified=null;
-   if(button)button.style.display='none';
-   if(!user){preview=false;epoch=null;return;}
-   try{
-    const {claims,signInProvider}=await user.getIdTokenResult();
-    if(ticket!==revision||auth.currentUser!==user)return;
-    if(claims.email!=='kjrhkrwns99@gmail.com'||claims.email_verified!==true||signInProvider!=='google.com')return;
-    verified=user;
-    if(!resume){preview=previewLink;epoch=null;}
-    if(button)button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 미리보기';
-   }catch{}
-  });
- }catch{}
- function allowed(){return !!verified&&auth.currentUser===verified;}
+ // Use the game's already verified developer session, not a separate auth observer.
+ let preview=previewLink,button,epoch=null;
+ const allowed=()=>options.canPreview?.()===true;
+ function stopPreview(){
+  preview=false;epoch=null;
+  if(button)button.textContent='🎆 폭죽 다시 보기';
+ }
+ function startPreview(){
+  if(!allowed())return false;
+  preview=true;epoch=null;
+  if(button)button.textContent='폭죽 관람 종료';
+  return true;
+ }
  function previewFrame(open){
   if(!allowed()){
    if(button)button.style.display='none';
@@ -73,7 +66,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
    button.type='button';
    button.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#101d38e6;color:white;border:1px solid #ffdf94;border-radius:24px;padding:10px 16px;font:bold 14px system-ui;white-space:nowrap;pointer-events:auto';
    button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 미리보기';
-   button.onclick=()=>{if(!allowed())return;preview=!preview;epoch=null;button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 다시 보기';};
+   button.onclick=()=>{if(allowed()){if(preview)stopPreview();else startPreview();}};
    document.body.appendChild(button);
   }
   if(button)button.style.display=open?'block':'none';
@@ -104,7 +97,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
   if(number)number.textContent=view.number;
   if(hint)hint.textContent=view.hint;
  }
- return {step({wall=Date.now(),started=false,outdoors=false,visible=true}={}){
+ return {startPreview,stopPreview,step({wall=Date.now(),started=false,outdoors=false,visible=true}={}){
   const view=holidayStatus(wall,started,outdoors,visible);
   updateDOM(view);
   const reduced=motion();

@@ -7855,11 +7855,11 @@ function drawSharedWalkCamera(){
 }
 
 let svPublicHoliday=null;
-void import('./village-holidays-2026.mjs?v=codex-tree1220').then(api=>{
+void import('./village-holidays-2026.mjs?v=dev-menu1221').then(api=>{
  const lowPower=/iPhone|iPod|iPad/.test(navigator.userAgent)||innerWidth<650||
   (navigator.deviceMemory>0&&navigator.deviceMemory<=4)||navigator.connection?.saveData===true;
  svPublicHoliday=api.createVillageHoliday(T,scene,ren,cam,groundY,()=>reduceLandingMotion.matches,{
-  lowPower,notice:$('svHolidayNotice'),christmasLine:$('svHolidayChristmasLine'),newYearLine:$('svHolidayNewYearLine'),panel:$('svHolidayCountdown'),
+  lowPower,canPreview:()=>devMode,notice:$('svHolidayNotice'),christmasLine:$('svHolidayChristmasLine'),newYearLine:$('svHolidayNewYearLine'),panel:$('svHolidayCountdown'),
   label:$('svHolidayCountdownLabel'),number:$('svHolidayCountdownNumber'),hint:$('svHolidayCountdownHint')
  });
  svPublicHoliday.step({wall:chatServerNow()});
@@ -8078,7 +8078,16 @@ requestAnimationFrame(frame);
 const devButton=$('devLogin');
 const devVisitsButton=document.createElement('button');devVisitsButton.type='button';devVisitsButton.hidden=true;devVisitsButton.style.display='none';
 devVisitsButton.textContent='📊 입장 통계';devVisitsButton.onclick=()=>window.open('https://snow-village-entry-stats.dancingplume128.chatgpt.site/','_blank','noopener,noreferrer');
-devButton.after(devVisitsButton);
+const devFireButton=document.createElement('button');devFireButton.type='button';devFireButton.id='svDevFireworks';devFireButton.hidden=true;devFireButton.style.display='none';
+devFireButton.textContent='🎆 폭죽 즉시 관람';
+devFireButton.onclick=()=>{
+ if(!devMode)return;
+ if(!started||inside!==null){toast('마을 밖으로 나온 뒤 폭죽을 관람할 수 있어요');return;}
+ if(!svPublicHoliday?.startPreview()){toast('폭죽을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요');return;}
+ villageWorld.clearView();clearTreeView();
+ $('vMenuClose').click();
+};
+devButton.after(devVisitsButton,devFireButton);
 function setDevMode(allowed,uid){
  const nextKey=allowed?developerWearKey(uid):null;
  if(allowed===devMode&&nextKey===devOutfitKey)return;
@@ -8097,6 +8106,8 @@ function setDevMode(allowed,uid){
  sutda.authChanged();
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  devVisitsButton.hidden=!allowed;devVisitsButton.style.display=allowed?'':'none';
+ devFireButton.hidden=!allowed;devFireButton.style.display=allowed?'':'none';
+ if(!allowed)svPublicHoliday?.stopPreview();
  signOutButton.hidden=!allowed;
  sync(true);
  if($('rewards').style.display==='flex')rewardUI();
