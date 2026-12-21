@@ -41,16 +41,39 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
  const newYearFall=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower});
  const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY,options.lowPower);
  const {notice,christmasLine,newYearLine,panel,label,number,hint}=options;
- const previewLink=typeof location!=='undefined'&&new URLSearchParams(location.search).get('fireworks')==='show';
- let preview=previewLink,button,epoch=null;
+ const previewLink=typeof location!=='undefined'&&new URLSearchParams(location.search).get('fireworks')==='dev';
+ let preview=false,button,epoch=null,auth,verified=null,revision=0;
+ try{
+  auth=globalThis.firebase?.auth?.();
+  auth?.onIdTokenChanged(async user=>{
+   const ticket=++revision;
+   const resume=verified===user&&user!=null;
+   verified=null;
+   if(button)button.style.display='none';
+   if(!user){preview=false;epoch=null;return;}
+   try{
+    const {claims,signInProvider}=await user.getIdTokenResult();
+    if(ticket!==revision||auth.currentUser!==user)return;
+    if(claims.email!=='kjrhkrwns99@gmail.com'||claims.email_verified!==true||signInProvider!=='google.com')return;
+    verified=user;
+    if(!resume){preview=previewLink;epoch=null;}
+    if(button)button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 미리보기';
+   }catch{}
+  });
+ }catch{}
+ function allowed(){return !!verified&&auth.currentUser===verified;}
  function previewFrame(open){
-  if(!previewLink)return false;
+  if(!allowed()){
+   if(button)button.style.display='none';
+   epoch=null;
+   return false;
+  }
   if(!button&&open){
    button=document.createElement('button');
    button.type='button';
    button.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#101d38e6;color:white;border:1px solid #ffdf94;border-radius:24px;padding:10px 16px;font:bold 14px system-ui;white-space:nowrap;pointer-events:auto';
-   button.textContent='폭죽 관람 종료';
-   button.onclick=()=>{preview=!preview;epoch=null;button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 다시 보기';};
+   button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 미리보기';
+   button.onclick=()=>{if(!allowed())return;preview=!preview;epoch=null;button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 다시 보기';};
    document.body.appendChild(button);
   }
   if(button)button.style.display=open?'block':'none';
