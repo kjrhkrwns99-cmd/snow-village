@@ -69,14 +69,14 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
    button.onclick=()=>{if(allowed()){if(preview)stopPreview();else startPreview();}};
    document.body.appendChild(button);
   }
-  if(button)button.style.display=open?'block':'none';
+  if(button){button.style.display=open?'block':'none';button.style.top=preview?'67%':'calc(env(safe-area-inset-top,0px) + 70px)';}
   if(!open||!preview){epoch=null;return false;}
   const now=performance.now();
   if(epoch===null)epoch=now;
   camera.position.set(0,24,125);
-  camera.lookAt(0,62,0);
+  camera.lookAt(0,54,0);
   camera.updateMatrixWorld();
-  codex.draw(codexLoopPhase((now-epoch)/1000),motion(),Math.min(1,camera.aspect*1.46));
+  codex.draw(codexLoopPhase((now-epoch)/1000),motion(),true);
   return true;
  }
  let last='',lastNotice;
@@ -121,7 +121,7 @@ function createCodexOpening(T,scene,camera,anchor,lowPower){
  let mesh,ctx,texture,previous=-1,light;
  function preload(){
   if(mesh)return;
-  const canvas=document.createElement('canvas'),size=lowPower?512:1024;
+  const canvas=document.createElement('canvas'),size=lowPower?768:1120;
   canvas.width=canvas.height=size;
   ctx=canvas.getContext('2d');
   if(!ctx)return;
@@ -136,9 +136,16 @@ function createCodexOpening(T,scene,camera,anchor,lowPower){
   light=new T.PointLight(0xff9955,0,50);light.position.set(0,19,0);scene.add(light);
  }
  function hide(){if(mesh){mesh.visible=false;light.intensity=0;previous=-1;}}
- function draw(time,reduced,scale=1){
+ function draw(time,reduced,framed=false){
   if(!(time>=0))return hide();
   preload();if(!mesh)return;
+  // Match the 480-unit test stage across the narrow side of portrait screens.
+  let scale=1.4;
+  if(framed){
+   const depth=-mesh.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
+   const height=2*depth/camera.projectionMatrix.elements[5];
+   scale=height*Math.min(camera.aspect,0.58)*(560/480)/118;
+  }
   mesh.scale.setScalar(scale);mesh.quaternion.copy(camera.quaternion);mesh.visible=true;
   mesh.material.opacity=reduced?.48:1;
   const tick=Math.floor(time*(lowPower?20:30));
