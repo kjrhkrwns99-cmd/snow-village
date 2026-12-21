@@ -7143,7 +7143,8 @@ const villageWorld=(()=>{
   {id:'ridge',x:scopeX,z:scopeZ,r:scopeRange,l:'🔭 망원경 사용',f:ridgeView}
  ];
  const mapPath=points=>points.map((q,i)=>(i?'L':'M')+(200+q[0]*.39).toFixed(1)+','+(158+q[1]*.39).toFixed(1)).join(' ');
- const mapMarks=[yardStop,...districts].filter(d=>!asmrStops.includes(d)||d===asmrStops[0]).map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
+ const mapDistricts=districts.filter(d=>!asmrStops.includes(d)||d===asmrStops[0]);
+ const mapMarks=[yardStop,...mapDistricts].map(d=>'<g><circle cx="'+(200+d.x*.39)+'" cy="'+(158+d.z*.39)+'" r="6"/><text x="'+(200+d.x*.39)+'" y="'+(143+d.z*.39)+'">'+d.name+'</text></g>').join('');
  $('worldSvg').innerHTML='<image href="./winter-map.svg" width="400" height="303"/>'+ways.map(w=>'<path d="'+mapPath(w)+'"/>').join('')+mapMarks+'<g id="mapFriendLayer"></g><circle id="worldDot" cx="188" cy="162" r="4"/>';
  const walkLine=document.createElementNS('http://www.w3.org/2000/svg','line');
  const strollButton=document.createElement('button');
@@ -7164,7 +7165,7 @@ const villageWorld=(()=>{
  const places=$('worldPlaces');
  function listPlaces(cabins=false){
   places.dataset.view=cabins?'cabins':'districts';
-  const items=cabins?doorways:[yardStop,campStop,...districts,...STOPS.map((s,i)=>({...s,icon:'🚠',note:STOPS[1-i].short+'행 · 30초'}))];
+  const items=cabins?doorways:[yardStop,campStop,...mapDistricts,...STOPS.map((s,i)=>({...s,icon:'🚠',note:STOPS[1-i].short+'행 · 30초'}))];
   places.innerHTML=items.map(d=>'<button class="sel" data-district="'+d.id+'"><strong>'+(d.door?d.id+' · ':d.icon+' ')+d.name+'</strong><small>'+d.note+'</small></button>').join('')+
    '<button class="sel" id="placeSwitch">'+(cabins?'<strong>↩ 마을 명소</strong><small>전체 지도 보기</small>':'<strong>🏡 오두막 5곳</strong><small>테마별 입구로 이동</small>')+'</button>';
  }
