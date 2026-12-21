@@ -52,7 +52,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
  function startPreview(){
   if(!allowed())return false;
   preview=true;epoch=null;
-  if(button)button.textContent='폭죽 관람 종료';
+  if(button)button.textContent='초대형 폭죽 · 관람 종료';
   return true;
  }
  function previewFrame(open){
@@ -65,16 +65,16 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
    button=document.createElement('button');
    button.type='button';
    button.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#101d38e6;color:white;border:1px solid #ffdf94;border-radius:24px;padding:10px 16px;font:bold 14px system-ui;white-space:nowrap;pointer-events:auto';
-   button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 미리보기';
+   button.textContent=preview?'초대형 폭죽 · 관람 종료':'🎆 폭죽 미리보기';
    button.onclick=()=>{if(allowed()){if(preview)stopPreview();else startPreview();}};
    document.body.appendChild(button);
   }
-  if(button){button.style.display=open?'block':'none';button.style.top=preview?'67%':'calc(env(safe-area-inset-top,0px) + 70px)';}
+  if(button){button.style.display=open?'block':'none';button.style.top=preview?'82%':'calc(env(safe-area-inset-top,0px) + 70px)';}
   if(!open||!preview){epoch=null;return false;}
   const now=performance.now();
   if(epoch===null)epoch=now;
   camera.position.set(0,24,125);
-  camera.lookAt(0,54,0);
+  camera.lookAt(0,73,0);
   camera.updateMatrixWorld();
   codex.draw(codexLoopPhase((now-epoch)/1000),motion(),true);
   return true;
@@ -139,12 +139,12 @@ function createCodexOpening(T,scene,camera,anchor,lowPower){
  function draw(time,reduced,framed=false){
   if(!(time>=0))return hide();
   preload();if(!mesh)return;
-  // Match the 480-unit test stage across the narrow side of portrait screens.
-  let scale=1.4;
+  // Let the outer ring extend past the sides on portrait displays.
+  let scale=2.15;
   if(framed){
    const depth=-mesh.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
    const height=2*depth/camera.projectionMatrix.elements[5];
-   scale=height*Math.min(camera.aspect,0.58)*(560/480)/118;
+   scale=height*Math.min(camera.aspect*1.62,0.90)*(560/480)/118;
   }
   mesh.scale.setScalar(scale);mesh.quaternion.copy(camera.quaternion);mesh.visible=true;
   mesh.material.opacity=reduced?.48:1;
@@ -177,14 +177,14 @@ if(a>life)continue
 let k=(1-a/life)**.64*(.83+.17*Math.sin(a*14+i)),steps=willow?16:9
 c.beginPath()
 for(let j=0;j<=steps;j++){let u=Math.max(0,a-j*(willow?.054:.029)),s=1-Math.exp(-u*1.92),xx=x+dx*s,yy=y+dy*s+(willow?14:8)*u*u
-if(!j){c.moveTo(xx,yy);c.globalAlpha=k;c.fillStyle=cl;c.fillRect(xx-1.5,yy-1.5,3,3);if(i%3===0)glow(xx,yy,6,cl,.62*k)}
+if(!j){c.moveTo(xx,yy);c.globalAlpha=k;c.fillStyle=cl;c.fillRect(xx-2.2,yy-2.2,4.4,4.4);if(i%3===0)glow(xx,yy,9,cl,.8*k)}
 else c.lineTo(xx,yy)}
-c.globalAlpha=k*.84;c.lineWidth=1.1;c.strokeStyle=cl;c.stroke()
+c.globalAlpha=k*.84;c.lineWidth=1.8;c.strokeStyle=cl;c.stroke()
 }c.globalAlpha=1}
-shell(1,240,236,210,6,350);shell(1.55,240,236,92,0)
+shell(1,240,236,210,6,460);shell(1.55,240,236,126,0)
 for(let i=0;i<5;i++)shell(3.8+i*.32,68+i*86,313-87*Math.sin(i*.79),88,i,110)
 shell(7,230,183,196,1,260,true)
 for(let i=0;i<6;i++)shell(9.3+i*.17,240+145*Math.cos(i*pi/6),246+112*Math.sin(i*pi/6),61,i,64)
 for(let i=0;i<9;i++)shell(12+i*.3,83+i%3*153,330-Math.floor(i/3)*95,110,i%6,96)
-shell(14.7,240,207,213,1,290,true)
+shell(14.7,240,207,213,1,380,true)
 }
