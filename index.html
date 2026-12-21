@@ -2398,7 +2398,7 @@ winterLook.storyLane();
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
-const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=peerlive1');
+const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=devwear1221');
 const {planGift}=await import('./snow-gift.mjs?v=gift6');
 const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=watchlive1');
 const planted31=[];
@@ -8086,6 +8086,7 @@ function setDevMode(allowed,uid){
   outfit=restoreDeveloperWear(nextKey,normalOutfit);
  }else{outfit=normalOutfit;}
  devMode=allowed;devOutfitKey=nextKey;me.outfit=outfit;
+ snowYard.setDeveloperWearKey(nextKey);
  const wardrobeLabel=allowed?'개발자 옷장':'내 옷장';
  closetButton.textContent=wardrobeLabel;
  $('wlCloset').querySelector('span').textContent=wardrobeLabel;

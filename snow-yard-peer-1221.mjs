@@ -109,7 +109,36 @@ export function createYard(options){
   return active&&s&&player&&contains(player)&&onGround(player)&&ball.visible&&state.delivered>=1
    &&gap(player,s)<=4.5&&Math.hypot(ball.position.x+x-s.x,ball.position.z+z-s.z)<=2.55;
  }
- const wardrobe=createWardrobe(options,models,state,save,reset);
+ // Developer styling is a preview/equip entitlement, never an inventory grant.
+ let developerKey=null,developerWear=null;
+ const currentWear=()=>developerWear??state.wear;
+ const hasItem=id=>developerWear!==null||state.owned.includes(id);
+ function equipItem(slot,id){
+  if(!Number.isInteger(slot)||slot<0||slot>=slots.length)return false;
+  if(id!==-1&&(!Number.isInteger(id)||id<0||(id>>2)!==slot||!hasItem(id)))return false;
+  currentWear()[slot]=id;
+  if(developerKey){
+   try{localStorage.setItem(developerKey,JSON.stringify(developerWear));}catch{}
+   figure.dress(state.stage,currentWear());
+  }else save();
+  return true;
+ }
+ function setDeveloperWearKey(accountKey){
+  const next=accountKey?'sv_snow_dev_wear_v1:'+accountKey:null;
+  if(developerKey===next)return;
+  developerKey=next;developerWear=null;
+  if(next){
+   developerWear=state.wear.slice();
+   try{
+    const saved=JSON.parse(localStorage.getItem(next));
+    if(Array.isArray(saved))developerWear=slots.map((_,i)=>
+     saved[i]===-1||Number.isInteger(saved[i])&&saved[i]>=i*4&&saved[i]<i*4+4?saved[i]:developerWear[i]);
+   }catch{}
+  }
+  figure.dress(flight?.stage??state.stage,currentWear());
+  wardrobe.refresh();
+ }
+ const wardrobe=createWardrobe(options,models,state,{currentWear,hasItem,equipItem,isDeveloper:()=>developerWear!==null},reset);
  document.getElementById('snowMove').onclick=()=>{
   document.getElementById('snowWardrobe').close();relocating=true;focusGame();
  };
@@ -150,7 +179,7 @@ export function createYard(options){
    display.dress(3,state.previous);
    display.body.visible=true;
   }else if(display)display.body.visible=false;
-  figure.dress(state.stage,state.wear);
+  figure.dress(state.stage,currentWear());
   forms.forEach((o,i)=>o.visible=i>=state.stage);
   try{localStorage.setItem(key,JSON.stringify(state))}catch{}
  }
@@ -185,7 +214,7 @@ export function createYard(options){
   state.delivered=0;state.park=null;
   if(state.stage===3)state.previous=state.previousSpot=null;
   const prize=state.stage===3?reward():null;
-  save();figure.dress(stage,state.wear);
+  save();figure.dress(stage,currentWear());
   flight={from:ball.position.clone(),stage,prize,time:0};
   last=null;
  }
@@ -196,7 +225,7 @@ export function createYard(options){
   ball.position.set(from.x+(platform.position.x-from.x)*u,from.y+(models.heights[stage]-from.y)*u+12*u*(1-u),from.z+(platform.position.z-from.z)*u);
   if(u<1)return;
   flight=null;
-  figure.dress(state.stage,state.wear);
+  figure.dress(state.stage,currentWear());
   if(near){
    ring(4+stage);
    if(!reduceMotion.matches)for(let i=0;i<16;i++){
@@ -257,13 +286,13 @@ export function createYard(options){
  function presence(p){
   if(!contains(p))return 0;
   if(p.snowRoll)return Math.round(100*p.snowRoll);
-  return state.stage===3?encodeOutfit(state.wear):0;
+  return state.stage===3?encodeOutfit(currentWear()):0;
  }
  const shared=new Map();
  function snapshot(name){
   const spot=state.stage===3?state.spot:state.previousSpot;
   if(!spot)return null;
-  return {...spot,name,wear:state.stage===3?state.wear:state.previous};
+  return {...spot,name,wear:state.stage===3?[...currentWear()]:state.previous};
  }
  function sharedDisplay(rows){
   const keep=new Set();
@@ -298,7 +327,7 @@ export function createYard(options){
   const q=n=>Math.round(n*10)/10;
   const flying=!!flight, moving=ball.visible&&(rolling||!!state.park||flying);
   return {...state.spot,name,stage,flying,progress:flying?100:stage===3?100:Math.round(state.distance/lengths[stage]*100),
-   ...(stage===3?{wear:[...state.wear]}:{}),...(
+   ...(stage===3?{wear:[...currentWear()]}:{}),...(
    moving?{ball:{x:q(ball.position.x+x),y:q(ball.position.y),z:q(ball.position.z+z),r:Math.round(ball.scale.x*50)/50}}:{})};
  }
  function buildingDisplay(rows){
@@ -431,10 +460,10 @@ export function createYard(options){
   }
  }
  addEventListener('pagehide',()=>{if(rolling)save()});
- return {action,step,reward,boxGift,canGetSnow:()=>state.owned.length<12,snapshot,sharedDisplay,buildSnapshot,liveSnapshot,buildingDisplay,displayVisible:()=>root.visible,contains,presence,pushPose,get rolling(){return rolling},get stacking(){return !!flight}};
+ return {action,step,reward,boxGift,setDeveloperWearKey,canGetSnow:()=>state.owned.length<12,snapshot,sharedDisplay,buildSnapshot,liveSnapshot,buildingDisplay,displayVisible:()=>root.visible,contains,presence,pushPose,get rolling(){return rolling},get stacking(){return !!flight}};
 }
 
-function createWardrobe({T,previewRenderer,focusGame},models,state,save,reset){
+function createWardrobe({T,previewRenderer,focusGame},models,state,{currentWear,hasItem,equipItem,isDeveloper},reset){
  const $=id=>document.getElementById(id),panel=$('snowWardrobe'),canvas=$('snowFigure');
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3.6,3.6,4.7,-4.7,.1,40);
  camera.position.set(0,5.3,16);camera.lookAt(0,4.22,0);
@@ -446,7 +475,7 @@ function createWardrobe({T,previewRenderer,focusGame},models,state,save,reset){
  function preview(){
   const renderer=previewRenderer();
   if(!renderer){$('snowFitting').hidden=true;return}
-  model.dress(3,state.wear);
+  model.dress(3,currentWear());
   const ratio=renderer.getPixelRatio();
   if(renderer.domElement.width!==canvas.width||renderer.domElement.height!==canvas.height){
    renderer.setSize(Math.ceil(canvas.width/ratio),Math.ceil(canvas.height/ratio),false);
@@ -466,7 +495,8 @@ function createWardrobe({T,previewRenderer,focusGame},models,state,save,reset){
   const b=document.createElement('button');b.type='button';b.onclick=fn;parent.append(b);return b;
  }
  function select(id){
-  state.wear[slot]=id;save();show();
+  if(!equipItem(slot,id))return;
+  show();
   $('snowMessage').textContent=id<0?slots[slot]+' 해제':itemName(id)+' 착용';
  }
  const tabs=slots.map((name,i)=>{
@@ -475,19 +505,19 @@ function createWardrobe({T,previewRenderer,focusGame},models,state,save,reset){
  });
  const choices=tiers.map((_,i)=>button($('snowChoices'),()=>select(slot*4+i)));
  function show(){
-  $('snowCount').textContent='장식 '+state.owned.length+' / 12';
+  $('snowCount').textContent=isDeveloper()?'개발자 · 전체 12종':'장식 '+state.owned.length+' / 12';
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===slot)));
   choices.forEach((b,i)=>{
-   const id=slot*4+i,equipped=state.wear[slot]===id;
-   b.disabled=!state.owned.includes(id);
+   const id=slot*4+i,equipped=currentWear()[slot]===id;
+   b.disabled=!hasItem(id);
    b.style.setProperty('--tier',colors[i]);
    b.setAttribute('aria-pressed',String(equipped));
    b.innerHTML='<small>'+(equipped?'✓ 착용 · ':b.disabled?'🔒 ':'')+tiers[i]+'</small>'+names[slot][i];
   });
   $('snowOff').textContent=slots[slot]+' 빼기';
-  $('snowOff').disabled=state.wear[slot]<0;
+  $('snowOff').disabled=currentWear()[slot]<0;
   const pool=giftPool(state.owned);
-  $('snowOdds').innerHTML=pool.length?'마을 선물 10개를 모아 상자를 열면 40% 확률로 장식이 추가돼요. 완성 보상과 마찬가지로 이미 가진 장식은 나오지 않아요.<br><strong>장식이 나왔을 때</strong>　'+pool.map(({rank,chance})=>tiers[rank]+' '+Number((100*chance).toFixed(1))+'%').join(' · '):'✦ 전설 장식까지 모두 모았어요! ✦';
+  $('snowOdds').innerHTML=isDeveloper()?'개발자 모드에서는 전설 장식까지 모두 착용할 수 있어요. 일반 보유 목록은 바뀌지 않아요.':pool.length?'마을 선물 10개를 모아 상자를 열면 40% 확률로 장식이 추가돼요. 완성 보상과 마찬가지로 이미 가진 장식은 나오지 않아요.<br><strong>장식이 나왔을 때</strong>　'+pool.map(({rank,chance})=>tiers[rank]+' '+Number((100*chance).toFixed(1))+'%').join(' · '):'✦ 전설 장식까지 모두 모았어요! ✦';
   preview();
  }
  function open(prize){
@@ -502,5 +532,5 @@ function createWardrobe({T,previewRenderer,focusGame},models,state,save,reset){
  $('snowReset').onclick=()=>{panel.close();reset()};
  panel.addEventListener('keydown',e=>e.stopPropagation());
  panel.addEventListener('close',focusGame);
- return {open};
+ return {open,refresh:()=>{if(panel.open){show();$('snowMessage').textContent='장식을 골라 보세요. 눈사람을 드래그하면 돌아가요.';}}};
 }
