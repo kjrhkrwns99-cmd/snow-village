@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./install/install.css?v=santa1">
 <title>스노우 빌리지</title>
 <meta name="snow-village-build" content="snow-village-public-festival1218">
-<link rel="stylesheet" href="./village-holidays-2026.css?v=1217r1">
+<link rel="stylesheet" href="./village-holidays-2026.css?v=plaza-fireworks1">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:#0b1233;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -7855,7 +7855,7 @@ function drawSharedWalkCamera(){
 }
 
 let svPublicHoliday=null;
-void import('./village-holidays-2026.mjs?v=codex-tree1220').then(api=>{
+void import('./village-holidays-2026.mjs?v=plaza-fireworks1').then(api=>{
  const lowPower=/iPhone|iPod|iPad/.test(navigator.userAgent)||innerWidth<650||
   (navigator.deviceMemory>0&&navigator.deviceMemory<=4)||navigator.connection?.saveData===true;
  svPublicHoliday=api.createVillageHoliday(T,scene,ren,cam,groundY,()=>reduceLandingMotion.matches,{
