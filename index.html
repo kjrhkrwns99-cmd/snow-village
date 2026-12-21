@@ -3779,6 +3779,34 @@ $('onlineClose').onclick=()=>$('onlineList').style.display='none';
 for(const [id,mode] of [['tabNear','near'],['tabRequests','requests'],['tabFriends','friends']])$(id).onclick=()=>{friendMode=mode;renderOnline();};
 addEventListener('storage',e=>{if(friendIdentity&&e.key==='sv_social_v1:'+friendIdentity.id){friendLocalRead();for(const [id,m] of friendIncoming)if(friendState.friends[id]||friendState.handled[id]?.nonce===m.nonce)friendIncoming.delete(id);friendRefresh();}});
 
+const {freshPeer,peerPose,shouldRefreshPeer,positionRemote,recoverRemoteScene}=await import('./peer-visibility.mjs?v=peer-recovery1');
+const peerRefreshTimes=new Map();
+function applyPeerState(k,d,now,force=false){
+ const pose=peerPose(d);if(!pose||!freshPeer(d,now))return null;
+ let pl=players.get(k);
+ if(pl?.lastPresence>d.ts)return pl;
+ if(!pl){pl={...pose,e:-1,et:0,eT:0,sled:0,sayT:0};players.set(k,pl)}
+ setChar(pl,d.c|0,d.n||'손님');
+ positionRemote(pl,pose,force);pl.lastPresence=d.ts;
+ recoverRemoteScene(pl,scene);
+ const typingUntil=d.typingUntil,serverNow=chatServerNow();
+ pl.typingUntil=Number.isFinite(typingUntil)&&typingUntil>serverNow&&typingUntil<=serverNow+CHAT_TYPING_TTL+2500?typingUntil:0;
+ pl.fishPresence=decodePeerFishing(d,serverNow);
+ pl.mapPos=typeof d.fid==='string'&&friendKeyRx.test(d.fid)?{x:pose.x,z:pose.z,ts:d.ts,fid:d.fid,name:Array.from(String(d.n||'친구')).slice(0,8).join('')}:null;
+ if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=Date.now();if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
+ pl.sit=d.sit|0;pl.gear=d.gear|0;pl.outfit=readOutfit(d.outfitV2,d.reward);pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
+ return pl;
+}
+function refreshThrowPeer(d){
+ const k=d?.from,now=chatServerNow();
+ if(!connected||typeof k!=='string'||!/^p[a-z0-9]{7,28}$/.test(k)||!shouldRefreshPeer(players.get(k),d,now))return;
+ if((peerRefreshTimes.get(k)??0)>now-3500)return;
+ peerRefreshTimes.set(k,now);
+ if(peerRefreshTimes.size>48)peerRefreshTimes.delete(peerRefreshTimes.keys().next().value);
+ roomRef().child('players/'+k).once('value').then(s=>{
+  if(connected)applyPeerState(k,s.val(),chatServerNow(),true);
+ }).catch(()=>{});
+}
 function netStatus(t){const e=$('netStatus');if(e)e.textContent=t}
 function setSledOn(pl,on){try{if(pl.sl&&pl.slGear!==(pl.gear|0)){pl.g.remove(pl.sl);pl.sl=null}if(on&&!pl.sl){pl.slGear=pl.gear|0;pl.sl=buildGear(pl.cc|0,pl.slGear);pl.sl.position.y=0;pl.g.add(pl.sl)}else if(!on&&pl.sl){pl.g.remove(pl.sl);pl.sl=null}}catch(e){}}
 function join(){
@@ -3795,29 +3823,22 @@ function join(){
    netStatus(connected?'● 서버 연결':'◌ 재연결 중');setChatStatus();friendRefresh();
   });
   roomRef().child('players').on('value',snap=>{
-   const v=snap.val()||{},now=Date.now();let n=1;onlinePeople=[];players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k)){dropPeerFishing(p);if(p.g){clearReward(p.g);scene.remove(p.g)}players.delete(k)}});
-   Object.keys(v).forEach(k=>{
-    const d=v[k]||{};if(k===myKey)return;
-    if(!d.ts||now-d.ts>20000){if(players.has(k)){const dead=players.get(k);dropPeerFishing(dead);if(dead.g){clearReward(dead.g);scene.remove(dead.g)}players.delete(k)}return}
+   const v=snap.val()||{},now=chatServerNow();let n=1;onlinePeople=[];
+   function evict(key,peer){dropPeerFishing(peer);if(peer.g){clearReward(peer.g);scene.remove(peer.g)}players.delete(key)}
+   players.forEach((p,k)=>{if(!Object.prototype.hasOwnProperty.call(v,k))evict(k,p);});
+   for(const [k,d] of Object.entries(v)){
+    if(k===myKey||!d)continue;
+    if(!freshPeer(d,now)){const dead=players.get(k);if(dead)evict(k,dead);continue}
     n++;onlinePeople.push({n:String(d.n||'손님').slice(0,8),c:d.c|0,fid:typeof d.fid==='string'&&friendKeyRx.test(d.fid)?d.fid:null});
-    let pl=players.get(k);
-    if(!pl){pl={x:+d.x||0,z:+d.z||0,y:+d.y||0,ry:+d.ry||0,e:-1,et:0,eT:0,sled:0,sayT:0};players.set(k,pl)}
-    setChar(pl,d.c|0,d.n||'손님');
-    const typingUntil=d.typingUntil,serverNow=chatServerNow();
-    pl.typingUntil=Number.isFinite(typingUntil)&&typingUntil>serverNow&&typingUntil<=serverNow+CHAT_TYPING_TTL+2500?typingUntil:0;
-    pl.tx=+d.x||0;pl.tz=+d.z||0;pl.ty=+d.y||0;pl.try=+d.ry||0;
-    pl.fishPresence=decodePeerFishing(d,serverNow);
-    pl.mapPos=Number.isFinite(d.x)&&Number.isFinite(d.z)&&Number.isFinite(d.ts)&&typeof d.fid==='string'&&friendKeyRx.test(d.fid)?{x:d.x,z:d.z,ts:d.ts,fid:d.fid,name:Array.from(String(d.n||'친구')).slice(0,8).join('')}:null;
-    if(d.et&&d.et!==pl.et){pl.et=d.et;pl.e=d.e|0;pl.eT=now;if(pl.e===2)floater('❤️',pl.tx,6,pl.tz);if(pl.e===4)imprint(pl.tx,pl.tz,pl.try)}
-    pl.sit=d.sit|0;pl.gear=d.gear|0;pl.outfit=readOutfit(d.outfitV2,d.reward);pl.sled=d.sled|0;setSledOn(pl,!!pl.sled);
-   });
+    applyPeerState(k,d,now);
+   }
    $('pc').textContent='👥 '+Math.max(1,n)+'명';if($('onlineList').style.display==='flex')renderOnline();
   },()=>netStatus('⚠ 플레이어 읽기 실패'));
   roomRef().child('events').limitToLast(30).on('child_added',s=>{
    const d=s.val()||{};if(d.type==='chat'||seenEv[s.key])return;seenEv[s.key]=1;
    if(!d.ts||Date.now()-d.ts>6000||d.from===myKey)return;
    const pl=players.get(d.from);
-   if(d.type==='snowball'){spawnSnow(d,true)}
+   if(d.type==='snowball'){spawnSnow(d,true);refreshThrowPeer(d);}
    else if(d.type==='bell'){ring((d.n|0)||0);if(pl)floater('🎵',pl.x,6.5,pl.z)}
   });
   roomRef().child('wishes').limitToLast(60).on('value',s=>{
@@ -3843,13 +3864,14 @@ function pushEvent(type,extra){
  try{roomRef().child('events').push(Object.assign({type:type,from:myKey,name:me.n||'',ts:Date.now()},extra||{})).catch(()=>{})}catch(e){}
 }
 let lastP=0,lastS='';
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
 function sync(force){
  if(!fdb||!joined||!pvRef||!connected)return;
  const fish=encodePeerFishing();
  const now=Date.now(),s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.gear|0,outfitCode(outfit),me.ride?1:0,friendIdentity?.id||'',chatTypingUntil,fish?.h,fish?.s,fish?.t,fish?.k].join('|');
  if(!force&&s===lastSentS&&now-lastSentT<4500)return;
  lastSentS=s;lastSentT=now;
- pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:legacyReward(),outfitV2:outfitCode(outfit),sled:me.ride?1:0,ts:now,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{})}).catch(()=>{lastSentS='';netStatus('⚠ 위치 동기화 실패')});
+ pvRef.set({c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:legacyReward(),outfitV2:outfitCode(outfit),sled:me.ride?1:0,ts:firebase.database.ServerValue.TIMESTAMP,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{})}).catch(()=>{lastSentS='';netStatus('⚠ 위치 동기화 실패')});
 }
 // UI
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
@@ -6972,7 +6994,7 @@ const villageWorld=(()=>{
   return null;
  }
  function drawFriendMap(){
-  const online=new Map(),now=Date.now();
+  const online=new Map(),now=chatServerNow();
   if(connected)for(const p of players.values()){
    const d=p.mapPos;
    if(!d||d.fid===friendIdentity?.id||!Object.prototype.hasOwnProperty.call(friendState.friends,d.fid)||now-d.ts>20000||now+300000<d.ts)continue;
@@ -7770,7 +7792,7 @@ if(co&&!players.has(co.id)){
  gondola.seatPartner(relay);anim(relay,t,Date.now(),true);relay.g.userData.nickname.visible=false;
  if(relay.g.userData.rewardMeshes?.badge)relay.g.userData.rewardMeshes.badge.visible=false;
 }else if(relay)clearPassenger();
-players.forEach((p,peerKey)=>{const riding=!!co&&co.id===peerKey;
+players.forEach((p,peerKey)=>{recoverRemoteScene(p,scene);const riding=!!co&&co.id===peerKey;
  if(riding)gondola.seatPartner(p);else if(p.tx!==undefined){const k=1-Math.exp(-dt*12);p.moving=Math.hypot(p.tx-p.x,p.tz-p.z)>.15;p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;p.y+=(p.ty-p.y)*k;p.ry+=ang(p.ry,p.try)*k}anim(p,t,Date.now(),riding);
  if(riding||p.wasPartner){if(p.g.userData.nickname)p.g.userData.nickname.visible=!riding;if(p.g.userData.rewardMeshes?.badge)p.g.userData.rewardMeshes.badge.visible=!riding}
  p.wasPartner=riding;drawPeerTyping(p,t,peerTypingNow);if(p.fishPresence||p.peerFishRig)stepPeerFishing(p,t,now,peerTypingNow)});
