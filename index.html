@@ -5813,10 +5813,23 @@ try{
 try{
  outfit=readOutfit(localStorage.getItem('sv_equip_v2'),+(localStorage.getItem('sv_equip')??-1),i=>!rewardCatalog[i].dev&&owned.includes(i));
 }catch{}
-let normalOutfit=outfit;
+let normalOutfit=outfit,devOutfitKey=null;
+function developerWearKey(uid){
+ return typeof uid==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(uid)?'sv_dev_equip_v1:'+uid:null;
+}
+function restoreDeveloperWear(key,fallback){
+ try{
+  const raw=key&&localStorage.getItem(key);
+  if(typeof raw==='string'&&/^(?:-1|[0-9]{1,2})(?:,(?:-1|[0-9]{1,2})){5}$/.test(raw))return readOutfit(raw,-1);
+ }catch{}
+ return {...fallback};
+}
 function legacyReward(wear=outfit){return [wear.back,wear.head,wear.neck,wear.hand,wear.halo].find(i=>validReward(i)&&i<20)??-1;}
 function saveRewards(){
- if(devMode)return;
+ if(devMode){
+  try{if(devOutfitKey)localStorage.setItem(devOutfitKey,outfitCode(outfit));}catch{}
+  return;
+ }
  try{localStorage.setItem('sv_rewards',JSON.stringify(owned));localStorage.setItem('sv_equip_v2',outfitCode(outfit));localStorage.setItem('sv_equip',String(legacyReward()));}catch{}
 }
 function setReward(i,toggle){
@@ -5996,7 +6009,7 @@ $('tryLook').onclick=()=>{
  if(!devMode)return;
  const looks=[[4,1,20,5,7,3],[18,13,20,19,7,15],[10,1,20,9,7,11],[14,13,20,8,-1,15],[16,13,-1,17,7,3]];
  outfit=readOutfit(looks[lookIndex++%looks.length].join(','),-1);
- sync(true);rewardUI();
+ saveRewards();sync(true);rewardUI();
 };
 mirror.onpointerdown=e=>{
  mirror.setPointerCapture(e.pointerId);mirrorDrag={id:e.pointerId,x:e.clientX};
@@ -7908,11 +7921,14 @@ const devButton=$('devLogin');
 const devVisitsButton=document.createElement('button');devVisitsButton.type='button';devVisitsButton.hidden=true;devVisitsButton.style.display='none';
 devVisitsButton.textContent='📊 입장 통계';devVisitsButton.onclick=()=>window.open('https://snow-village-entry-stats.dancingplume128.chatgpt.site/','_blank','noopener,noreferrer');
 devButton.after(devVisitsButton);
-function setDevMode(allowed){
- if(allowed===devMode)return;
- if(allowed){normalOutfit=outfit;outfit={...outfit};}
- else{outfit=normalOutfit;me.outfit=outfit}
- devMode=allowed;
+function setDevMode(allowed,uid){
+ const nextKey=allowed?developerWearKey(uid):null;
+ if(allowed===devMode&&nextKey===devOutfitKey)return;
+ if(allowed){
+  if(!devMode)normalOutfit=outfit;
+  outfit=restoreDeveloperWear(nextKey,normalOutfit);
+ }else{outfit=normalOutfit;}
+ devMode=allowed;devOutfitKey=nextKey;me.outfit=outfit;
  const wardrobeLabel=allowed?'개발자 옷장':'내 옷장';
  closetButton.textContent=wardrobeLabel;
  $('wlCloset').querySelector('span').textContent=wardrobeLabel;
@@ -7923,7 +7939,7 @@ function setDevMode(allowed){
  devButton.textContent=allowed?'👑 개발자 모드':'🔐 개발자 로그인';
  devVisitsButton.hidden=!allowed;devVisitsButton.style.display=allowed?'':'none';
  signOutButton.hidden=!allowed;
- if(!allowed)sync(true);
+ sync(true);
  if($('rewards').style.display==='flex')rewardUI();
 }
 async function checkDevAccount(user){
@@ -7933,7 +7949,7 @@ async function checkDevAccount(user){
   allowed=await isVerifiedDeveloper(user);
  }catch(e){}
  if(devAuth.currentUser!==user)return false;
- setDevMode(allowed);
+ setDevMode(allowed,allowed?user.uid:null);
  return allowed;
 }
 try{
