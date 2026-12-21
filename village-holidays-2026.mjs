@@ -41,6 +41,28 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
  const newYearFall=createFestiveFall(T,scene,renderer,camera,{lowPower:options.lowPower});
  const codex=createCodexOpening(T,scene,camera,TREE_FIREWORK_SKY,options.lowPower);
  const {notice,christmasLine,newYearLine,panel,label,number,hint}=options;
+ const previewLink=typeof location!=='undefined'&&new URLSearchParams(location.search).get('fireworks')==='show';
+ let preview=previewLink,button,epoch=null;
+ function previewFrame(open){
+  if(!previewLink)return false;
+  if(!button&&open){
+   button=document.createElement('button');
+   button.type='button';
+   button.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:2147483646;background:#101d38e6;color:white;border:1px solid #ffdf94;border-radius:24px;padding:10px 16px;font:bold 14px system-ui;white-space:nowrap;pointer-events:auto';
+   button.textContent='폭죽 관람 종료';
+   button.onclick=()=>{preview=!preview;epoch=null;button.textContent=preview?'폭죽 관람 종료':'🎆 폭죽 다시 보기';};
+   document.body.appendChild(button);
+  }
+  if(button)button.style.display=open?'block':'none';
+  if(!open||!preview){epoch=null;return false;}
+  const now=performance.now();
+  if(epoch===null)epoch=now;
+  camera.position.set(0,24,125);
+  camera.lookAt(0,62,0);
+  camera.updateMatrixWorld();
+  codex.draw(codexLoopPhase((now-epoch)/1000),motion(),Math.min(1,camera.aspect*1.46));
+  return true;
+ }
  let last='',lastNotice;
  function updateDOM(view){
   // Hide the notice once the event has ended, including for a tab kept open.
@@ -67,6 +89,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
   if(view.festival&&!view.christmas&&!view.newYear)seasonal.draw(view.festival.seconds,reduced);else seasonal.hide();
   const dailyLead=view.festival && view.festival.seconds>=DAILY_START_OFFSET/1000-20 && view.festival.seconds<DAILY_START_OFFSET/1000+DAILY_SHOW_SECONDS;
   if(dailyLead||Math.abs(wall-NEW_YEAR_START)<20000||view.newYear)codex.preload();
+  if(previewFrame(started&&outdoors&&visible)){newYearFall.hide();return;}
   if(view.newYear){
    newYearFall.draw(view.newYear.seconds,reduced);
    codex.draw(codexLoopPhase(view.newYear.seconds),reduced);
@@ -97,10 +120,10 @@ function createCodexOpening(T,scene,camera,anchor,lowPower){
   light=new T.PointLight(0xff9955,0,50);light.position.set(0,19,0);scene.add(light);
  }
  function hide(){if(mesh){mesh.visible=false;light.intensity=0;previous=-1;}}
- function draw(time,reduced){
+ function draw(time,reduced,scale=1){
   if(!(time>=0))return hide();
   preload();if(!mesh)return;
-  mesh.quaternion.copy(camera.quaternion);mesh.visible=true;
+  mesh.scale.setScalar(scale);mesh.quaternion.copy(camera.quaternion);mesh.visible=true;
   mesh.material.opacity=reduced?.48:1;
   const tick=Math.floor(time*(lowPower?20:30));
   if(tick===previous)return;
