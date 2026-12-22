@@ -127,6 +127,8 @@ input::placeholder{color:rgba(255,255,255,.55)}
 #svPhotoTools #svPhotoShoot:not(:disabled),#photo #svPhotoSave:not([hidden]){border-image-source:var(--pb-gold);color:#2f302e}
 #svPhotoTools button:disabled{opacity:.62;cursor:default}
 #svPhotoTools :focus-visible,#photo .photoRow :focus-visible{outline:2px solid #ffecbe;outline-offset:1px}
+#svPhotoTools #svPhotoPair[aria-pressed=true]{outline:2px solid #9fecff}
+#svPhotoGuide[data-pair=true]::after{content:'';position:absolute;inset:18% 16%;background:linear-gradient(90deg,transparent 32%,#c5f4fe90 32%,#c5f4fe90 32.4%,transparent 32.4%,transparent 67.6%,#c5f4fe90 67.6%,#c5f4fe90 68%,transparent 68%);pointer-events:none}
 #photo #svPhotoSave[hidden]{display:none}
 #photo>.g{width:min(92vw,460px);padding:8px 9px;max-height:94dvh;touch-action:pan-y;overscroll-behavior:contain;overflow:auto}
 #photo .pbTitle{margin:1px 0 9px}
@@ -731,7 +733,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <div class="photoRow" role="group" aria-label="엽서 액자">
   <button type="button" data-postcard-frame="snow" aria-pressed="true">눈꽃</button><button type="button" data-postcard-frame="film" aria-pressed="false">필름</button><button type="button" data-postcard-frame="cabin" aria-pressed="false">통나무</button>
  </div><div class="photoRow pbActions">
-  <button type="button" id="svPhotoShoot">3초 촬영</button><button type="button" id="svPhotoCancel">취소</button>
+  <button type="button" id="svPhotoShoot">3초 촬영</button><button type="button" id="svPhotoPair" aria-pressed="false">둘이 찍기</button><button type="button" id="svPhotoCancel">취소</button>
  </div>
 </section>
 <dialog id="winterAlbum" aria-labelledby="albumTitle">
@@ -2295,14 +2297,32 @@ const winterLook=(()=>{
   return g;
  }
  const marks=new T.InstancedMesh(square,footM,80),dummy=new T.Object3D();marks.frustumCulled=false;marks.instanceMatrix.setUsage(T.DynamicDrawUsage);marks.count=0;scene.add(marks);
- const total=80;let at=0,side=1,lastX=null,lastZ=null;
- function stepPrints(p){
-  if(!p.moving||p.ride||p.sit||(p.jh||0)>.14||(p.gy||0)>.7||Math.hypot(p.x,p.z)>382){if(p.ride||(p.jh||0)>.14)lastX=null;return;}
-  if(lastX!==null&&Math.hypot(p.x-lastX,p.z-lastZ)<.87)return;
+ const total=80;let at=0,side=1,lastX=null,lastZ=null,lastAt=0,runSpeed=0,retire=0,live=0;
+ const when=new Float64Array(total), zero=new T.Matrix4().makeScale(0,0,0);
+ function stepPrints(p,now,allowed,dt){
+  // Only the existing batch is used, even when all 80 marks are live.
+  let changed=false;
+  while(live&&now-when[retire]>6200){marks.setMatrixAt(retire,zero);retire=(retire+1)%total;live--;changed=true;}
+  if(changed)marks.instanceMatrix.needsUpdate=true;
+  const onLake=((p.x-LAKE.x)/LAKE.rx)**2+((p.z-LAKE.z)/LAKE.rz)**2<1;
+  if(!allowed||!p.moving||(p.jh||0)>.08||(p.gy||0)>.8||onLake||asmrMod?.soundZone(p.x,p.z,'dense')==='ice'||Math.hypot(p.x,p.z)>382){
+   lastX=null;runSpeed=0;return;
+  }
+  const d=lastX===null?0:Math.hypot(p.x-lastX,p.z-lastZ);
+  if(d>7){lastX=null;runSpeed=0;return;}
+  if(lastX!==null&&d<.80+runSpeed*.038)return;
+  const v=lastX===null?0:Math.min(22,d*1000/Math.max(16,now-lastAt));
+  runSpeed=runSpeed*.36+v*.64;lastAt=now;
   lastX=p.x;lastZ=p.z;side*=-1;
-  const dir=p.ry||0;dummy.position.set(p.x+Math.cos(dir)*side*.23,.024,p.z-Math.sin(dir)*side*.23);
-  dummy.rotation.set(-PI/2,0,dir+PI);dummy.scale.set(.39,.60,1);dummy.updateMatrix();
-  marks.setMatrixAt(at,dummy.matrix);at=(at+1)%total;marks.count=Math.min(total,marks.count+1);marks.instanceMatrix.needsUpdate=true;
+  const dir=p.ry||0,px=p.x+Math.cos(dir)*side*.27,pz=p.z-Math.sin(dir)*side*.27;
+  dummy.position.set(px,(p.gy||0)+.04,pz);dummy.rotation.set(-PI/2,0,dir+PI+side*.1);
+  dummy.scale.set(.50,.72,1);dummy.updateMatrix();
+  if(live===total)retire=(retire+1)%total;else live++;
+  when[at]=now;marks.setMatrixAt(at,dummy.matrix);at=(at+1)%total;marks.count=Math.min(total,marks.count+1);marks.instanceMatrix.needsUpdate=true;
+  if(runSpeed>5&&pool.length<226){
+   const n=runSpeed>10?3:1;
+   for(let j=0;j<n;j++)puff(px,(p.gy||0)+.17,pz,-Math.sin(dir)*rnd(.7,2.4)+rnd(-.4,.4),rnd(.5,1.8),-Math.cos(dir)*rnd(.7,2.4),rnd(.24,.43),rnd(.36,.72),0xe3f1ff,0);
+  }
  }
  function pines(){
   const coords=[[-4,47,.97],[49,21,1.07],[30,-19,1.02]];
@@ -7321,6 +7341,8 @@ winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
   cabin:{base:'#b0744d',mat:'#3e261a',text:'#fff3d4',accent:'#fff0c1',line:'#74432e'}
  };
  let frame='snow',raf=0,deadline=0,objectURL='',serial=0;
+ const pair=$('svPhotoPair');pair.onclick=()=>{const on=pair.getAttribute('aria-pressed')!=='true';pair.setAttribute('aria-pressed',String(on));guide.dataset.pair=String(on);shoot.textContent=on?"5초 촬영":"3초 촬영";};
+
 
  // Each image is stored only after an explicit press. One slot per district.
  const book=$('winterAlbum'),openBook=$('albumOpen'),keep=$('albumKeep'),shelf=$('albumShelf'),zoom=$('albumView');
@@ -7482,7 +7504,7 @@ winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
  button.onclick=()=>{if(cameraInputAllowed()){serial++;view(tools.hidden);}};
  $('skyPhoto').onclick=button.onclick;
  frames.forEach(b=>b.onclick=()=>setFrame(b.dataset.postcardFrame));
- shoot.onclick=()=>{if(!tools.hidden&&!deadline&&cameraInputAllowed()){deadline=performance.now()+3000;count.hidden=false;shoot.disabled=openBook.disabled=true;frames.forEach(b=>b.disabled=true);tick();}};
+ shoot.onclick=()=>{if(!tools.hidden&&!deadline&&cameraInputAllowed()){deadline=performance.now()+(pair.getAttribute('aria-pressed')==='true'?5000:3000);count.hidden=false;shoot.disabled=openBook.disabled=true;frames.forEach(b=>b.disabled=true);tick();}};
  $('svPhotoCancel').onclick=()=>{if(deadline){resetTimer();shoot.focus();}else{serial++;view(false);}};
  $('svPhotoRetake').onclick=()=>closeResult(true);
  $('px').onclick=()=>closeResult(false);
@@ -7979,13 +8001,14 @@ if(me.jh>0){
  if(me.jh>jumpCap){me.jh=jumpCap;me.jv=Math.min(0,me.jv);}
  const landed=inside===null&&me.jv<0?spiralWish.jumpLanding(me.x,me.z,priorFeet,floor+me.jh,floor):null;
  if(landed){floor=landed.y;me.jh=0;me.rampReverse=false;}
- if(me.jh<=0){me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;for(let i=0;i<4;i++)puff(me.x+rnd(-1,1),floor+.3,me.z+rnd(-1,1),rnd(-2,2),rnd(1,2),rnd(-2,2),.5,rnd(1.2,2),0xffffff,0)}}
+ if(me.jh<=0){const impact=Math.min(15,Math.max(3,-me.jv));me.jh=0;me.jv=0;me.jumpCount=0;me.glide=0;me.glideUsed=false;
+ const powder=inside===null&&!landed&&floor<.85&&((me.x-LAKE.x)/LAKE.rx)**2+((me.z-LAKE.z)/LAKE.rz)**2>=1;const n=powder?Math.round(4+impact*.47):4;for(let i=0;i<n;i++){const a=i*2.399963;const v=powder?1.6+impact*.26:1.5;puff(me.x+Math.cos(a)*.48,floor+.18,me.z+Math.sin(a)*.48,Math.cos(a)*v,rnd(.75,2.4)+impact*.08,Math.sin(a)*v,rnd(.38,.64),rnd(.66,1.45),0xf1f8ff,0)}}}
 me.gy=floor;me.y=me.gy+(me.jh||0)}
 const clearForTrail=started&&inside===null&&!attraction&&!liftRide&&!gondola.active&&!me.iceRide&&!me.ride&&!me.sit&&!fishSession&&!treeView&&!zen&&!villageWorld.view&&$('worldMap').style.display!=='flex';
 if(started)snowYard.step(me,clearForTrail&&!ledgeFlight&&cameraInputAllowed(),dt,players);
 trail?.step(t,me,clearForTrail);
 Music.duckForASMR(!!(asmrMod&&started&&inside===null&&!gondola.active&&asmrMod.soundZone(me.x,me.z,'dense')));
-if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);if(started&&inside===null&&!attraction&&!liftRide&&!me.iceRide)winterLook.stepPrints(me);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
+if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);winterLook.stepPrints(me,now,clearForTrail&&!ledgeFlight,dt);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
 const peerTypingNow=chatServerNow();
 const co=gondola.passenger;
 if(co&&!players.has(co.id)){
