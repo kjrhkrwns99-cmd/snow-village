@@ -502,7 +502,8 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 
 #iglooHUD.ig-interior{width:auto;max-width:min(215px,56vw);padding:0;background:none;border:0;box-shadow:none}#igDecorToggle{min-height:36px}#iglooHUD.ig-expanded{width:min(204px,54vw);background:#182e45e3;border:1px solid #a1c7e6aa;padding:6px 7px;box-shadow:0 3px 10px #111b3950}#igDecor{pointer-events:auto;margin:0;padding:0;border:0}#igDecor .ig-decor-head strong{font-size:12px;color:#ffe0ad}.ig-decor-grid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px}.ig-decor-grid button{min-height:30px;padding:4px 5px;color:#fff5e3;font-weight:700;font-size:11px;line-height:1.2;border-radius:8px;border:1px solid #8cbed488;background:#365873;touch-action:manipulation;cursor:pointer}.ig-decor-grid button:active{background:#597a93}.ig-decor-grid button:focus-visible{outline:2px solid #ffdc92}
 @media(max-height:520px){#iglooHUD{top:58px;width:min(150px,36vw);padding:4px 6px}#iglooHUD.ig-setup-open,#iglooHUD.ig-expanded{width:min(202px,38vw)}#igSetupToggle{min-height:30px}.ig-decor-grid{grid-template-columns:1fr 1fr}}
-</style><style>.svLanguageBar{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px 0;color:#ffefcf;font-size:13px}.svLanguageBar button{min-height:36px;padding:5px 10px;border:1px solid #90b0d980;border-radius:9px;background:#243b59;color:#fff;cursor:pointer;font:600 13px system-ui,sans-serif}.svLanguageBar button[aria-pressed=true]{background:#f4d795;color:#233b51;border-color:#fff0bb}#vMenu .svLanguageBar{margin:5px 0}html[lang=en] #worldPlaces button,html[lang=ja] #worldPlaces button{min-height:48px;white-space:normal}html[lang=en] #worldOpen,html[lang=ja] #worldOpen{max-width:38vw;font-size:11px;overflow:hidden;text-overflow:ellipsis}</style><script src="./sv-language-1224.js?v=3"></script></head><body>
+</style><style>.svLanguageBar{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px 0;color:#ffefcf;font-size:13px}.svLanguageBar button{min-height:36px;padding:5px 10px;border:1px solid #90b0d980;border-radius:9px;background:#243b59;color:#fff;cursor:pointer;font:600 13px system-ui,sans-serif}.svLanguageBar button[aria-pressed=true]{background:#f4d795;color:#233b51;border-color:#fff0bb}#vMenu .svLanguageBar{margin:5px 0}html[lang=en] #worldPlaces button,html[lang=ja] #worldPlaces button{min-height:48px;white-space:normal}html[lang=en] #worldOpen,html[lang=ja] #worldOpen{max-width:38vw;font-size:11px;overflow:hidden;text-overflow:ellipsis}</style><script src="./sv-language-1224.js?v=3"></script><link rel="stylesheet" href="./ski-rank-1224.css">
+</head><body>
 <canvas id="cv"></canvas>
 <link rel="stylesheet" href="./walk-landmarks-1221.css?v=1">
 <div id="svWalkStatus" hidden role="status" aria-live="off"><strong></strong><span></span><i aria-hidden="true"></i></div>
@@ -3589,7 +3590,7 @@ const zoomMin=.77,zoomMax=2.65;
 let cameraMagnify=1,dragId=null,pinchBase=null;
 const cameraTouches=new Map();
 function cameraInputAllowed(){
- return started&&!$('snowWardrobe').open&&!$('svUpdateDialog').open&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
+ return started&&!$('snowWardrobe').open&&!$('svUpdateDialog').open&&!$('wishPostcard').open&&!$('winterAlbum').open&&!fishSession&&!$('giftRank').open&&!document.getElementById('skiRankDialog')?.open&&(!$('svRoast').open||useRideDrag)&&!$('svCinema').open&&!$('svSut').open&&!['intro','worldMap','chat','vMenu','onlineList','wish','rewards','gear','photo','fishModal'].some(id=>$(id).style.display==='flex');
 }
 const canCamera=(e)=>cameraInputAllowed()&&(e.pointerType==='touch'||e.button===0);
 function setCameraMagnify(ratio){
@@ -4738,7 +4739,7 @@ for(let i=0;i<6;i++){
 const sledBrakeButton=$('svBrake'),sledBrakeHint=$('svBrakeHint');
 let sledBrakePointer=null,sledBrakeKey=false;
 function clearSledBrake(){sledBrakePointer=null;sledBrakeKey=false;}
-function sledMenuBlocking(){return ['chat','intro','worldMap','wish','vMenu','gear'].some(id=>$(id).style.display==='flex')||$('giftRank').open;}
+function sledMenuBlocking(){return ['chat','intro','worldMap','wish','vMenu','gear'].some(id=>$(id).style.display==='flex')||$('giftRank').open||!!document.getElementById('skiRankDialog')?.open;}
 sledBrakeButton.addEventListener('pointerdown',e=>{
  if(!(me.ride||me.iceRide)||sledBrakePointer!==null||sledMenuBlocking())return;
  e.preventDefault();sledBrakePointer=e.pointerId;sledBrakeButton.setPointerCapture(e.pointerId);
@@ -4784,7 +4785,7 @@ function sledContact(x,z,yaw,pitch,bank,k){
  }
  return height+.063;
 }
-function rideStart(){if(me.ride||me.iceRide||liftRide||attraction||inside!==null)return;clearTreeView();setCameraMagnify(1);clearSledBrake();me.ride={v:7,t0:performance.now(),boost:0,heading:0,bank:0,camHead:0,trail:0};me.ridePitch=0;me.sit=0;me.x=SL.x;me.z=SL.top-11;me.jh=0;me.gy=SL.H;me.y=SL.H;me.ry=0;cy=PI;cp=.34;if(rideSled)rideSled.visible=true;sledHud();toast('점프는 점프 버튼·J, 브레이크는 길게·스페이스바')}
+function rideStart(){if(me.ride||me.iceRide||liftRide||attraction||inside!==null)return;clearTreeView();setCameraMagnify(1);clearSledBrake();me.ride={v:7,t0:performance.now(),boost:0,heading:0,bank:0,camHead:0,trail:0};skiRank.race.start(me.gear|0,me.n,me.ride.t0);me.ridePitch=0;me.sit=0;me.x=SL.x;me.z=SL.top-11;me.jh=0;me.gy=SL.H;me.y=SL.H;me.ry=0;cy=PI;cp=.34;if(rideSled)rideSled.visible=true;sledHud();toast('점프는 점프 버튼·J, 브레이크는 길게·스페이스바')}
 // ===== 얼음 호수: 한국 전통 썰매 (조이스틱을 끌수록 가속, 놓으면 미끄러지듯 감속) =====
 const ICE_SLED_MAX=24,ICE_SLED_ACCEL=9,ICE_SLED_FRICTION=2.2; // 최고 속도 / 가속도 / 얼음 마찰 감속
 const onLake=(x,z)=>{const ex=(x-LAKE.x)/LAKE.rx,ez=(z-LAKE.z)/LAKE.rz;return ex*ex+ez*ez<=1;};
@@ -7479,7 +7480,9 @@ const gondola=makeGondola({duo:cableDuo,clock:chatServerNow,clearGuest,T,scene,c
  blocked:()=>!cameraInputAllowed()||!$('svPhotoTools').hidden||!$('svPhotoCount').hidden
 });
 $('skyPair').onclick=()=>{const i=STOPS.findIndex(s=>s.id===near?.id);if(i>=0&&cameraInputAllowed())gondola.together(i)};
-const spots=[...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,r:7.7,l:'혼자 타기',f:()=>gondola.enter(i)})),...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7.8,door:true,l:'🏠 '+(homes?.themes[i].title||h[3])+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
+const {mountSkiRank}=await import('./ski-rank-1224.mjs?v=prod1');
+const skiRank=mountSkiRank({T,scene,SL,groundY,cvEl,cam,me,toast,chooseGear,allowed:()=>inside===null&&!me.ride&&!me.iceRide&&!liftRide&&!attraction&&!visitInside&&!igloo?.inside&&cameraInputAllowed(),enabled:true,endpoint:'https://snow-village-ski-rank-relay.dancingplume128.chatgpt.site/api/ski-rank'});
+const spots=[...(skiRank.spots||[]),...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,r:7.7,l:'혼자 타기',f:()=>gondola.enter(i)})),...villageWorld.actions,{x:52,z:44,r:15,l:'🎠 회전목마 타기',f:()=>boardAttraction('carousel')},{x:14,z:74,r:20,l:'🚂 기차 타기',f:()=>boardAttraction('train')},...houseDefs.map((h,i)=>({x:h[0]+Math.sin(h[2])*10,z:h[1]+Math.cos(h[2])*10,r:7.8,door:true,l:'🏠 '+(homes?.themes[i].title||h[3])+' 입장',f:()=>enterHouse(i)})),{x:liftBase.x,z:liftBase.z,r:11,l:'🚡 정상 리프트',f:startLift},{x:LAKE.x,z:LAKE.z,r:45,l:'🛷 얼음 썰매 타기',f:startIceRide},...FISH_HOLES.map(([hx,hz])=>({x:hx,z:hz,r:5,l:'🎣 빙어낚시',f:openFishing})),{id:'wish-tree',x:0,z:0,r:33,l:'🎄 소원 쓰기',f:()=>{
  const p=spiralWish.surface(me.x,me.z,me.gy);
  $('wishPlace').textContent=p?.deck?'별 전망대':p?.y>1.2?'나선길 · 지금 높이에 달기':'소원 광장';
  rw();wlInputState();$('wish').style.display='flex';$('wish').querySelector('.g').scrollTop=0;$('wx').focus({preventScroll:true});
@@ -8077,7 +8080,7 @@ if(!R.air&&R.v>3&&R.trail<=0){R.trail=brake>.25?.036:.06;
  for(let i=0;i<2;i++)puff(me.x+(i?1.17:-1.17)+rnd(-.22,.22),me.y+.42,me.z-2.05,rnd(-2.4,2.4),rnd(.7,brake>.25?4.4:2.1),-R.v*.22,.47,rnd(.9,2.1),0xffffff,0);
 }
 if(R.boost>0){R.boost-=dt;for(let i=0;i<4;i++)puff(me.x+rnd(-1.8,1.8),me.y+.9,me.z-2.9,rnd(-4,4),rnd(1.5,5),-R.v*.18-rnd(1,3),.8,rnd(1.5,3.2),Math.random()<.5?0xffe9a0:0xcdefff,1)}
-if(me.z>=SL.bot&&!R.air){const s=((now-R.t0)/1000).toFixed(1);me.ride=null;me.ridePitch=0;dist=STORY_SPAWN.distance;me.y=me.gy=0;me.z=Math.max(me.z,SL.bot+4);me.moving=0;if(rideSled)rideSled.visible=false;for(let i=0;i<12;i++)puff(me.x+rnd(-2.2,2.2),.5,me.z+rnd(-2.2,2.2),rnd(-3,3),rnd(1,3),rnd(-3,3),.9,rnd(2,3.4),0xffffff,0);toast('🛷 도착! 기록 '+s+'초')}}
+skiRank.race.progress(me.z,now);if(me.z>=SL.bot&&!R.air){void skiRank.race.finish(me.z,now);const s=((now-R.t0)/1000).toFixed(1);me.ride=null;me.ridePitch=0;dist=STORY_SPAWN.distance;me.y=me.gy=0;me.z=Math.max(me.z,SL.bot+4);me.moving=0;if(rideSled)rideSled.visible=false;for(let i=0;i<12;i++)puff(me.x+rnd(-2.2,2.2),.5,me.z+rnd(-2.2,2.2),rnd(-3,3),rnd(1,3),rnd(-3,3),.9,rnd(2,3.4),0xffffff,0);toast('🛷 도착! 기록 '+s+'초')}}
 else if(me.iceRide){
  const R=me.iceRide,mag=Math.hypot(ix,iz);
  if(sledBrakeActive()){R.v=Math.max(0,R.v-(23+R.v*.65)*dt);}
@@ -8184,7 +8187,7 @@ players.forEach((p,peerKey)=>{recoverRemoteScene(p,scene);const riding=!!co&&co.
 for(const e of remoteIgloos.values()){e.group.visible=Math.hypot(me.x-e.group.position.x,me.z-e.group.position.z)<85;if(!e.placing)continue;const a=e.placing,u=Math.min(1,(performance.now()-a.start)/300),obj=e.pieces[a.index];if(obj)obj.position.y=(1-u)*(1-u)*.85;if(u===1)e.placing=null;}
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt);if(started){villageWorld.step(t);clearExpiredChatBubbles();}
-near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
+if(started)skiRank.update(now);near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(s.rankBoard&&Math.abs(me.y-groundY(s.x,s.z))>8)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
 sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(visitAction){ab.style.display='block';ab.textContent=visitAction.label;}else if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 $('skyPair').hidden=!!(ab.style.display!=='block'||attraction||inside!==null||treeView||!near||!STOPS.some(s=>s.id===near.id)||!cameraInputAllowed());
 gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&inside===null&&!igloo?.inside&&!visitInside&&!gondola.active&&!ledgeFlight&&me.y<4&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물 '+got.length+'/10');if(got.length===10){openCloset()}}});

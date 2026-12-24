@@ -1,6 +1,7 @@
 (()=> {
 'use strict';
-const rows=`스노우 빌리지|Snow Village|スノービレッジ
+const rows=`🏆 설산 랭킹|🏆 Slope rankings|🏆 スロープランキング
+스노우 빌리지|Snow Village|スノービレッジ
 스노우빌리지|Snow Village|スノービレッジ
 오로라 관측|Aurora viewing|オーロラ観測
 망원경 닫기|Close telescope|望遠鏡を閉じる

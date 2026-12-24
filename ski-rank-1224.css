@@ -1,0 +1,8 @@
+.ski-rank-dialog{color:#f3f7ff;background:#142b46;border:1px solid #9fbcce;border-radius:18px;width:min(90vw,400px);max-height:min(58dvh,520px);padding:13px;box-shadow:0 12px 44px #0008;overflow:auto;font:500 15px system-ui,sans-serif}
+.ski-rank-dialog::backdrop{background:#030f2442}
+.sr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ffe0a4;font-size:18px}
+.ski-rank-dialog button{min-height:40px;border:1px solid #7295b0;border-radius:9px;color:#ecf6ff;background:#244965;padding:6px 10px;font-size:14px;cursor:pointer}
+.ski-rank-dialog button[aria-pressed=true]{color:#13263c;background:#ffdf9d;border-color:#ffe6b4}
+.sr-gears,.sr-scope{display:flex;gap:6px;margin:9px 0}.sr-gears button,.sr-scope button{flex:1}
+.sr-list{min-height:56px;max-height:27dvh;overflow:auto}.sr-row{display:grid;grid-template-columns:44px 1fr 76px;gap:5px;padding:8px 4px;border-bottom:1px solid #6a87964d;align-items:center}.sr-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sr-row span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#ffe0a4}.ski-rank-dialog small{display:block;color:#b8ccdb;margin-top:8px;font-size:12px}
+.sr-race{display:block;width:100%;margin-top:9px;background:#215954!important}
