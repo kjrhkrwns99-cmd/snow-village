@@ -857,6 +857,8 @@ YouTube에서 보기|Watch on YouTube|YouTubeで見る
 10초|10s|10秒
 6초|6s|6秒
 건배!|Cheers!|乾杯！
+흰 꽃눈과 금빛 별꽃눈이 내려요. 매시 정각과 30분에 소원 광장에서 18초간 불꽃놀이가 열려요.|White flower snow and golden stars fall. Enjoy 18 seconds of fireworks in Wish Plaza every hour and half hour.|白い花雪と金色の星雪が降ります。毎時0分と30分に願いの広場で18秒間の花火が上がります。
+별빛 불꽃놀이|Starlight fireworks|星明かりの花火
 ★|★|★`;
 const dict=new Map(rows.split('\n').map(x=>{const [k,en,ja]=x.split('|');return [k,{en,ja}]}));
 const key='sv-language-v1';let lang='ko';try{const l=localStorage.getItem(key);if(['ko','en','ja'].includes(l))lang=l}catch{}

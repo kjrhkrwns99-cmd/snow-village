@@ -10,13 +10,16 @@ export const TREE_FIREWORK_SKY=Object.freeze([0,97,-23]);
 const DAY=86_400_000;
 export const FESTIVAL_START=Date.parse('2026-12-24T00:00:00+09:00');
 export const FESTIVAL_END=Date.parse('2027-01-04T00:00:00+09:00');
-export const DAILY_START_OFFSET=20*60*60*1000;
+export const FIREWORK_INTERVAL_MS=30*60*1000;
 export function festivalPhase(wall){
  const elapsed=wall-FESTIVAL_START;
  if(!Number.isFinite(elapsed)||elapsed<0||wall>=FESTIVAL_END)return null;
  const withinDay=elapsed%DAY;
- const dailyMs=withinDay-DAILY_START_OFFSET;
- return {seconds:withinDay/1000,daily:dailyMs>=0&&dailyMs<DAILY_SHOW_SECONDS*1000?{seconds:dailyMs/1000}:null};
+ const dailyMs=withinDay%FIREWORK_INTERVAL_MS;
+ const slotStart=wall-dailyMs;
+ // Midnight New Year has its own 64-second show; never stack a regular show on it.
+ const special=slotStart===NEW_YEAR_START;
+ return {seconds:withinDay/1000,slotSeconds:dailyMs/1000,daily:!special&&dailyMs<DAILY_SHOW_SECONDS*1000?{seconds:dailyMs/1000}:null,preload:dailyMs<DAILY_SHOW_SECONDS*1000||(dailyMs>=FIREWORK_INTERVAL_MS-20000&&slotStart+FIREWORK_INTERVAL_MS<FESTIVAL_END)};
 }
 const GREETING_MS=4500;
 export function holidayStatus(wall,started,outdoors,visible){
@@ -30,7 +33,7 @@ export function holidayStatus(wall,started,outdoors,visible){
  if(started&&visible&&until>0&&until<=LEAD){
   label='새해 카운트다운';number=String(Math.ceil(until/1000));
  }else if(started&&visible&&newYear&&wall-NEW_YEAR_START<GREETING_MS){label='2027 새해 복 많이 받으세요!';}
- else if(started&&visible&&daily&&daily.seconds<4.5){label='별빛 점등식 불꽃놀이';}
+ else if(started&&visible&&daily&&daily.seconds<4.5){label='별빛 불꽃놀이';}
  const hint=!label?'':outdoors?'광장에서 시점을 위로 올려 보세요':'밖으로 나가면 불꽃을 볼 수 있어요';
  return {christmas:allow?christmas:null,newYear:allow?newYear:null,festival:allow?festival:null,daily:allow?daily:null,label,number,hint,banner:wall<FESTIVAL_END,showChristmasNotice:wall<CHRISTMAS_NOTICE_END,showNewYearNotice:wall<NEW_YEAR_END};
 }
@@ -101,7 +104,7 @@ export function createVillageHoliday(T,scene,renderer,camera,groundY,motion,opti
   const reduced=motion();
   if(view.christmas)downpour.draw(view.christmas.seconds,reduced);else downpour.hide();
   if(view.festival&&!view.christmas&&!view.newYear)seasonal.draw(view.festival.seconds,reduced);else seasonal.hide();
-  const dailyLead=view.festival && view.festival.seconds>=DAILY_START_OFFSET/1000-20 && view.festival.seconds<DAILY_START_OFFSET/1000+DAILY_SHOW_SECONDS;
+  const dailyLead=view.festival?.preload;
   if(dailyLead||Math.abs(wall-NEW_YEAR_START)<20000||view.newYear)codex.preload();
   if(previewFrame(started&&outdoors&&visible)){newYearFall.hide();return;}
   if(view.newYear){
