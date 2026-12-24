@@ -6769,10 +6769,10 @@ const snowYard=createYard({
  },
  reduceMotion:reduceLandingMotion,previewRenderer:()=>pvR,focusGame:()=>{cvEl.tabIndex=-1;cvEl.focus({preventScroll:true})}
 });
-const {mountIgloo,iglooSite,SLOTS,SAVE,villageBounds,plots,brickGeometry,decorChoices,slideIglooWall,styles,STYLE_SAVE,styleBrickGeometry,styleExtras,updateStyleExtras}=await import('./igloo-1224.mjs?v=10');
+const {mountIgloo,iglooSite,SLOTS,SAVE,villageBounds,plots,brickGeometry,decorChoices,slideIglooWall,styles,STYLE_SAVE,styleBrickGeometry,styleExtras,updateStyleExtras}=await import('./igloo-1224.mjs?v=11');
 const iglooEnabled=true;
 const iglooStorage={getItem:k=>localStorage.getItem([SAVE,STYLE_SAVE,'sv-igloo-plot-v1'].includes(k)?k+'-'+roomId:k),setItem:(k,v)=>localStorage.setItem([SAVE,STYLE_SAVE,'sv-igloo-plot-v1'].includes(k)?k+'-'+roomId:k,v)};
-igloo=mountIgloo({T,scene,me,groundY,toast,signTag,storage:iglooStorage,onCancelBuild:()=>{readyIglooPlot=null;localStorage.setItem('sv-igloo-cancel-'+roomId,'1');prodIglooRelay?.sync();},canBuild:()=>readyIglooPlot===igloo?.plotIndex,
+igloo=mountIgloo({T,scene,me,groundY,toast,signTag,storage:iglooStorage,isDeveloper:()=>devMode,onCancelBuild:()=>{readyIglooPlot=null;localStorage.setItem('sv-igloo-cancel-'+roomId,'1');prodIglooRelay?.sync();},canBuild:()=>readyIglooPlot===igloo?.plotIndex,
  onPlotChange:stock=>{readyIglooPlot=null;me.x=stock.x;me.z=stock.z+3;me.y=me.gy=me.jh=me.jv=0;cy=0;cp=.35;dist=16;for(const n of signs24)n.at=null;prodIglooRelay?.sync();},
  enabled:()=>started&&inside===null,
  allow:()=>started&&inside===null&&!attraction&&!liftRide&&!me.ride&&!me.iceRide&&!ledgeFlight&&!fishSession&&cameraInputAllowed()&&!(me.jh>.15),
@@ -8208,6 +8208,7 @@ function setDevMode(allowed,uid){
  }else{outfit=normalOutfit;}
  devMode=allowed;devOutfitKey=nextKey;me.outfit=outfit;
  snowYard.setDeveloperWearKey(nextKey);
+ igloo?.authChanged();
  const wardrobeLabel=allowed?'개발자 옷장':'내 옷장';
  closetButton.textContent=wardrobeLabel;
  $('wlCloset').querySelector('span').textContent=wardrobeLabel;

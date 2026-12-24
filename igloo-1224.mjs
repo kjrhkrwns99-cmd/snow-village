@@ -9,14 +9,14 @@ export const styles=['클래식형 · 둥근 돔','터널형 · 긴 현관','쌍
 export const PLOT_SAVE='sv-igloo-plot-v1',UNLOCK_SAVE='sv-igloo-unlocks-v1';
 export const villageBounds={minX:187,maxX:354,minZ:89,maxZ:208};
 export const plots=Object.freeze([center,...Array.from({length:35},(_,i)=>({x:198+(i%7)*24,z:100+Math.floor(i/7)*24})).filter(p=>p.x!==center.x||p.z!==center.z)]);
-export const ownedDecor=(storage,preview=false)=>{
+export const ownedDecor=(storage,preview=false,isDeveloper=()=>false)=>{
  const old=createDecorState(storage),list=new Set(Object.keys(decorChoices).map(k=>k+':0'));
  try{for(const id of JSON.parse(storage.getItem(UNLOCK_SAVE)||'[]'))list.add(id)}catch{}
  for(const [k,i] of Object.entries(old.value))list.add(k+':'+i);
  if(preview)for(const [k,v] of Object.entries(decorChoices))v.forEach((_,i)=>list.add(k+':'+i));
  const options=Object.entries(decorChoices).flatMap(([k,a])=>a.slice(1).map((v,j)=>({key:k+':'+(j+1),name:v.name,tier:decorTier[k][j+1]})));
  const persist=()=>{try{storage.setItem(UNLOCK_SAVE,JSON.stringify([...list]))}catch{}};
- return {has:(k,i)=>list.has(k+':'+i),get available(){return options.filter(v=>!list.has(v.key))},
+ return {has:(k,i)=>list.has(k+':'+i)||(isDeveloper()&&Number.isInteger(i)&&i>=0&&i<(decorChoices[k]?.length??0)),get available(){return options.filter(v=>!list.has(v.key))},
   draw(random=Math.random){const remaining=this.available;if(!remaining.length)return null;const ranks=[0,1,2,3].filter(r=>remaining.some(v=>v.tier===r)),weights=[50,30,15,5];let n=random()*ranks.reduce((a,r)=>a+weights[r],0);const tier=ranks.find(r=>(n-=weights[r])<0)??ranks.at(-1),pool=remaining.filter(v=>v.tier===tier),pick=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];list.add(pick.key);persist();return ['일반','희귀','영웅','전설'][tier]+' · '+pick.name;}}
 };
 export const decorTier={snow:[0,1,2,3],light:[0,1,2,3],rug:[0,0,1,2],furniture:[0,0,2,3]};
@@ -128,10 +128,10 @@ export function styleExtras(T,style,mat){
  return g;
 }
 export function updateStyleExtras(g,count,cutaway=false){for(const child of g.children)child.visible=!cutaway&&count>=child.userData.at;}
-export function mountIgloo({T,scene,me,toast,groundY,storage,signTag,enabled,allow,enterView,exitView,key=SAVE,initialBefore=false,preview=false,resetDesign=false,canBuild=()=>true,onPlotChange=()=>{},onCancelBuild=()=>{}}){
+export function mountIgloo({T,scene,me,toast,groundY,storage,signTag,enabled,allow,enterView,exitView,key=SAVE,initialBefore=false,preview=false,resetDesign=false,canBuild=()=>true,onPlotChange=()=>{},onCancelBuild=()=>{},isDeveloper=()=>false}){
  let plotIndex=0;try{const n=Number(storage.getItem(PLOT_SAVE));if(Number.isInteger(n)&&plots[n])plotIndex=n}catch{}
  const center={...plots[plotIndex]},supply={x:center.x-6,z:center.z+10};
- const state=createState(storage,key,center),decor=createDecorState(storage),unlocks=ownedDecor(storage,preview),group=new T.Group();
+ const state=createState(storage,key,center),decor=createDecorState(storage),unlocks=ownedDecor(storage,preview,isDeveloper),group=new T.Group();
  if(resetDesign){state.reset();try{storage.setItem(STYLE_SAVE,'0')}catch{}}
  let style=0;try{const v=Number(storage.getItem(STYLE_SAVE));if(Number.isInteger(v)&&styles[v])style=v}catch{}
  const region=new T.Group();region.name='igloo-village-plots';scene.add(region);
@@ -247,7 +247,7 @@ export function mountIgloo({T,scene,me,toast,groundY,storage,signTag,enabled,all
   hud.classList.toggle('ig-interior',inside);hud.classList.toggle('ig-expanded',inside&&decorOpen);
   decorToggle.setAttribute('aria-expanded',String(inside&&decorOpen));
  }
- decorToggle.onclick=e=>{e?.stopPropagation();if(!isInside||!state.complete||!allow())return;decorOpen=true;paintPanel();};
+ decorToggle.onclick=e=>{e?.stopPropagation();if(!isInside||!state.complete||!allow())return;decorOpen=true;applyDecor();paintPanel();};
  decorClose.onclick=e=>{e?.stopPropagation();decorOpen=false;paintPanel();decorToggle.blur?.();};
 
  for(const k of Object.keys(decorNames)){
@@ -265,7 +265,7 @@ export function mountIgloo({T,scene,me,toast,groundY,storage,signTag,enabled,all
   else if(state.pick(me)){closeSetup();toast('벽돌을 들었어요. 금빛 표시까지 이동해 주세요.');update();}
  }};
  function update(){
-  if(lastCount!==state.count){pieces.forEach((p,i)=>p.visible=i<state.count);updateStyleExtras(shellExtras,state.count,isInside);insideDecor.visible=state.complete;ownerSign.visible=state.complete;lastCount=state.count;}planGhost.visible=!state.count&&!state.carrying&&!isInside;
+  if(lastCount!==state.count){supplyGroup.visible=!state.complete;pieces.forEach((p,i)=>p.visible=i<state.count);updateStyleExtras(shellExtras,state.count,isInside);insideDecor.visible=state.complete;ownerSign.visible=state.complete;lastCount=state.count;}planGhost.visible=!state.count&&!state.carrying&&!isInside;
   const goal=state.goal||{x:center.x,z:center.z+7};
   action.x=isInside?center.x:goal.x;action.z=isInside?center.z:goal.z;action.r=isInside?5.2:state.complete?4:state.carrying?3.15:3.25;
   action.l=isInside?'🚪 이글루 밖으로':state.complete?'🏠 이글루 입장':state.carrying?'🧊 벽돌 쌓기':'🧊 벽돌 집기';
@@ -304,7 +304,7 @@ export function mountIgloo({T,scene,me,toast,groundY,storage,signTag,enabled,all
   count.textContent=state.count+' / '+SLOTS.length;bar.style.width=(state.count/SLOTS.length*100)+'%';
  }
  update();
- return {action,state,decor,group,step,clampMovement,center,supply,get plotIndex(){return plotIndex},get style(){return style},selectPlot,markOccupied,canGetDecor:()=>unlocks.available.length>0,boxGift:()=>{const p=unlocks.draw();if(p)applyDecor();return p},get inside(){return isInside},get carrying(){return state.carrying},leave(){setupOpen=false;if(isInside){isInside=false;decorOpen=false;restoreShell();paintPanel();exitView();}carry.visible=false;hud.hidden=true},camera(cam,cy){
+ return {action,state,decor,group,step,authChanged:applyDecor,clampMovement,center,supply,get plotIndex(){return plotIndex},get style(){return style},selectPlot,markOccupied,canGetDecor:()=>unlocks.available.length>0,boxGift:()=>{const p=unlocks.draw();if(p)applyDecor();return p},get inside(){return isInside},get carrying(){return state.carrying},leave(){setupOpen=false;if(isInside){isInside=false;decorOpen=false;restoreShell();paintPanel();exitView();}carry.visible=false;hud.hidden=true},camera(cam,cy){
   const aspect=Math.max(.35,cam.aspect||1),radius=Math.max(10.7,8.5/aspect),height=8.5+Math.max(0,radius-10.7)*.40;
   cutaway(cy);cam.position.set(center.x+Math.sin(cy)*radius,height,center.z+Math.cos(cy)*radius);cam.lookAt(center.x,.9,center.z);
  }};
