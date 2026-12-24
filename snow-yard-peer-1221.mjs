@@ -1,5 +1,5 @@
 import {yardArea,inYardPlacement} from './snow-display.mjs?v=field2x';
-import {snowModels} from './snow-yard-models.mjs?v=field2x';
+import {snowModels} from './snow-yard-models.mjs?v=awards1225';
 
 // Keep the map arrival, stage and gifts fixed. Expand west, away from the sled run.
 const x=-135,z=yardArea.z,fieldX=yardArea.x,radius=yardArea.radius;
@@ -35,16 +35,18 @@ export function drawGift(owned,random=Math.random){
  return row.items[Math.floor(random()*row.items.length)];
 }
 function load(){
- const state={spot:null,previousSpot:null,park:null,delivered:0,previous:null,pace:2,owned:[],wear:[-1,-1,-1],stage:0,distance:0,gifts:[null,null]};
+ const state={spot:null,previousSpot:null,park:null,delivered:0,previous:null,pace:2,owned:[],wear:[-1,-1,-1,0],stage:0,distance:0,gifts:[null,null]};
  try{
   const s=JSON.parse(localStorage.getItem(key));
   if(s&&Array.isArray(s.owned)){
    state.gifts=[0,1].map(i=>typeof s.gifts?.[i]==='string'?s.gifts[i]:null);
    state.owned=names.flat().map((_,id)=>id).filter(id=>s.owned.includes(id));
    state.wear=slots.map((_,j)=>state.owned.find(id=>id===s.wear?.[j]&&(id>>2)===j)??-1);
+   state.wear.push(Number.isInteger(s.wear?.[3])?s.wear[3]&3:0);
    if([1,2,3].includes(s.stage))state.stage=s.stage;
    if(state.stage<3&&Array.isArray(s.previous))
     state.previous=slots.map((_,j)=>state.owned.find(id=>id===s.previous[j]&&(id>>2)===j)??-1);
+   if(state.previous)state.previous.push(Number.isInteger(s.previous?.[3])?s.previous[3]&3:0);
    const safe=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&contains(p)?{x:p.x,z:p.z}:null;
    state.spot=safe(s.spot);state.previousSpot=state.previous?safe(s.previousSpot):null;
    state.park=safe(s.park);state.delivered=s.delivered===1?1:0;
@@ -58,7 +60,7 @@ function load(){
 
 // A temporary player presence value carries only the rolling radius or the three worn slots.
 function encodeOutfit(wear){
- return -1-wear.reduce((n,id)=>n*5+(id<0?0:id%4+1),0);
+ return -1-wear.slice(0,3).reduce((n,id)=>n*5+(id<0?0:id%4+1),0);
 }
 function decodeOutfit(code){
  const n=-code-1;
@@ -133,12 +135,20 @@ export function createYard(options){
     const saved=JSON.parse(localStorage.getItem(next));
     if(Array.isArray(saved))developerWear=slots.map((_,i)=>
      saved[i]===-1||Number.isInteger(saved[i])&&saved[i]>=i*4&&saved[i]<i*4+4?saved[i]:developerWear[i]);
+    developerWear[3]=Number.isInteger(saved?.[3])?saved[3]&3:state.wear[3];
    }catch{}
   }
   figure.dress(flight?.stage??state.stage,currentWear());
   wardrobe.refresh();
  }
- const wardrobe=createWardrobe(options,models,state,{currentWear,hasItem,equipItem,isDeveloper:()=>developerWear!==null},reset);
+ function toggleAward(bit){
+  if(state.stage!==3||![1,2,0].includes(bit))return false;
+  currentWear()[3]=bit===0?0:(currentWear()[3]??0)^bit;
+  if(developerKey){try{localStorage.setItem(developerKey,JSON.stringify(developerWear));}catch{}figure.dress(state.stage,currentWear());}
+  else save();
+  return true;
+ }
+ const wardrobe=createWardrobe(options,models,state,{currentWear,hasItem,equipItem,toggleAward,isDeveloper:()=>developerWear!==null},reset);
  document.getElementById('snowMove').onclick=()=>{
   document.getElementById('snowWardrobe').close();relocating=true;focusGame();
  };
@@ -292,7 +302,7 @@ export function createYard(options){
  function snapshot(name){
   const spot=state.stage===3?state.spot:state.previousSpot;
   if(!spot)return null;
-  return {...spot,name,wear:state.stage===3?[...currentWear()]:state.previous};
+  return {...spot,name,wear:(state.stage===3?currentWear():state.previous).slice(0,3)};
  }
  function sharedDisplay(rows){
   const keep=new Set();
@@ -327,7 +337,7 @@ export function createYard(options){
   const q=n=>Math.round(n*10)/10;
   const flying=!!flight, moving=ball.visible&&(rolling||!!state.park||flying);
   return {...state.spot,name,stage,flying,progress:flying?100:stage===3?100:Math.round(state.distance/lengths[stage]*100),
-   ...(stage===3?{wear:[...currentWear()]}:{}),...(
+   ...(stage===3?{wear:currentWear().slice(0,3)}:{}),...(
    moving?{ball:{x:q(ball.position.x+x),y:q(ball.position.y),z:q(ball.position.z+z),r:Math.round(ball.scale.x*50)/50}}:{})};
  }
  function buildingDisplay(rows){
@@ -463,7 +473,7 @@ export function createYard(options){
  return {action,step,reward,boxGift,setDeveloperWearKey,canGetSnow:()=>state.owned.length<12,snapshot,sharedDisplay,buildSnapshot,liveSnapshot,buildingDisplay,displayVisible:()=>root.visible,contains,presence,pushPose,get rolling(){return rolling},get stacking(){return !!flight}};
 }
 
-function createWardrobe({T,previewRenderer,focusGame},models,state,{currentWear,hasItem,equipItem,isDeveloper},reset){
+function createWardrobe({T,previewRenderer,focusGame},models,state,{currentWear,hasItem,equipItem,toggleAward,isDeveloper},reset){
  const $=id=>document.getElementById(id),panel=$('snowWardrobe'),canvas=$('snowFigure');
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-3.6,3.6,4.7,-4.7,.1,40);
  camera.position.set(0,5.3,16);camera.lookAt(0,4.22,0);
@@ -499,25 +509,32 @@ function createWardrobe({T,previewRenderer,focusGame},models,state,{currentWear,
   show();
   $('snowMessage').textContent=id<0?slots[slot]+' 해제':itemName(id)+' 착용';
  }
- const tabs=slots.map((name,i)=>{
+ const tabs=[...slots,'기념품'].map((name,i)=>{
   const b=button($('snowSlots'),()=>{slot=i;show()});
   b.textContent=name;return b;
  });
- const choices=tiers.map((_,i)=>button($('snowChoices'),()=>select(slot*4+i)));
+ const choices=tiers.map((_,i)=>button($('snowChoices'),()=>{if(slot===3){if(i<2&&toggleAward(1<<i))show();}else select(slot*4+i)}));
  function show(){
   $('snowCount').textContent=isDeveloper()?'개발자 · 전체 12종':'장식 '+state.owned.length+' / 12';
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===slot)));
   choices.forEach((b,i)=>{
+   b.hidden=slot===3&&i>=2;
+   if(slot===3){
+    b.disabled=false;b.style.setProperty('--tier','#ffcf59');
+    b.setAttribute('aria-pressed',String(!!((currentWear()[3]??0)&(1<<i))));
+    b.textContent=i===0?'📜 합격증':'🏅 수석 배지';return;
+   }
    const id=slot*4+i,equipped=currentWear()[slot]===id;
    b.disabled=!hasItem(id);
    b.style.setProperty('--tier',colors[i]);
    b.setAttribute('aria-pressed',String(equipped));
    b.innerHTML='<small>'+(equipped?'✓ 착용 · ':b.disabled?'🔒 ':'')+tiers[i]+'</small>'+names[slot][i];
   });
-  $('snowOff').textContent=slots[slot]+' 빼기';
-  $('snowOff').disabled=currentWear()[slot]<0;
+  $('snowOff').textContent=slot===3?'기념품 모두 빼기':slots[slot]+' 빼기';
+  $('snowOff').disabled=slot===3?!currentWear()[3]:currentWear()[slot]<0;
   const pool=giftPool(state.owned);
   $('snowOdds').innerHTML=isDeveloper()?'개발자 모드에서는 전설 장식까지 모두 착용할 수 있어요. 일반 보유 목록은 바뀌지 않아요.':pool.length?'마을 선물 10개를 모아 상자를 열면 40% 확률로 장식이 추가돼요. 완성 보상과 마찬가지로 이미 가진 장식은 나오지 않아요.<br><strong>장식이 나왔을 때</strong>　'+pool.map(({rank,chance})=>tiers[rank]+' '+Number((100*chance).toFixed(1))+'%').join(' · '):'✦ 전설 장식까지 모두 모았어요! ✦';
+  if(slot===3)$('snowOdds').textContent='완성 기념품 2종 · 둘 다 함께 장착할 수 있어요.';
   preview();
  }
  function open(prize){
@@ -527,7 +544,7 @@ function createWardrobe({T,previewRenderer,focusGame},models,state,{currentWear,
   $('snowMessage').textContent=prize?'🎁 '+prize:'장식을 골라 보세요. 눈사람을 드래그하면 돌아가요.';
   show();panel.showModal();tabs[slot].focus({preventScroll:true});panel.scrollTop=0;
  }
- $('snowOff').onclick=()=>select(-1);
+ $('snowOff').onclick=()=>{if(slot===3){toggleAward(0);show();}else select(-1)};
  $('snowClose').onclick=$('snowDone').onclick=()=>panel.close();
  $('snowReset').onclick=()=>{panel.close();reset()};
  panel.addEventListener('keydown',e=>e.stopPropagation());

@@ -60,3 +60,6 @@ body:has(#snowWardrobe[open]) #toast{visibility:hidden}
 body:has(#yardHint:not([hidden])) #act{min-height:46px;padding:8px 12px;font-size:14px;white-space:nowrap}
 #snowWardrobe footer button:is(#snowReset,#snowMove,#snowDone){flex:1;padding-inline:2px;min-height:46px;font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
 body:has(#yardHint:not([hidden])) #toast{top:calc(116px + env(safe-area-inset-top,0px));font-size:13px}
+
+#snowChoices button[hidden]{display:none!important}
+#snowSlots button:last-child{min-width:0}

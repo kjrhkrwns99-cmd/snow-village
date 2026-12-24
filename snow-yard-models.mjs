@@ -7,6 +7,29 @@ export function snowModels({T,add,mat,mb,signTag,gl,winterLights}){
  const coal=mat(0x26213a),pink=mb(0xff9c9f),wood=mat(0x944736),cream=mb(0xfff2c4);
  const gold=mb(0xffc549),red=mat(0xe93e48),fir=mat(0x1f736d),mint=mb(0x8bffdf);
  const blue=mat(0x2362bc),purple=mat(0x903bd7),candy=mat(0xf25798),glass=mb(0x60dcff);
+ // Original achievement accessories: reusable textures and low-poly geometry.
+ const awardLabel=(w,h,paint)=>{
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const c=canvas.getContext('2d');paint(c,w,h);
+  const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+  return new T.MeshBasicMaterial({map:tex});
+ };
+ const certArt=awardLabel(512,360,(c,w,h)=>{
+  c.fillStyle='#fff4d6';c.fillRect(0,0,w,h);c.strokeStyle='#ae7a28';c.lineWidth=9;c.strokeRect(16,16,w-32,h-32);
+  c.strokeStyle='#efcb76';c.lineWidth=3;c.strokeRect(30,30,w-60,h-60);
+  c.textAlign='center';c.fillStyle='#66422a';c.font='bold 68px sans-serif';c.fillText('합격증',256,120);
+  c.font='bold 24px sans-serif';c.fillText('축하합니다!',256,170);
+  c.strokeStyle='#c7a878';c.lineWidth=4;for(let i=0;i<3;i++){c.beginPath();c.moveTo(112,208+i*23);c.lineTo(388,208+i*23);c.stroke()}
+  c.fillStyle='#b92d3e';c.beginPath();c.arc(414,277,33,0,Math.PI*2);c.fill();
+  c.strokeStyle='#f8d7b0';c.lineWidth=3;c.beginPath();c.arc(414,277,25,0,Math.PI*2);c.stroke();c.fillStyle='#fff2ce';c.font='bold 26px sans-serif';c.fillText('祝',414,286);
+ });
+ const badgeArt=awardLabel(256,256,(c,w,h)=>{
+  const g=c.createRadialGradient(91,64,4,128,128,126);g.addColorStop(0,'#fff6c4');g.addColorStop(.75,'#ffd46b');g.addColorStop(1,'#c18027');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.strokeStyle='#a56b22';c.lineWidth=7;c.beginPath();c.arc(128,128,108,0,Math.PI*2);c.stroke();
+  c.fillStyle='#a56b22';c.textAlign='center';c.font='bold 67px sans-serif';c.fillText('수석',128,150);
+  c.font='bold 25px sans-serif';c.fillText('★',128,61);c.fillText('★',128,191);
+ });
+ const certPlane=new T.PlaneGeometry(1,1),badgePlane=new T.CircleGeometry(1,40);
  const halo=new T.TorusGeometry(.86,.205,10,32),hoop=new T.TorusGeometry(1,.035,6,40);
  const path=new T.Shape();
  for(let i=0;i<10;i++){
@@ -79,6 +102,19 @@ export function snowModels({T,add,mat,mb,signTag,gl,winterLights}){
    part(hats[3],gem,i%2?glass:red,.84*u,7.01,.84*v,.152);
   }
   part(hats[3],star,cream,0,7.77,.73,.29);
+  // Two independent decorations, so the certificate, medal and existing buttons coexist.
+  const certificate=group(face,2.35,5.23,.26);certificate.name='award-certificate';
+  certificate.rotation.z=.12;certificate.rotation.y=-.12;
+  part(certificate,cube,wood,0,-.34,0,.085,.78,.085);
+  part(certificate,cube,gold,0,.18,.018,1.72,1.20,.105);
+  part(certificate,certPlane,certArt,0,.18,.077,1.63,1.11,1);
+  const badge=group(face,-.66,4.40,1.10);badge.name='award-medal';badge.rotation.y=-.35;badge.rotation.x=-.10;
+  for(const [side,color] of [[-1,red],[1,blue]]){
+   const ribbon=part(badge,cube,color,side*.14,-.36,0,.18,.55,.075);ribbon.rotation.z=side*.20;
+  }
+  part(badge,disk,wood,0,0,.015,.445,.12,.445).rotation.x=Math.PI/2;
+  part(badge,disk,gold,0,0,.081,.418,.135,.418).rotation.x=Math.PI/2;
+  part(badge,badgePlane,badgeArt,0,0,.155,.367,.367,1);
   const sparkle=group(face);
   for(const s of [-1,1]){
    part(sparkle,star,gold,s*1.59,6.38+s*.46,.3,.2);
@@ -88,7 +124,9 @@ export function snowModels({T,add,mat,mb,signTag,gl,winterLights}){
    layers.forEach((o,i)=>o.visible=i<stage);
    face.visible=stage===3;
    [hats,scarves,buttons].forEach((row,j)=>row.forEach((g,r)=>g.visible=wear[j]===4*j+r));
-   sparkle.visible=wear.some(id=>id>=0&&id%4===3);
+   sparkle.visible=wear.slice(0,3).some(id=>id>=0&&id%4===3);
+   const awards=Number.isInteger(wear[3])?wear[3]&3:0;
+   certificate.visible=!!(awards&1);badge.visible=!!(awards&2);
   }
   return {body,layers,dress,sparkle};
  }

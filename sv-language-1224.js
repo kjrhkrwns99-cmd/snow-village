@@ -1,6 +1,11 @@
 (()=> {
 'use strict';
-const rows=`🏆 설산 랭킹|🏆 Slope rankings|🏆 スロープランキング
+const rows=`완성 기념품 2종 · 둘 다 함께 장착할 수 있어요.|Two commemorative items · Wear both together.|記念品2種・両方同時に装着できます。
+기념품 모두 빼기|Remove both souvenirs|記念品をすべて外す
+📜 합격증|📜 Certificate|📜 合格証
+🏅 수석 배지|🏅 Top honors medal|🏅 首席バッジ
+기념품|Souvenirs|記念品
+🏆 설산 랭킹|🏆 Slope rankings|🏆 スロープランキング
 스노우 빌리지|Snow Village|スノービレッジ
 스노우빌리지|Snow Village|スノービレッジ
 오로라 관측|Aurora viewing|オーロラ観測
