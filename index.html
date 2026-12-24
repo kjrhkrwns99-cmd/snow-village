@@ -502,7 +502,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 
 #iglooHUD.ig-interior{width:auto;max-width:min(215px,56vw);padding:0;background:none;border:0;box-shadow:none}#igDecorToggle{min-height:36px}#iglooHUD.ig-expanded{width:min(204px,54vw);background:#182e45e3;border:1px solid #a1c7e6aa;padding:6px 7px;box-shadow:0 3px 10px #111b3950}#igDecor{pointer-events:auto;margin:0;padding:0;border:0}#igDecor .ig-decor-head strong{font-size:12px;color:#ffe0ad}.ig-decor-grid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px}.ig-decor-grid button{min-height:30px;padding:4px 5px;color:#fff5e3;font-weight:700;font-size:11px;line-height:1.2;border-radius:8px;border:1px solid #8cbed488;background:#365873;touch-action:manipulation;cursor:pointer}.ig-decor-grid button:active{background:#597a93}.ig-decor-grid button:focus-visible{outline:2px solid #ffdc92}
 @media(max-height:520px){#iglooHUD{top:58px;width:min(150px,36vw);padding:4px 6px}#iglooHUD.ig-setup-open,#iglooHUD.ig-expanded{width:min(202px,38vw)}#igSetupToggle{min-height:30px}.ig-decor-grid{grid-template-columns:1fr 1fr}}
-</style></head><body>
+</style><style>.svLanguageBar{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px 0;color:#ffefcf;font-size:13px}.svLanguageBar button{min-height:36px;padding:5px 10px;border:1px solid #90b0d980;border-radius:9px;background:#243b59;color:#fff;cursor:pointer;font:600 13px system-ui,sans-serif}.svLanguageBar button[aria-pressed=true]{background:#f4d795;color:#233b51;border-color:#fff0bb}#vMenu .svLanguageBar{margin:5px 0}html[lang=en] #worldPlaces button,html[lang=ja] #worldPlaces button{min-height:48px;white-space:normal}html[lang=en] #worldOpen,html[lang=ja] #worldOpen{max-width:38vw;font-size:11px;overflow:hidden;text-overflow:ellipsis}</style><script src="./sv-language-1224.js?v=2"></script></head><body>
 <canvas id="cv"></canvas>
 <link rel="stylesheet" href="./walk-landmarks-1221.css?v=1">
 <div id="svWalkStatus" hidden role="status" aria-live="off"><strong></strong><span></span><i aria-hidden="true"></i></div>
@@ -536,7 +536,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <button type="button" id="giftRankOpen" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8H3q0 11 8 10m12-10h6q0 11-8 10M16 18v8" stroke="#bd761c" stroke-width="3" fill="none"/><path d="M7 4h18q0 17-9 17T7 4M9 25h14v4H9z" fill="#f7b536"/><path d="m16 6 1.9 3.5L22 10l-3 2.7 1 4-4-2-4 2 1-4-3-2.7 4-.5z" fill="#fff4c2"/></svg>선물 랭킹</button></div>
 <div class="wlGroup wlTune"><button type="button" id="bgm" title="캐럴 배경음 켜기 / 끄기">캐럴</button><span class="wlTrack"><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">오르골</option><option value="piano">포근한 피아노</option><option value="jazz">겨울 재즈</option></select></span></div>
 <button type="button" id="svZoomReset" hidden>배율 초기화</button>
-<div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button></div>
+<div class="svLanguageBar" role="group" aria-label="Language"><span>🌐 Language</span><button type="button" data-sv-language="ko">한국어</button><button type="button" data-sv-language="ja">日本語</button><button type="button" data-sv-language="en">English</button></div><div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button></div>
 <div class="wlFoot"><span id="netStatus">◌ 대기 중</span><button type="button" id="lnk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 20 8-8M11 12l5-5c9-9 16 2 11 7l-5 5M10 13l-5 5c-5 5 2 16 11 7l5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>초대 링크 복사</button></div></div>
 </div></div>
 <dialog id="giftRank" aria-labelledby="giftRankTitle">
@@ -593,7 +593,7 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
  <path fill="url(#powder)" d="M1 39Q2 20 31 17Q51 4 93 12Q123 15 139 10Q192 0 223 12Q255 18 274 12Q304 4 344 10Q382 15 415 11Q465 6 479 35Q476 45 466 36Q451 27 433 32Q408 35 387 30Q345 23 323 30Q305 35 278 31Q250 26 214 30Q170 35 146 30Q111 24 83 30Q60 34 45 31Q20 29 13 39Q5 48 1 39Z"/>
 </svg>
 <span><svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg>스노우 빌리지<svg aria-hidden="true" viewBox="0 0 32 32"><use href="./winter-symbols.svg#flake"/></svg></span><small>Snow Village</small></h2>
-<p class="lineupHint">캐릭터 선택 <span>좌우로 드래그해 돌려보세요</span></p>
+<div class="svLanguageBar" role="group" aria-label="Language"><span>🌐 Language</span><button type="button" data-sv-language="ko">한국어</button><button type="button" data-sv-language="ja">日本語</button><button type="button" data-sv-language="en">English</button></div><p class="lineupHint">캐릭터 선택 <span>좌우로 드래그해 돌려보세요</span></p>
 <div class="lineup"><canvas id="pv" aria-hidden="true"></canvas><div class="row" id="cards" data-cards="4"><button class="sel" data-c="0"><span class="pedestalName">꼬마산타(남)</span></button><button class="sel" data-c="3" type="button"><span class="pedestalName">꼬마산타(여)</span></button><button class="sel" data-c="1"><span class="pedestalName">루돌프</span></button><button class="sel" data-c="2"><span class="pedestalName">눈사람</span></button></div></div>
 <div class="portraitTools">
  <button type="button" id="wardrobeOpen" aria-haspopup="dialog">내 옷장</button>
@@ -1021,6 +1021,7 @@ function roadPlaqueOverlapsNickname(nick){
  return false;
 }
 function signPlaqueTexture(txt,o={}){
+ txt=window.SVLanguage?.t(txt)||txt;
  const W=Math.max(260,Math.min(896,Math.ceil(Array.from(txt).length*59+82))),H=104;
  const map=ctex(W,H,g=>{
   const plaque=g.createLinearGradient(0,0,0,H);
@@ -1034,13 +1035,15 @@ function signPlaqueTexture(txt,o={}){
  map.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());
  return {map,W,H};
 }
+const localizedFixedSigns=[];
 function signTag(txt,o={}){
- if(fixedSigns)return fixedMapSign(T,txt,o,signPlaqueTexture);
+ if(fixedSigns){const group=fixedMapSign(T,txt,o,signPlaqueTexture);localizedFixedSigns.push({group,o});return group;}
  const min=o.min||31,{map,W,H}=signPlaqueTexture(txt,o);
  const tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false}));
  tag.userData.signText=txt;tag.renderOrder=5;tag.scale.set(6*(W/H),6,1);
- signs24.push({tag,ratio:W/H,min,reach:o.reach||80,h:o.h||1.6,near:o.near||0,priority:o.priority||1,at:null});return tag;
+ signs24.push({tag,txt,options:o,ratio:W/H,min,reach:o.reach||80,h:o.h||1.6,near:o.near||0,priority:o.priority||1,at:null});return tag;
 }
+document.addEventListener('sv:language-change',()=>{for(const s of signs24){if(!s.txt)continue;const {map,W,H}=signPlaqueTexture(s.txt,s.options);s.tag.material.map?.dispose();s.tag.material.map=map;s.tag.material.needsUpdate=true;s.ratio=W/H;}for(const {group,o} of localizedFixedSigns){const old=new Set();for(const f of group.children){if(!f.userData.signText)continue;old.add(f.material.map);f.material.map=signPlaqueTexture(f.userData.signText,o).map;f.material.needsUpdate=true;}for(const m of old)m?.dispose();}});
 const sign24Forward=new T.Vector3(),sign24Delta=new T.Vector3(),sign24Ndc=new T.Vector3();
 function updateSignTags(){
  cam.updateMatrixWorld();
@@ -3558,7 +3561,7 @@ function jumpHud(){
  const label=mode==='sled'?'썰매 점프 (J 키)':mode==='drop'?'난간 밖으로 뛰어내리기':jumpButton.textContent;
  jumpButton.setAttribute('aria-label',left===null?label:label+' · 남은 점프 '+left+'회'+(ledgeFlight&&ledgeWings()?' · 길게 누르면 활강':''));
 }
-let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(attraction?.type==='gondola'||villageWorld.aurora?.walk||!started||fishSession||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
+let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(visitInside||visitSeat||igloo?.inside)return;if(attraction?.type==='gondola'||villageWorld.aurora?.walk||!started||fishSession||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
  if(me.ride){
   const R=me.ride;
   if(!R.air&&!sledBrakeActive())R.air={y:me.y,vy:11.6};
@@ -3800,7 +3803,7 @@ function renderOnline(){
  }
  function row(n,c,note,actions=[]){
   const li=document.createElement('li'),face=document.createElement('div'),body=document.createElement('div'),name=document.createElement('strong');
-  face.className='socialAvatar';face.textContent=actorIcon(c);name.textContent=n;
+  face.className='socialAvatar';face.textContent=actorIcon(c);name.dataset.userText='';name.textContent=n;
   const status=document.createElement('small');status.textContent=note;
   body.className='socialName';body.append(name,status);li.append(face,body,...actions);children.push(li);
  }
@@ -4868,7 +4871,7 @@ const snowballs=[],snowBallGeo=new T.SphereGeometry(.38,12,10),snowBallMat=new T
 let lastThrow=-1000,hitUntil=0;
 function snowBurst(x,y,z,hit){for(let i=0;i<22;i++)puff(x,y,z,rnd(-5,5),rnd(1,7),rnd(-5,5),rnd(.35,.85),rnd(.5,1.5),0xf4fbff,0);if(hit){floater('❄️',x,y+2,z);hitUntil=performance.now()+350;try{navigator.vibrate?.([45,25,65])}catch(e){}toast('❄️ 눈덩이에 맞았어요!')}}
 function spawnSnow(d,remote){const v=[d.x,d.y,d.z,d.vx,d.vy,d.vz];if(!v.every(Number.isFinite)||Math.hypot(d.vx,d.vy,d.vz)>55||Math.abs(d.x)>260||Math.abs(d.z)>260||d.y<0||d.y>150||snowballs.length>=48)return;const m=new T.Mesh(snowBallGeo,snowBallMat);m.position.set(d.x,d.y,d.z);scene.add(m);snowballs.push({m,v:new T.Vector3(d.vx,d.vy,d.vz),age:0,trail:0,remote})}
-function throwSnow(){const now=performance.now();if(attraction?.type==='gondola'||fishSession||$('giftRank').open||!started||me.ride||inside!==null||now-lastThrow<650||['intro','wish','photo','worldMap','chat','vMenu','onlineList'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const aim=liftRide?cy+PI:me.ry;const dir=new T.Vector3(Math.sin(aim),0,Math.cos(aim));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();me.et=me.eT;sync();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
+function throwSnow(){const now=performance.now();if(visitInside||visitSeat||igloo?.inside)return;if(attraction?.type==='gondola'||fishSession||$('giftRank').open||!started||me.ride||inside!==null||now-lastThrow<650||['intro','wish','photo','worldMap','chat','vMenu','onlineList'].some(id=>$(id).style.display==='flex'))return;lastThrow=now;me.sit=0;const aim=liftRide?cy+PI:me.ry;const dir=new T.Vector3(Math.sin(aim),0,Math.cos(aim));let target=null,best=Infinity;players.forEach(p=>{const dx=p.x-me.x,dz=p.z-me.z,dist=Math.hypot(dx,dz);if(dist>2&&dist<32&&Math.abs(p.y-me.y)<8&&(dx*dir.x+dz*dir.z)/dist>.65&&dist<best){target=p;best=dist}});const x=me.x+dir.x*1.6,y=me.y+3.1,z=me.z+dir.z*1.6;let vx=dir.x*25,vz=dir.z*25,vy=5.5;if(target){const dx=target.x-x,dz=target.z-z,flight=Math.max(.25,Math.hypot(dx,dz)/25);vx=dx/flight;vz=dz/flight;vy=(target.y+2.2-y)/flight+7*flight}const d={x,y,z,vx,vy,vz};spawnSnow(d,false);pushEvent('snowball',d);me.e=0;me.eT=Date.now();me.et=me.eT;sync();$('snowThrow').classList.add('cool');setTimeout(()=>$('snowThrow').classList.remove('cool'),650)}
 function stepSnow(dt,now){for(let i=snowballs.length-1;i>=0;i--){const b=snowballs[i],p=b.m.position;b.age+=dt;b.v.y-=14*dt;p.addScaledVector(b.v,dt);b.trail+=dt;if(b.trail>.055){b.trail=0;puff(p.x,p.y,p.z,0,.2,0,.3,.65,0xe7f7ff,0)}let hit=b.remote&&b.age>.08&&Math.hypot(p.x-me.x,p.z-me.z)<1.65&&Math.abs(p.y-me.y-2)<1.9;let other=false;if(!b.remote)players.forEach(q=>{if(Math.hypot(p.x-q.x,p.z-q.z)<1.65&&Math.abs(p.y-q.y-2)<1.9)other=true});if(hit||other||p.y<=groundY(p.x,p.z)+.25||b.age>3){snowBurst(p.x,p.y,p.z,hit);scene.remove(b.m);snowballs.splice(i,1)}}$('snowHit').style.opacity=String(Math.max(0,(hitUntil-now)/350)*.65)}
 let throwPointer=null,throwHeld=false;
 const throwBtn=$('snowThrow');throwBtn.style.touchAction='none';$('joy').style.touchAction='none';
@@ -6769,7 +6772,7 @@ const snowYard=createYard({
  },
  reduceMotion:reduceLandingMotion,previewRenderer:()=>pvR,focusGame:()=>{cvEl.tabIndex=-1;cvEl.focus({preventScroll:true})}
 });
-const {mountIgloo,iglooSite,SLOTS,SAVE,villageBounds,plots,brickGeometry,decorChoices,slideIglooWall,styles,STYLE_SAVE,styleBrickGeometry,styleExtras,updateStyleExtras}=await import('./igloo-1224.mjs?v=11');
+const {mountIgloo,iglooSite,SLOTS,SAVE,villageBounds,plots,brickGeometry,decorChoices,slideIglooWall,styles,STYLE_SAVE,styleBrickGeometry,styleExtras,updateStyleExtras}=await import('./igloo-1224.mjs?v=12');
 const iglooEnabled=true;
 const iglooStorage={getItem:k=>localStorage.getItem([SAVE,STYLE_SAVE,'sv-igloo-plot-v1'].includes(k)?k+'-'+roomId:k),setItem:(k,v)=>localStorage.setItem([SAVE,STYLE_SAVE,'sv-igloo-plot-v1'].includes(k)?k+'-'+roomId:k,v)};
 igloo=mountIgloo({T,scene,me,groundY,toast,signTag,storage:iglooStorage,isDeveloper:()=>devMode,onCancelBuild:()=>{readyIglooPlot=null;localStorage.setItem('sv-igloo-cancel-'+roomId,'1');prodIglooRelay?.sync();},canBuild:()=>readyIglooPlot===igloo?.plotIndex,
@@ -6780,15 +6783,84 @@ igloo=mountIgloo({T,scene,me,groundY,toast,signTag,storage:iglooStorage,isDevelo
  exitView:()=>{me.x=igloo.center.x;me.z=igloo.center.z+8.2;me.ry=PI;me.y=me.gy=me.jh=me.jv=0;cy=0;cp=.32;dist=14;me.sit=0;}
 });
 
-const {createIglooLive}=await import('./igloo-live-1224.mjs?v=1');
+const {createIglooLive}=await import('./igloo-live-1224.mjs?v=2');
 const remoteIgloos=new Map(),remoteIgGeo=new Map();
 const geosFor=style=>{if(!remoteIgGeo.has(style))remoteIgGeo.set(style,SLOTS.map(s=>styleBrickGeometry(T,s,style)));return remoteIgGeo.get(style);};
 const peerBricks=new Map(),peerBrickGeo=new T.BoxGeometry(1.15,.65,.9),peerBrickMat=new T.MeshLambertMaterial({color:0xe8f2ff,emissive:0x192435,emissiveIntensity:.18});
 function renderPeerBrick(id,p,t){let b=peerBricks.get(id);if(p.igCarry&&!b){b=new T.Mesh(peerBrickGeo,peerBrickMat);b.name='shared-carry-brick';scene.add(b);peerBricks.set(id,b);}if(!b)return;b.visible=!!p.igCarry;if(b.visible){b.position.set(p.x+Math.sin(p.ry),p.y+1.48+Math.sin(t*5)*.06,p.z+Math.cos(p.ry));b.rotation.y=p.ry;}}
 let iglooRelayIdentity=null,iglooLastToast=0;
+let visitRequested=null,visitRequestedSlot=null,visitRequestedAt=0,visitSeat=null,seatRecords=[],visitInside=null,visitAction=null;
+// Shared igloo visit and four authoritative seat reservations.
+const seatOffsets=[[-2,-2],[2,-2],[-2,2],[2,2]];
+const guestCss=document.createElement('style');guestCss.textContent='body.ig-guest #iglooHUD{display:none!important}';document.head.append(guestCss);
+function addVisitPads(group){const pads=new T.Group();pads.name='four-visitor-seats';group.add(pads);const mat=new T.MeshLambertMaterial({color:0xc38776}),trim=new T.MeshLambertMaterial({color:0xf6ddb2});for(const [x,z] of seatOffsets){const base=new T.Mesh(new T.CylinderGeometry(.64,.64,.16,20),trim);base.position.set(x,.15,z);pads.add(base);const cushion=new T.Mesh(new T.SphereGeometry(.6,16,10),mat);cushion.position.set(x,.26,z);cushion.scale.y=.34;pads.add(cushion);}return pads;}
+const localVisitPads=igloo?addVisitPads(igloo.group):null;
+function visitHouse(id){if(id===iglooRelayIdentity&&igloo?.state.complete)return {id,name:me.n,center:igloo.center,own:true};const e=remoteIgloos.get(id);return e?.count===53?{id,name:e.name,center:e.group.position,own:false,e}:null;}
+function restoreVisitHouse(h){if(h?.e){h.e.pieces.forEach((o,i)=>o.visible=i<h.e.count);updateStyleExtras(h.e.extra,h.e.count);h.e.sign.visible=h.e.count===53;}}
+function leaveSeat(notify=true){
+ visitRequested=null;visitRequestedSlot=null;visitRequestedAt=0;visitSeat=null;pendingCocoa=null;me.sit=0;if(notify){prodIglooRelay?.sync();sync(true);}
+}
+function leaveVisit(notify=true){
+ const h=visitInside?visitHouse(visitInside):null;leaveSeat(false);visitInside=null;document.body.classList.remove('ig-guest');
+ if(h){restoreVisitHouse(h);me.x=h.center.x;me.z=h.center.z+8.2;me.y=me.gy=groundY(me.x,me.z);me.jh=me.jv=0;cy=0;cp=.32;dist=14;}
+ if(notify){prodIglooRelay?.sync();sync(true);}
+}
+function enterFriendIgloo(h){
+ if(!h||h.own||!started||inside!==null||igloo?.carrying)return;
+ leaveVisit(false);igloo?.leave();villageWorld.clearView();clearTreeView();dropOrbit=null;visitInside=h.id;document.body.classList.add('ig-guest');
+ me.x=h.center.x;me.z=h.center.z+1.6;me.y=me.gy=groundY(me.x,me.z);me.jh=me.jv=0;me.ry=PI;cy=0;cp=.32;dist=15;skyV=0;toast('🏠 '+h.name+'의 이글루');
+ prodIglooRelay?.sync();sync(true);
+}
+function activeVisitHouse(){return visitInside?visitHouse(visitInside):igloo?.inside?visitHouse(iglooRelayIdentity):null;}
+function receiveVisit(data){seatRecords=data.seats||[];seatClockOffset=(data.serverTime||Date.now())-Date.now();if(data.actionAck===pendingCocoa?.nonce){pendingCocoa=null;if(data.actionError==='need_friend')toast('친구가 함께 앉으면 건배할 수 있어요.');}
+ if(!visitRequested)return;
+ if(data.seat?.house===visitRequested&&data.seat.slot===visitRequestedSlot&&activeVisitHouse()?.id===visitRequested){
+  if(!visitSeat){toast('🧊 함께 앉았어요');me.x=data.seat.x;me.z=data.seat.z;me.ry=data.seat.ry;me.sit=1;sync(true);}visitSeat=data.seat;
+ }else if(data.seatError){const msg=data.seatError==='full'?'이미 사용 중인 자리예요. 다른 자리를 선택하세요.':data.seatError==='distance'?'빈자리 가까이 이동해 주세요':'아직 완성되지 않은 이글루예요';leaveSeat(false);toast(msg);}
+}
+function claimSeat(h,index){if(!h||!prodIglooRelay)return;visitRequested=h.id;visitRequestedSlot=index;visitRequestedAt=Date.now();prodIglooRelay.sync();}
+function stepVisit(){if(localVisitPads)localVisitPads.visible=!!igloo?.state.complete;
+ let h=activeVisitHouse();if(visitInside&&!h){leaveVisit();h=null;}
+ if(visitRequested&&!h)leaveSeat();
+ if(visitRequested&&!visitSeat&&Date.now()-visitRequestedAt>10000){leaveSeat();toast('좌석 연결을 다시 시도해 주세요.');}
+ if(h?.e){const dx=me.x-h.center.x,dz=me.z-h.center.z,d=Math.hypot(dx,dz);if(d>4.1){me.x=h.center.x+dx/d*4.1;me.z=h.center.z+dz/d*4.1;}
+  for(let i=0;i<h.e.pieces.length;i++){const q=SLOTS[i],delta=Math.atan2(Math.sin(q.angle-cy),Math.cos(q.angle-cy));h.e.pieces[i].visible=q.row<3&&Math.abs(delta)>1.48;}updateStyleExtras(h.e.extra,h.e.count,true);h.e.sign.visible=false;
+ }
+ if(visitSeat){me.x=visitSeat.x;me.z=visitSeat.z;me.y=me.gy=groundY(me.x,me.z);me.jh=me.jv=0;me.ry=visitSeat.ry;me.sit=1;me.moving=0;}
+ visitAction=null;if(!started||inside!==null||me.ride||attraction||liftRide||igloo?.carrying)return;
+ if(h){
+  if(visitSeat){visitAction={label:'🪑 일어나기',run:()=>leaveSeat()};return;}
+  if(visitRequested){visitAction={label:'◌ 착석 중 · 취소',run:()=>leaveSeat()};return;}
+  const busy=new Set(seatRecords.filter(x=>x.house===h.id).map(x=>x.slot));
+  let nearest=-1,dmin=2.25;for(let i=0;i<4;i++){if(busy.has(i))continue;const [x,z]=seatOffsets[i],d=Math.hypot(me.x-h.center.x-x,me.z-h.center.z-z);if(d<dmin){nearest=i;dmin=d;}}
+  // Exit at the entrance. Standing players can always move around inside.
+  if(me.z-h.center.z>2.7&&Math.abs(me.x-h.center.x)<1.5){visitAction={label:'🚪 이글루 밖으로',run:()=>{if(h.own){leaveSeat();igloo.action.f();}else leaveVisit();}};return;}
+  if(nearest>=0){visitAction={label:'🪑 빈자리에 앉기 · '+busy.size+'/4',run:()=>claimSeat(h,nearest)};return;}
+  if(h.e){visitAction={label:'🚪 이글루 밖으로',run:()=>leaveVisit()};return;}
+  return;
+ }
+ let closest=null,best=4.0;for(const id of remoteIgloos.keys()){const q=visitHouse(id);if(!q)continue;const d=Math.hypot(me.x-q.center.x,me.z-q.center.z-7);if(d<best){closest=q;best=d;}}
+ if(closest)visitAction={label:'🏠 이글루 입장',run:()=>enterFriendIgloo(closest)};
+}
+function visitCamera(){const h=activeVisitHouse();if(!h)return;const aspect=Math.max(.35,cam.aspect||1),radius=Math.max(12,8.8/aspect),height=8.8+Math.max(0,radius-12)*.4;cam.position.set(h.center.x+Math.sin(cy)*radius,height,h.center.z+Math.cos(cy)*radius);cam.lookAt(h.center.x,1,h.center.z);}
+
+const cocoaHud=document.createElement('div');cocoaHud.id='iglooCocoa';cocoaHud.hidden=true;cocoaHud.style.cssText='position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 126px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;max-width:65vw';const cocoaCss=document.createElement('style');cocoaCss.textContent='#iglooCocoa[hidden]{display:none!important}#iglooCocoa button{min-height:40px;padding:7px 11px;border:1px solid #efdcb5aa;border-radius:22px;color:#fff4df;background:#3d2c27ef;font:700 13px system-ui,sans-serif;white-space:nowrap}';document.head.append(cocoaCss);
+for(const [kind,label] of [['sip','☕ 코코아'],['cheer','🥂 건배']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(!visitSeat)return;pendingCocoa={action:kind,nonce:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)};prodIglooRelay?.sync();};cocoaHud.append(b);}document.body.append(cocoaHud);
+let pendingCocoa=null,seatClockOffset=0,lastCocoaCheers=0;
+function currentVisitRequest(){return visitRequested?{house:visitRequested,slot:visitRequestedSlot,x:me.x,z:me.z,...(pendingCocoa||{})}:null;}
+const cocoaMugs=new Map(),mugCeramic=new T.MeshLambertMaterial({color:0xc28a72}),mugRim=new T.MeshLambertMaterial({color:0xffe6bc}),cocoaMat=new T.MeshLambertMaterial({color:0x583426}),steamMat=new T.MeshBasicMaterial({color:0xf6e8d7,transparent:true,opacity:.42,depthWrite:false});
+function makeMug(){const group=new T.Group();const mug=new T.Mesh(new T.CylinderGeometry(.27,.22,.40,20),mugCeramic);mug.position.y=.2;group.add(mug);const rim=new T.Mesh(new T.TorusGeometry(.247,.032,7,22),mugRim);rim.rotation.x=-PI/2;rim.position.y=.405;group.add(rim);const cocoa=new T.Mesh(new T.CircleGeometry(.23,20),cocoaMat);cocoa.rotation.x=-PI/2;cocoa.position.y=.392;group.add(cocoa);const handle=new T.Mesh(new T.TorusGeometry(.15,.055,8,16),mugCeramic);handle.position.set(.29,.23,0);group.add(handle);const steam=[];for(let i=0;i<3;i++){const o=new T.Mesh(new T.SphereGeometry(.09,8,6),steamMat.clone());group.add(o);steam.push(o);}scene.add(group);return{group,steam};}
+function stepCocoa(t){const h=activeVisitHouse();cocoaHud.hidden=!visitSeat||!h||$('worldMap').style.display==='flex'||$('vMenu').style.display==='flex';const now=Date.now()+seatClockOffset;const cheerAt=visitSeat?Math.max(0,...seatRecords.filter(r=>r.house===visitSeat.house).map(r=>r.cheer||0)):0;if(cheerAt>lastCocoaCheers&&now-cheerAt<2400){lastCocoaCheers=cheerAt;toast('🥂 건배!');}const seen=new Set();for(const row of seatRecords){if(!row.cocoa)continue;const home=visitHouse(row.house);if(!home)continue;const p=home.center;if(Math.hypot(me.x-p.x,me.z-p.z)>85)continue;const key=row.house+':'+row.slot;seen.add(key);let e=cocoaMugs.get(key);if(!e){e=makeMug();cocoaMugs.set(key,e);}const q=seatOffsets[row.slot];if(!q)continue;
+ const cheerAge=now-row.cheer,sipAge=now-row.sip,cheering=cheerAge>=0&&cheerAge<2300,sipping=sipAge>=0&&sipAge<1900,cheer=cheering?Math.sin(PI*cheerAge/2300):0,sip=sipping?Math.sin(PI*sipAge/1900):0;
+ const l=Math.hypot(...q),reach=.72+cheer*.82-sip*.19;e.group.position.set(p.x+q[0]*(1-reach/l),groundY(p.x,p.z)+.96+cheer*.67+sip*.46,p.z+q[1]*(1-reach/l));e.group.rotation.y=Math.atan2(-q[0],-q[1]);e.group.rotation.x=sip*-.32;
+ for(let i=0;i<e.steam.length;i++){const a=(t*.65+i/3)%1,o=e.steam[i];o.position.set(Math.sin(a*4+i)*.09,.44+a*.55,.04*Math.cos(a*5));o.scale.setScalar(.55+a*.55);o.material.opacity=(1-a)*.34;}
+ }
+ for(const [key,e] of cocoaMugs)if(!seen.has(key)){scene.remove(e.group);e.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(e.steam.includes(o))o.material.dispose();}});cocoaMugs.delete(key);}
+}
+
 function remoteHouseLabel(h,group){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;const c=canvas.getContext('2d');
- c.fillStyle='#5d4036';c.fillRect(3,3,1018,250);c.strokeStyle='#f3d79d';c.lineWidth=8;c.strokeRect(7,7,1010,242);c.font='bold 104px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff1dc';c.fillText(String(h.n).slice(0,8)+'의 이글루',512,128,940);
+ c.fillStyle='#5d4036';c.fillRect(3,3,1018,250);c.strokeStyle='#f3d79d';c.lineWidth=8;c.strokeRect(7,7,1010,242);c.font='bold 104px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff1dc';const original=String(h.n).slice(0,8)+'의 이글루';c.fillText(window.SVLanguage?.t(original)||original,512,128,940);
  const tex=new T.CanvasTexture(canvas),mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),obj=new T.Mesh(new T.PlaneGeometry(4.1,1.05),mat);obj.position.set(3.5,2.3,7.1);group.add(obj);return obj;
 }
 function remoteHouseUpdate(h){
@@ -6800,7 +6872,7 @@ function remoteHouseUpdate(h){
   const rug=new T.Mesh(new T.CylinderGeometry(2.6,2.6,.095,32),new T.MeshLambertMaterial({color:0xb25c4b}));rug.position.y=.09;group.add(rug);
   const light=new T.Mesh(new T.SphereGeometry(.32,12,8),new T.MeshBasicMaterial({color:0xffba62}));light.position.y=1.2;group.add(light);
   const furniture=new T.Group();for(let i=0;i<3;i++){const item=new T.Mesh(new T.BoxGeometry(2.25,.75,1.0),new T.MeshLambertMaterial({color:0xa27653})),a=(i+1)*Math.PI/2;item.position.set(-Math.sin(a)*3.5,.42,-Math.cos(a)*3.5);item.rotation.y=a;furniture.add(item)}group.add(furniture);
-  const sign=remoteHouseLabel(h,group);const extra=styleExtras(T,style,mats[1]);group.add(extra);entry={group,mats,pieces,rug,light,furniture,sign,name:h.n,count:h.count,placing:null,style,extra};remoteIgloos.set(h.id,entry);
+  const pads=addVisitPads(group);const sign=remoteHouseLabel(h,group);const extra=styleExtras(T,style,mats[1]);group.add(extra);entry={group,mats,pieces,rug,light,furniture,pads,sign,name:h.n,count:h.count,placing:null,style,extra};remoteIgloos.set(h.id,entry);
  }
  entry.group.position.set(p.x,groundY(p.x,p.z),p.z);
  if(entry.style!==style){entry.pieces.forEach((o,i)=>o.geometry=geosFor(style)[i]);entry.group.remove(entry.extra);entry.extra.traverse(o=>{if(o.isMesh)o.geometry.dispose()});entry.extra=styleExtras(T,style,entry.mats[1]);entry.group.add(entry.extra);entry.style=style;}updateStyleExtras(entry.extra,h.count);
@@ -6809,20 +6881,21 @@ function remoteHouseUpdate(h){
  const colors=decorChoices.snow[h.decor?.snow]?.colors||decorChoices.snow[0].colors;entry.mats.forEach((m,i)=>m.color.setHex(colors[i]));
  entry.rug.material.color.setHex((decorChoices.rug[h.decor?.rug]||decorChoices.rug[0]).color);entry.light.material.color.setHex((decorChoices.light[h.decor?.light]||decorChoices.light[0]).color);
  entry.furniture.children.forEach(m=>m.material.color.setHex([0xa27653,0xd6a8a1,0xb54e4d,0x9e6a2e][h.decor?.furniture]||0xa27653));
- entry.rug.visible=entry.light.visible=entry.furniture.visible=entry.sign.visible=h.count===53;
+ entry.rug.visible=entry.light.visible=entry.furniture.visible=entry.sign.visible=entry.pads.visible=h.count===53;
  if(h.n!==entry.name){entry.group.remove(entry.sign);entry.sign.material.map.dispose();entry.sign.material.dispose();entry.sign.geometry.dispose();entry.sign=remoteHouseLabel(h,entry.group);entry.sign.visible=h.count===53;entry.name=h.n;}
 }
+document.addEventListener('sv:language-change',()=>{for(const e of remoteIgloos.values()){const shown=e.sign.visible;e.group.remove(e.sign);e.sign.material.map.dispose();e.sign.material.dispose();e.sign.geometry.dispose();e.sign=remoteHouseLabel({n:e.name},e.group);e.sign.visible=shown;}});
 function startIglooRelay(){
  if(prodIglooRelay)return;
- prodIglooRelay=createIglooLive({room:roomId,active:()=>started&&inside===null&&Math.hypot(me.x-270,me.z-148)<145,
+ prodIglooRelay=createIglooLive({room:roomId,visit:currentVisitRequest,active:()=>started&&inside===null&&Math.hypot(me.x-270,me.z-148)<145,
  snapshot:()=>({name:me.n,plot:igloo.plotIndex,count:igloo.state.count,style:igloo.style,decor:igloo.decor.value,cancel:localStorage.getItem('sv-igloo-cancel-'+roomId)==='1'}),
  receive:data=>{
   iglooRelayIdentity=data.id;if(data.cancelAcknowledged)localStorage.removeItem('sv-igloo-cancel-'+roomId);const houseIds=new Set();
   for(const h of data.houses){if(h.id===iglooRelayIdentity)continue;houseIds.add(h.id);remoteHouseUpdate(h);}
   for(const [id,e] of remoteIgloos)if(!houseIds.has(id)){scene.remove(e.group);remoteIgloos.delete(id);}
   igloo.markOccupied(new Set(data.occupied.filter(x=>x.id!==iglooRelayIdentity).map(x=>x.plot)));
-  if(Number.isInteger(data.assigned)&&data.assigned!==igloo.plotIndex&&!igloo.state.count&&!igloo.state.carrying){igloo.selectPlot(data.assigned,true);}
-  readyIglooPlot=data.refused?null:data.assigned;
+  if(Number.isInteger(data.assigned)&&data.assigned!==igloo.plotIndex&&!igloo.state.count&&!igloo.state.carrying&&!visitInside&&!visitRequested){igloo.selectPlot(data.assigned,true);}
+  readyIglooPlot=data.refused?null:data.assigned;receiveVisit(data);
   if(data.refused&&Date.now()-iglooLastToast>5000){iglooLastToast=Date.now();toast('이글루 자리가 가득 찼어요. 다른 방에서 다시 시도해 주세요.');}
  },status:ok=>{if(!ok&&!igloo.state.count&&!igloo.carrying)readyIglooPlot=null;}
  });prodIglooRelay.start();
@@ -7214,7 +7287,7 @@ const villageWorld=(()=>{
  function travel(id){
   const d=id===yardStop.id?yardStop:districts.find(a=>a.id===id)||doorways.find(a=>a.id===id)||STOPS.find(a=>a.id===id)||(id===campStop.id?campStop:null);if(!d)return;
   if(!travelAllowed()){toast('탑승이나 실내 이용을 마친 뒤 이동할 수 있어요');return;}
-  igloo?.leave();clearView();clearTreeView();dropOrbit=null;me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
+  if(visitInside||visitSeat||visitRequested)leaveVisit();igloo?.leave();clearView();clearTreeView();dropOrbit=null;me.x=d.x;me.z=d.z;me.y=me.gy=0;me.jh=me.jv=0;me.sit=0;me.ry=d.yaw+PI;cy=d.yaw;cp=.51;dist=19;skyV=0;
   if(winterLights){
    if(id==='plaza'){cy=STORY_SPAWN.yaw;cp=STORY_SPAWN.pitch;dist=STORY_SPAWN.distance;}
    if(id==='grove'){cy=.63;cp=.24;dist=14;}
@@ -7411,7 +7484,7 @@ const spots=[...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,r:7.7,l:'혼자 타기'
  $('wishPlace').textContent=p?.deck?'별 전망대':p?.y>1.2?'나선길 · 지금 높이에 달기':'소원 광장';
  rw();wlInputState();$('wish').style.display='flex';$('wish').querySelector('.g').scrollTop=0;$('wx').focus({preventScroll:true});
  }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:campX,z:campZ,r:12,l:'🔥 모닥불 앉기',f:takeCampSeat}];
-let near=null;$('act').onclick=()=>{if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){if(sledBrakeActive())return;me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(near)near.f()};
+let near=null;$('act').onclick=()=>{if(visitAction){visitAction.run();return;}if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){if(sledBrakeActive())return;me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(near)near.f()};
 winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
 
 // 눈꽃 사진관: 현재 화면의 3D 장면만 캡처하며 서버에 전송하지 않는다.
@@ -7810,6 +7883,7 @@ function anim(pl,t,now,cabin=false){if(pl===me)pl.outfit=outfit;showReward(pl,t)
  }else if(walk)b.position.y=story?.stepHeight?.(stride)??Math.abs(stride)*.135;
 b.rotation.x=0;if(pl.ride||pl.sled){b.rotation.x=-(pl.ridePitch||0)-.12;if((pl.gear|0)===2)b.rotation.y=-.74;}else if(pl.e===4&&el<3200){b.rotation.x=-PI/2;b.position.y=.7;arm.rotation.z=Math.sin(t*8)*.5}else if(el<1800&&pl.e>=0){if(pl.e===0)arm.rotation.z=(g.userData.outfit.kind===2?-.61:-1.37)+Math.sin(t*13)*.34;else if(pl.e===1&&el<800)jy=Math.sin(el/800*PI)*3.5;else if(pl.e===3&&!reduceLandingMotion.matches)b.rotation.z=Math.sin(t*14)*.078}
 seatPose(g,cabin);
+if(pl.sit&&story&&seatRecords.length){const r=seatRecords.find(row=>{if(!row.cocoa)return false;const h=visitHouse(row.house),q=seatOffsets[row.slot];return h&&q&&Math.hypot(pl.x-h.center.x-q[0],pl.z-h.center.z-q[1])<.85;});if(r){const n=Date.now()+seatClockOffset,cheer=n-r.cheer,sip=n-r.sip,raise=(cheer>=0&&cheer<2300?Math.sin(PI*cheer/2300):0)+(sip>=0&&sip<1900?Math.sin(PI*sip/1900):0);story.arms?.forEach((o,i)=>{o.rotation.x=-.5-raise*.85;o.rotation.z=i===0?-.18:.18;});}}
 if(!cabin&&pl.snowRoll&&!pl.jh)snowYard.pushPose(pl,stride);
 if(cabin)jy=0;g.position.set(pl.x,(pl.y||0)+jy,pl.z);g.rotation.order='YXZ';g.rotation.y=pl.ry;g.rotation.x=pl.ride?(pl.ridePitch||0):pl.sled&&pl!==me?sledPitchAt(pl.z,pl.ry):0;g.rotation.z=pl.ride?(pl.ride.bank||0):pl.sled&&pl!==me?sledBankAt(pl.z,pl.ry):0;if(pl.sayT&&now>pl.sayT){g.userData.bu.clear();pl.sayT=0}}
 // Only scenery may react to occlusion; this hook never changes the camera.
@@ -8034,7 +8108,7 @@ else{
 const previousX=me.x,previousZ=me.z,previousFeet=me.y;
 let spiralStep=null;
 if(il>.08){
- clearTreeView();me.sit=0;
+ if(visitSeat||visitRequested)leaveSeat();clearTreeView();me.sit=0;
  const g0=me.gy||0,spd=(snowYard.rolling?rollSpeed:igloo?.carrying&&Math.hypot(me.x-igloo.center.x,me.z-igloo.center.z)<32?9:15)*dt,oldX=me.x,oldZ=me.z;
  spiralStep=inside===null?spiralWish.move(oldX,oldZ,g0,ix,iz,spd,walkYaw(),me.rampReverse,skyV||!!dropOrbit):null;
  if(spiralStep){if(spiralStep.arrive){if(!skyV&&!dropOrbit)cy=spiralWish.routeYaw(oldX,oldZ,cy,me.rampReverse);me.rampReverse=false;}if(spiralStep.exit&&!skyV)me.rampReverse=(spiralStep.x-oldX)*oldZ-(spiralStep.z-oldZ)*oldX>0; if(spiralStep.groundYaw!==undefined)cy=spiralStep.groundYaw;if(spiralStep.t< -spiralWish.apron)me.rampReverse=false;me.x=spiralStep.x;me.z=spiralStep.z;}
@@ -8046,7 +8120,7 @@ if(il>.08){
   if(Math.abs(support(nx,nz,nearY)-g0)<=1.6){me.x=nx;me.z=nz}else if(Math.abs(support(nx,oldZ,nearY)-g0)<=1.6){me.x=nx}else if(Math.abs(support(oldX,nz,nearY)-g0)<=1.6){me.z=nz;}
  }
  if(inside===null&&igloo&&Math.hypot(me.x-igloo.center.x,me.z-igloo.center.z)<16)igloo.clampMovement(me,oldX,oldZ);
- if(inside===null&&!igloo?.inside){for(const e of remoteIgloos.values()){if(Math.hypot(me.x-e.group.position.x,me.z-e.group.position.z)<9)slideIglooWall(me,oldX,oldZ,e.group.position,e.count);}}
+ if(inside===null&&!igloo?.inside&&!visitInside){for(const e of remoteIgloos.values()){if(Math.hypot(me.x-e.group.position.x,me.z-e.group.position.z)<9)slideIglooWall(me,oldX,oldZ,e.group.position,e.count);}}
  const dx=me.x-oldX,dz=me.z-oldZ;
  if(Math.hypot(dx,dz)>.001){me.ry+=ang(me.ry,Math.atan2(dx,dz))*Math.min(1,dt*12);me.moving=1;}
 }
@@ -8091,10 +8165,10 @@ if(me.jh>0){
 me.gy=floor;me.y=me.gy+(me.jh||0)}
 const clearForTrail=started&&inside===null&&!attraction&&!liftRide&&!gondola.active&&!me.iceRide&&!me.ride&&!me.sit&&!fishSession&&!treeView&&!zen&&!villageWorld.view&&$('worldMap').style.display!=='flex';
 if(started)snowYard.step(me,clearForTrail&&!ledgeFlight&&cameraInputAllowed(),dt,players);
-igloo?.step(dt,t);
+igloo?.step(dt,t);stepVisit();stepCocoa(t);
 trail?.step(t,me,clearForTrail);
 Music.duckForASMR(!!(asmrMod&&started&&inside===null&&!gondola.active&&asmrMod.soundZone(me.x,me.z,'dense')));
-if((throwHeld||keys.f)&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);winterLook.stepPrints(me,now,clearForTrail&&!ledgeFlight,dt);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
+if((throwHeld||keys.f)&&!visitInside&&!visitSeat&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);winterLook.stepPrints(me,now,clearForTrail&&!ledgeFlight,dt);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
 const peerTypingNow=chatServerNow();
 const co=gondola.passenger;
 if(co&&!players.has(co.id)){
@@ -8111,9 +8185,9 @@ for(const e of remoteIgloos.values()){e.group.visible=Math.hypot(me.x-e.group.po
 renderTypingList(peerTypingNow,now);
 updateNpcs(t,dt);if(started){villageWorld.step(t);clearExpiredChatBubbles();}
 near=null;if(started&&!me.ride&&!me.iceRide&&!liftRide&&!ledgeFlight)spots.forEach(s=>{if(s.door&&me.gy>1.2)return;if(Math.hypot(me.x-s.x,me.z-s.z)<s.r&&(!near||s.r<near.r))near=s});
-sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
+sledHud();jumpHud();sutda.step();const ab=$('act'),hereOnTree=inside===null&&me.gy>1.2?spiralWish.surface(me.x,me.z,me.gy):null;if(visitAction){ab.style.display='block';ab.textContent=visitAction.label;}else if(treeView){ab.style.display='none'}else if(attraction||inside!==null){ab.style.display='block';ab.textContent=attraction?'내리기':'🚪 밖으로 나가기'}else if(me.ride){ab.style.display='block';ab.textContent=['🛷','🎿','🏂'][me.gear|0]+' 부스트!'}else if(me.iceRide){ab.style.display='block';ab.textContent='🛷 썰매에서 내리기'}else if(hereOnTree&&near?.id==='wish-tree'){ab.style.display='block';ab.textContent=hereOnTree.deck?'🌟 꼭대기에 소원 달기':'✨ 이 높이의 트리에 소원 달기'}else if(near){ab.style.display='block';ab.textContent=me.sit&&near.l.includes('모닥불')?'🔥 일어나기':villageWorld.takeSeat&&near.id==='cinema'?'🎬 자리에서 일어나기':near.l}else ab.style.display='none';
 $('skyPair').hidden=!!(ab.style.display!=='block'||attraction||inside!==null||treeView||!near||!STOPS.some(s=>s.id===near.id)||!cameraInputAllowed());
-gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&inside===null&&!igloo?.inside&&!gondola.active&&!ledgeFlight&&me.y<4&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물 '+got.length+'/10');if(got.length===10){openCloset()}}});
+gifts.forEach((g,i)=>{if(!g.visible)return;g.position.y=Math.sin(t*2+i)*.4;g.rotation.y=t;if(started&&inside===null&&!igloo?.inside&&!visitInside&&!gondola.active&&!ledgeFlight&&me.y<4&&!$('giftRank').open&&Math.hypot(me.x-g.position.x,me.z-g.position.z)<3.5){g.visible=false;got.push(i);communityGift(i);try{localStorage.setItem(gday,JSON.stringify(got))}catch(e){}gcnt();giftPickupFx.burst(me,g);ring(7);toast('🎁 선물 '+got.length+'/10');if(got.length===10){openCloset()}}});
 giftPickupFx.step(dt);winterFlakes(t,dt);
 liftCars.forEach((g,i)=>{const f=(t/38+i/4)%1;const p=liftA.clone().lerp(liftB,f);if(i%2)p.x+=3.6;liftModelAt(g,p,Math.sin(t*1.8+i)*.023)});props(t,dt);sgl.scale.setScalar((14+2.6*Math.sin(t*2.4))*(cer?1.4:1));
 fire.forEach((f,i)=>{f.scale.set(1,.8+.4*Math.sin(t*9+i*2),1);f.position.y=1.5+.2*Math.sin(t*7+i)});fl2.intensity=.49+.11*Math.sin(t*11);
@@ -8135,7 +8209,7 @@ if(gondola.active){gondola.view(cy,cp);}else if(useWalkCameraForActivity()){draw
  if(r.fireGlow)r.fireGlow.material.opacity=.59+.085*Math.sin(t*12)+.035*Math.sin(t*19);
  const v=cameraCloseup(),mix=T.MathUtils.lerp;
  cam.lookAt(mix(e-side*1.45,me.x,v),mix((innerHeight<520?1.05:1.93)+Math.min(1,me.y*.25),me.y+1.9,v),mix(me.z-4.6,me.z,v));
-}else if(igloo?.inside){igloo.camera(cam,cy);}else if(fishSession){viewFishing();}else if(campSnack.open()){campSnack.view();}else if(villageWorld.view){const v=villageWorld.view;if(v.aurora)villageWorld.showAurora(cam,v);else{cam.position.set(...v.p);cam.lookAt(...v.t)}}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
+}else if(visitInside){visitCamera();}else if(igloo?.inside){igloo.camera(cam,cy);}else if(fishSession){viewFishing();}else if(campSnack.open()){campSnack.view();}else if(villageWorld.view){const v=villageWorld.view;if(v.aurora)villageWorld.showAurora(cam,v);else{cam.position.set(...v.p);cam.lookAt(...v.t)}}else if(zen){cy+=dt*.12;cam.position.set(Math.sin(cy)*95,35,Math.cos(cy)*95);cam.lookAt(0,39,0) }else if(liftRide){
  const p=Math.max(-.61,Math.min(.82,cp)),d=Math.max(10,Math.min(20,dist));
  cam.position.set(me.x+Math.sin(cy)*Math.cos(p)*d,me.y+3.8+Math.sin(p)*d,me.z+Math.cos(cy)*Math.cos(p)*d);
  cam.lookAt(me.x,me.y+1.9+Math.max(0,-p)*14,me.z);
@@ -8156,7 +8230,7 @@ const age=now-landImpactAt;
 if(age>=0&&age<230&&!reduceLandingMotion.matches&&!treeView&&!fishSession&&!villageWorld.view&&!activityMode){
  cam.position.y-=landImpactPower*Math.sin(age*.033)*Math.pow(1-age/230,2);
 }
-const following=inside===null&&!igloo?.inside&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!skyV;
+const following=inside===null&&!igloo?.inside&&!visitInside&&!activityMode&&!rideCameraMode&&!attraction&&!me.sit&&!treeView&&!fishSession&&!campSnack.open()&&!villageWorld.view&&!zen&&!liftRide&&!me.ride&&!me.iceRide&&!skyV;
 followView(dt,following,hereOnTree);
 updateSignTags();
 clearForeground(following,following&&hereOnTree);
