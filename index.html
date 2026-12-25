@@ -4019,7 +4019,7 @@ addEventListener('pageshow',resumePresence);
 function sync(force){
  if(!fdb||!joined||!pvRef||!connected)return;
  const fish=encodePeerFishing(), live=allowLiveYard&&started?snowYard.liveSnapshot(me.n):null;
- const yardLive=live?validLiveYard({...live,id:yardSenderId()},me.n):null;const igCarry=!!(igloo?.carrying&&inside===null&&Math.hypot(me.x-igloo.center.x,me.z-igloo.center.z)<32);
+ const yardLive=live?validLiveYard({...live,id:yardSenderId()},me.n):null;const igCarry=!!(inside===null&&(me.iglooHelpCarry||(igloo?.carrying&&Math.hypot(me.x-igloo.center.x,me.z-igloo.center.z)<32)));
  const s=[me.c,me.n,me.x.toFixed(1),me.z.toFixed(1),me.y.toFixed(1),me.ry.toFixed(2),me.e,me.sit,me.gear|0,outfitCode(outfit),me.ride?1:0,friendIdentity?.id||'',chatTypingUntil,fish?.h,fish?.s,fish?.t,fish?.k,yardLive&&JSON.stringify(yardLive),igCarry?1:0].join('|');
  publishPresence.request({key:s,payload:{c:me.c,n:me.n,x:+me.x.toFixed(1),y:+me.y.toFixed(1),z:+me.z.toFixed(1),ry:+me.ry.toFixed(2),e:me.e|0,et:me.et||0,sit:me.sit|0,gear:me.gear|0,reward:legacyPresenceReward(),outfitV2:outfitCode(outfit),sled:me.ride?1:0,ts:firebase.database.ServerValue.TIMESTAMP,...(friendIdentity?{fid:friendIdentity.id}:{}),...(chatTypingUntil?{typingUntil:chatTypingUntil}:{}),...(fish?{fish}:{}),...(yardLive?{yardLive}:{}),...(igCarry?{igCarry:true}:{})}},force);
 }
@@ -6781,7 +6781,7 @@ const snowYard=createYard({
  },
  reduceMotion:reduceLandingMotion,previewRenderer:()=>pvR,focusGame:()=>{cvEl.tabIndex=-1;cvEl.focus({preventScroll:true})}
 });
-const {mountIgloo,iglooSite,SLOTS,SAVE,villageBounds,plots,brickGeometry,decorChoices,slideIglooWall,styles,STYLE_SAVE,styleBrickGeometry,styleExtras,updateStyleExtras}=await import('./igloo-1224.mjs?v=12');
+const {mountIgloo,iglooSite,SLOTS,SAVE,villageBounds,plots,brickGeometry,decorChoices,slideIglooWall,styles,STYLE_SAVE,styleBrickGeometry,styleExtras,updateStyleExtras}=await import('./igloo-1224.mjs?v=13-coop');
 const iglooEnabled=true;
 const iglooStorage={getItem:k=>localStorage.getItem([SAVE,STYLE_SAVE,'sv-igloo-plot-v1'].includes(k)?k+'-'+roomId:k),setItem:(k,v)=>localStorage.setItem([SAVE,STYLE_SAVE,'sv-igloo-plot-v1'].includes(k)?k+'-'+roomId:k,v)};
 igloo=mountIgloo({T,scene,me,groundY,toast,signTag,storage:iglooStorage,isDeveloper:()=>devMode,onCancelBuild:()=>{readyIglooPlot=null;localStorage.setItem('sv-igloo-cancel-'+roomId,'1');prodIglooRelay?.sync();},canBuild:()=>readyIglooPlot===igloo?.plotIndex,
@@ -6792,7 +6792,7 @@ igloo=mountIgloo({T,scene,me,groundY,toast,signTag,storage:iglooStorage,isDevelo
  exitView:()=>{me.x=igloo.center.x;me.z=igloo.center.z+8.2;me.ry=PI;me.y=me.gy=me.jh=me.jv=0;cy=0;cp=.32;dist=14;me.sit=0;}
 });
 
-const {createIglooLive}=await import('./igloo-live-1224.mjs?v=2');
+const {createIglooLive}=await import('./igloo-live-1224.mjs?v=3-coop');
 const remoteIgloos=new Map(),remoteIgGeo=new Map();
 const geosFor=style=>{if(!remoteIgGeo.has(style))remoteIgGeo.set(style,SLOTS.map(s=>styleBrickGeometry(T,s,style)));return remoteIgGeo.get(style);};
 const peerBricks=new Map(),peerBrickGeo=new T.BoxGeometry(1.15,.65,.9),peerBrickMat=new T.MeshLambertMaterial({color:0xe8f2ff,emissive:0x192435,emissiveIntensity:.18});
@@ -6837,6 +6837,7 @@ function stepVisit(){if(localVisitPads)localVisitPads.visible=!!igloo?.state.com
  }
  if(visitSeat){me.x=visitSeat.x;me.z=visitSeat.z;me.y=me.gy=groundY(me.x,me.z);me.jh=me.jv=0;me.ry=visitSeat.ry;me.sit=1;me.moving=0;}
  visitAction=null;if(!started||inside!==null||me.ride||attraction||liftRide||igloo?.carrying)return;
+ if(!h&&stepIglooHelp())return;
  if(h){
   if(visitSeat){visitAction={label:'🪑 일어나기',run:()=>leaveSeat()};return;}
   if(visitRequested){visitAction={label:'◌ 착석 중 · 취소',run:()=>leaveSeat()};return;}
@@ -6881,25 +6882,54 @@ function remoteHouseUpdate(h){
   const rug=new T.Mesh(new T.CylinderGeometry(2.6,2.6,.095,32),new T.MeshLambertMaterial({color:0xb25c4b}));rug.position.y=.09;group.add(rug);
   const light=new T.Mesh(new T.SphereGeometry(.32,12,8),new T.MeshBasicMaterial({color:0xffba62}));light.position.y=1.2;group.add(light);
   const furniture=new T.Group();for(let i=0;i<3;i++){const item=new T.Mesh(new T.BoxGeometry(2.25,.75,1.0),new T.MeshLambertMaterial({color:0xa27653})),a=(i+1)*Math.PI/2;item.position.set(-Math.sin(a)*3.5,.42,-Math.cos(a)*3.5);item.rotation.y=a;furniture.add(item)}group.add(furniture);
-  const pads=addVisitPads(group);const sign=remoteHouseLabel(h,group);const extra=styleExtras(T,style,mats[1]);group.add(extra);entry={group,mats,pieces,rug,light,furniture,pads,sign,name:h.n,count:h.count,placing:null,style,extra};remoteIgloos.set(h.id,entry);
+  const stockPile=new T.Group();stockPile.position.set(-6,0,10);group.add(stockPile);const pallet=new T.Mesh(new T.BoxGeometry(4.15,.44,2.4),new T.MeshLambertMaterial({color:0x93674a}));pallet.position.y=.22;stockPile.add(pallet);for(let k=0;k<9;k++){const brick=new T.Mesh(peerBrickGeo,mats[k%5]);brick.position.set((k%3-1)*1.17,.77+Math.floor(k/6)*.65,(Math.floor(k/3)%2-.5)*.94);stockPile.add(brick);}stockPile.visible=false;const pads=addVisitPads(group);const sign=remoteHouseLabel(h,group);const extra=styleExtras(T,style,mats[1]);group.add(extra);entry={group,mats,pieces,rug,light,furniture,pads,sign,stockPile,name:h.n,count:h.count,placing:null,style,extra};remoteIgloos.set(h.id,entry);
  }
- entry.group.position.set(p.x,groundY(p.x,p.z),p.z);
+ entry.group.position.set(p.x,groundY(p.x,p.z),p.z);entry.stockPile.visible=helpAllowed.has(h.id)&&h.count<53;
  if(entry.style!==style){entry.pieces.forEach((o,i)=>o.geometry=geosFor(style)[i]);entry.group.remove(entry.extra);entry.extra.traverse(o=>{if(o.isMesh)o.geometry.dispose()});entry.extra=styleExtras(T,style,entry.mats[1]);entry.group.add(entry.extra);entry.style=style;}updateStyleExtras(entry.extra,h.count);
  if(h.count>entry.count){if(entry.placing)entry.pieces[entry.placing.index].position.y=0;entry.placing={index:h.count-1,start:performance.now()};}entry.count=h.count;
  for(let i=0;i<entry.pieces.length;i++)entry.pieces[i].visible=i<h.count;
  const colors=decorChoices.snow[h.decor?.snow]?.colors||decorChoices.snow[0].colors;entry.mats.forEach((m,i)=>m.color.setHex(colors[i]));
  entry.rug.material.color.setHex((decorChoices.rug[h.decor?.rug]||decorChoices.rug[0]).color);entry.light.material.color.setHex((decorChoices.light[h.decor?.light]||decorChoices.light[0]).color);
  entry.furniture.children.forEach(m=>m.material.color.setHex([0xa27653,0xd6a8a1,0xb54e4d,0x9e6a2e][h.decor?.furniture]||0xa27653));
- entry.rug.visible=entry.light.visible=entry.furniture.visible=entry.sign.visible=entry.pads.visible=h.count===53;
- if(h.n!==entry.name){entry.group.remove(entry.sign);entry.sign.material.map.dispose();entry.sign.material.dispose();entry.sign.geometry.dispose();entry.sign=remoteHouseLabel(h,entry.group);entry.sign.visible=h.count===53;entry.name=h.n;}
+ entry.rug.visible=entry.light.visible=entry.furniture.visible=entry.pads.visible=h.count===53;entry.sign.visible=h.count===53||helpAllowed.has(h.id);
+ if(h.n!==entry.name){entry.group.remove(entry.sign);entry.sign.material.map.dispose();entry.sign.material.dispose();entry.sign.geometry.dispose();entry.sign=remoteHouseLabel(h,entry.group);entry.sign.visible=h.count===53||helpAllowed.has(h.id);entry.name=h.n;}
 }
 document.addEventListener('sv:language-change',()=>{for(const e of remoteIgloos.values()){const shown=e.sign.visible;e.group.remove(e.sign);e.sign.material.map.dispose();e.sign.material.dispose();e.sign.geometry.dispose();e.sign=remoteHouseLabel({n:e.name},e.group);e.sign.visible=shown;}});
+// Construction help authenticates the existing device identity, not a nickname.
+let helpAllowed=new Set(),helpPending=null,helpProof=null,helpProofKey='';
+const helpRing=new T.Mesh(new T.RingGeometry(1.1,1.22,32),new T.MeshBasicMaterial({color:0xffdc85,side:T.DoubleSide,transparent:true,opacity:.9}));helpRing.rotation.x=-PI/2;helpRing.visible=false;scene.add(helpRing);
+const helpBrick=new T.Mesh(peerBrickGeo,peerBrickMat);helpBrick.visible=false;scene.add(helpBrick);
+const helpHud=document.createElement('div');helpHud.hidden=true;helpHud.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 78px);right:9px;z-index:5;max-width:145px;padding:8px 10px;border-radius:12px;background:#17334be8;border:1px solid #d9ebf899;color:white;font:600 12px system-ui,sans-serif';const helpLabel=document.createElement('span'),helpDrop=document.createElement('button');helpDrop.textContent='벽돌 놓기';helpDrop.style.cssText='display:block;padding:7px;margin-top:4px;width:100%;border:0;border-radius:9px;background:#3d5877;color:white;font-weight:700';helpHud.append(helpLabel,helpDrop);document.body.append(helpHud);
+async function iglooSocialProof(relayId){
+ if(!friendIdentity)return null;
+ const friends=Object.keys(friendState.friends).filter(x=>friendKeyRx.test(x)).sort().slice(0,120),k=JSON.stringify([roomId,relayId,friendIdentity.id,friends]);
+ if(helpProof&&k===helpProofKey&&Date.now()-helpProof.ts<60000)return helpProof;
+ const ts=Date.now(),fid=friendIdentity.id,pub=friendIdentity.pub,sig=friendB64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},friendIdentity.keys.privateKey,friendEnc.encode(JSON.stringify(['sv-igloo-coop-v1',roomId,relayId,fid,ts,friends]))));
+ helpProof={fid,pub,ts,friends,sig};helpProofKey=k;return helpProof;
+}
+function sendIglooHelp(type,house,slot=0){
+ if(helpPending||!prodIglooRelay)return;helpPending={type,house,slot,nonce:friendToken(),x:me.x,z:me.z};prodIglooRelay.sync();
+}
+helpDrop.onclick=()=>{const id=me.iglooHelpCarry;if(id)sendIglooHelp('drop',id);};
+function receiveIglooHelp(data){
+ const c=data.coop;if(!c)return;helpAllowed=new Set(c.allowed||[]);const old=me.iglooHelpCarry;me.iglooHelpCarry=c.carrying||null;if(old!==me.iglooHelpCarry)sync(true);
+ if(helpPending&&c.helpAck===helpPending.nonce){helpPending=null;const texts={picked:'🧊 친구 벽돌을 집었어요',placed:'🧊 친구 이글루에 벽돌을 설치했어요!',new_target:'친구가 먼저 쌓았어요. 다음 위치로 이동하세요.',too_far:'금빛 표시 가까이 이동하세요.',not_friend:'서로 친구 추가를 완료해야 도울 수 있어요.',no_brick:'벽돌을 다시 집어 주세요.',complete:'이글루 완성!',dropped:'벽돌을 놓았어요'};if(texts[c.notice])toast(texts[c.notice]);}
+}
+function stepIglooHelp(){
+ helpRing.visible=false;helpHud.hidden=true;if(igloo?.inside||visitInside||me.iceRide||fishSession||me.jh>.15)return false;
+ const carry=me.iglooHelpCarry;helpDrop.hidden=!carry;if(carry){const e=remoteIgloos.get(carry);if(!e||e.count>=53)return true;const p=e.group.position,s=SLOTS[e.count],gx=p.x+Math.sin(s.angle)*7.1,gz=p.z+Math.cos(s.angle)*7.1,d=Math.hypot(me.x-gx,me.z-gz);helpHud.hidden=false;helpLabel.textContent=e.name+'의 이글루 '+e.count+'/53 · 설치 '+d.toFixed(0)+'m';helpRing.visible=true;helpRing.position.set(gx,groundY(gx,gz)+.07,gz);if(d<3.15&&!helpPending)visitAction={label:'🧊 친구 벽돌 쌓기',run:()=>sendIglooHelp('place',carry,e.count)};return true;}
+ if(helpPending)return true;
+ let selected=null,best=3.25;for(const id of helpAllowed){const e=remoteIgloos.get(id);if(!e||e.count>=53)continue;const p=e.group.position,d=Math.hypot(me.x-(p.x-6),me.z-(p.z+10));if(d<best){best=d;selected={id,e};}}
+ if(selected){const {id,e}=selected;helpHud.hidden=false;helpLabel.textContent=e.name+'의 이글루 '+e.count+'/53';visitAction={label:'🧊 '+e.name+' 벽돌 돕기',run:()=>sendIglooHelp('pick',id,e.count)};return true;}
+ return false;
+}
+function renderIglooHelpBrick(t){helpBrick.visible=!!me.iglooHelpCarry&&inside===null;if(helpBrick.visible){helpBrick.position.set(me.x+Math.sin(me.ry),me.y+1.48+Math.sin(t*5)*.06,me.z+Math.cos(me.ry));helpBrick.rotation.y=me.ry;}if(!me.iglooHelpCarry&&!visitAction)helpHud.hidden=true;}
 function startIglooRelay(){
  if(prodIglooRelay)return;
- prodIglooRelay=createIglooLive({room:roomId,visit:currentVisitRequest,active:()=>started&&inside===null&&Math.hypot(me.x-270,me.z-148)<145,
+ prodIglooRelay=createIglooLive({room:roomId,visit:currentVisitRequest,social:iglooSocialProof,help:()=>helpPending,active:()=>started&&inside===null&&Math.hypot(me.x-270,me.z-148)<145,
  snapshot:()=>({name:me.n,plot:igloo.plotIndex,count:igloo.state.count,style:igloo.style,decor:igloo.decor.value,cancel:localStorage.getItem('sv-igloo-cancel-'+roomId)==='1'}),
  receive:data=>{
-  iglooRelayIdentity=data.id;if(data.cancelAcknowledged)localStorage.removeItem('sv-igloo-cancel-'+roomId);const houseIds=new Set();
+  iglooRelayIdentity=data.id;receiveIglooHelp(data);if(!data.cancelAcknowledged&&data.assigned===igloo.plotIndex&&localStorage.getItem('sv-igloo-cancel-'+roomId)!=='1')igloo.state.syncShared(data.ackCount);if(data.cancelAcknowledged)localStorage.removeItem('sv-igloo-cancel-'+roomId);const houseIds=new Set();
   for(const h of data.houses){if(h.id===iglooRelayIdentity)continue;houseIds.add(h.id);remoteHouseUpdate(h);}
   for(const [id,e] of remoteIgloos)if(!houseIds.has(id)){scene.remove(e.group);remoteIgloos.delete(id);}
   igloo.markOccupied(new Set(data.occupied.filter(x=>x.id!==iglooRelayIdentity).map(x=>x.plot)));
@@ -7496,7 +7526,7 @@ const spots=[...(skiRank.spots||[]),...STOPS.map((s,i)=>({id:s.id,x:s.x,z:s.z-2,
  $('wishPlace').textContent=p?.deck?'별 전망대':p?.y>1.2?'나선길 · 지금 높이에 달기':'소원 광장';
  rw();wlInputState();$('wish').style.display='flex';$('wish').querySelector('.g').scrollTop=0;$('wx').focus({preventScroll:true});
  }},{x:SL.x+7,z:SL.plat+10,r:20,l:'🏔 장비 선택',f:chooseGear},{x:SL.x,z:SL.bot-3,r:13,l:'🏔 장비 선택',f:chooseGear},{x:campX,z:campZ,r:12,l:'🔥 모닥불 앉기',f:takeCampSeat}];
-let near=null;$('act').onclick=()=>{if(visitAction){visitAction.run();return;}if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){if(sledBrakeActive())return;me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(near)near.f()};
+let near=null;$('act').onclick=()=>{if(visitAction){visitAction.run();return;}if(attraction){leaveAttraction();return}if(inside!==null){exitHouse();return}if(me.ride){if(sledBrakeActive())return;me.ride.v+=3.5;me.ride.boost=1.1;return}if(me.iceRide){stopIceRide();return}if(me.iglooHelpCarry||helpPending)return;if(near)near.f()};
 winterLights?.finish(nightAir.lamps,tiers,knitRing,tree.scale,spiralWish);
 
 // 눈꽃 사진관: 현재 화면의 3D 장면만 캡처하며 서버에 전송하지 않는다.
@@ -8179,7 +8209,7 @@ if(me.jh>0){
 me.gy=floor;me.y=me.gy+(me.jh||0)}
 const clearForTrail=started&&inside===null&&!attraction&&!liftRide&&!gondola.active&&!me.iceRide&&!me.ride&&!me.sit&&!fishSession&&!treeView&&!zen&&!villageWorld.view&&$('worldMap').style.display!=='flex';
 if(started)snowYard.step(me,clearForTrail&&!ledgeFlight&&cameraInputAllowed(),dt,players);
-igloo?.step(dt,t);stepVisit();stepCocoa(t);
+igloo?.step(dt,t);helpRing.visible=false;helpHud.hidden=true;stepVisit();renderIglooHelpBrick(t);stepCocoa(t);
 trail?.step(t,me,clearForTrail);
 Music.duckForASMR(!!(asmrMod&&started&&inside===null&&!gondola.active&&asmrMod.soundZone(me.x,me.z,'dense')));
 if((throwHeld||keys.f)&&!visitInside&&!visitSeat&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);winterLook.stepPrints(me,now,clearForTrail&&!ledgeFlight,dt);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}

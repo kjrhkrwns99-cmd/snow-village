@@ -75,6 +75,7 @@ export function createState(storage, key=SAVE,origin=center){
   get goal(){return data.count===SLOTS.length?null:data.carrying?target():stock()},
   pick(p){if(data.carrying||data.count===SLOTS.length||distance(p,stock())>3.25)return false;data.carrying=true;write();return true;},
   place(p){if(!data.carrying||!target()||distance(p,target())>3.15)return false;data.count++;data.carrying=false;write();return true;},
+  syncShared(count,consume=false){if(!Number.isInteger(count)||count<=data.count||count>SLOTS.length)return false;data={count,carrying:data.carrying&&count<SLOTS.length&&!consume};write();return true;},
   reset(){data={count:0,carrying:false};write()}
  };
 }
