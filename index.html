@@ -1220,6 +1220,7 @@ function groundY(x,z,nearY){
  // Only player movement supplies the prior foot height. Scenic objects still sit on snow.
  return Number.isFinite(nearY)?(spiralWish.surface(x,z,nearY)?.y??0):0;
 }
+const {createSnowyHorizon}=await import('./horizon-pines-1226.mjs?v=1');
 const nightAir=(()=>{
  const seed=i=>{const n=Math.sin(i*67.573+3.81)*26317.193;return n-Math.floor(n);};
  const layers=new T.Group();scene.add(layers);
@@ -1380,10 +1381,7 @@ const nightAir=(()=>{
  const put=(o,i,x,y,z,rx,ry,rz,a,col)=>{
   Q.position.set(x,y,z);Q.scale.set(rx,ry,rz);Q.rotation.set(0,a,0);Q.updateMatrix();o.setMatrixAt(i,Q.matrix);if(col)o.setColorAt(i,col);
  };
- const pinesM=new T.InstancedMesh(new T.ConeGeometry(1,1,7),mb(0xffffff,{fog:false}),pines.length*3);
- const pineColors=[0x38595f,0x3f6467,0x4a7073,0x58757c].map(c=>new T.Color(c));
- pines.forEach(([x,z,h],i)=>{for(let j=0;j<3;j++)put(pinesM,i*3+j,x,h*(.37+j*.232),z,h*(.32-j*.071),h*(.60-j*.044),h*(.32-j*.071),i*.13,pineColors[(i+j)%4]);});
- pinesM.frustumCulled=false;layers.add(pinesM);
+ layers.add(createSnowyHorizon(T,pines));
  const house=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mb(0x536881,{fog:false}),hamlets.length),roof=new T.InstancedMesh(new T.CylinderGeometry(0,1,1,4),mb(0x758ba1,{fog:false}),hamlets.length),window=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mb(0xe7bc8c,{fog:false}),hamlets.length*2);
  hamlets.forEach(([x,z,a,s],i)=>{
   const y=a+PI/2;put(house,i,x,2.25*s,z,8.9*s,4.6*s,6.5*s,y);
@@ -2440,11 +2438,11 @@ winterLook.storyLane();
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
-const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=awards1225');
+const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=awards-sync1226');
 const {planGift}=await import('./snow-gift.mjs?v=gift6');
 const {dailyGiftSpots,allCandidateSpots}=await import('./daily-gift-spots.mjs?v=1');
 const giftSpotClear=(x,z,r)=>allCandidateSpots.some(p=>Math.hypot(x-p[0],z-p[1])<r);
-const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=watchlive1');
+const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=awards-sync1226');
 const planted31=[];
 function pine(x,z,s,y=0){
  if(Math.hypot(x+42,z-28)<28)return;
@@ -3849,7 +3847,7 @@ addEventListener('storage',e=>{if(friendIdentity&&e.key==='sv_social_v1:'+friend
 
 const {freshPeer,peerPose,shouldRefreshPeer,positionRemote,recoverRemoteScene}=await import('./peer-visibility.mjs?v=peer-recovery1');
 const {createPresence}=await import('./presence-retry.mjs?v=presence-retry-1221');
- const {yardArea,inYardPlacement,displayName,sculptureData}=await import('./snow-display.mjs?v=watchlive1');
+ const {yardArea,inYardPlacement,displayName,sculptureData}=await import('./snow-display.mjs?v=awards-sync1226');
  const yardKeyRx=/^[a-f0-9]{32}$/;
  let liveYardId='', allowLiveYard=true,lastRelayBuild=[],lastYardPaint='';
  function yardSenderId(){

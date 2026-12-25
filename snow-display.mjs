@@ -6,7 +6,8 @@ export const keyPattern=/^[a-f0-9]{32}$/;
 export const displayName=name=>Array.from(String(name??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,8).join('')||'손님';
 export function sculptureData(value){
  if(!value||!inYardPlacement(value.x,value.z)||!Array.isArray(value.wear)||value.wear.length!==3||!value.wear.every((n,i)=>Number.isInteger(n)&&(n===-1||Math.floor(n/4)===i)&&n>=-1)) return null;
- return {x:value.x,z:value.z,wear:[...value.wear],name:displayName(value.name)};
+ if(value.awards!==undefined&&(!Number.isInteger(value.awards)||value.awards<0||value.awards>3))return null;
+ return {x:value.x,z:value.z,wear:[...value.wear],name:displayName(value.name),...(value.awards!==undefined?{awards:value.awards}:{})};
 }
 export function startSculptureSync({room, snapshot, render, visible, relay="https://snow-village-display-service.dancingplume128.chatgpt.site"}){
  if(!validRoom(room))return;

@@ -1,4 +1,4 @@
-import {yardArea,inYardPlacement} from './snow-display.mjs?v=field2x';
+import {yardArea,inYardPlacement} from './snow-display.mjs?v=awards-sync1226';
 import {snowModels} from './snow-yard-models.mjs?v=awards1225';
 
 // Keep the map arrival, stage and gifts fixed. Expand west, away from the sled run.
@@ -302,18 +302,22 @@ export function createYard(options){
  function snapshot(name){
   const spot=state.stage===3?state.spot:state.previousSpot;
   if(!spot)return null;
-  return {...spot,name,wear:(state.stage===3?currentWear():state.previous).slice(0,3)};
+  const worn=state.stage===3?currentWear():state.previous;
+  return {...spot,name,wear:worn.slice(0,3),awards:Number.isInteger(worn[3])?worn[3]&3:0};
  }
  function sharedDisplay(rows){
   const keep=new Set();
   for(const row of rows){
    if(!valid(row)||!Array.isArray(row.wear))continue;
    keep.add(row.id);
+   // A late completed relay row replaces its legacy live-presence model.
+   const duplicate=building.get(row.id);
+   if(duplicate?.signature?.startsWith('3:')){duplicate.figure.body.parent?.remove(duplicate.figure.body);duplicate.ball.parent?.remove(duplicate.ball);if(duplicate.label){duplicate.label.parent?.remove(duplicate.label);duplicate.label.material.map.dispose();duplicate.label.material.dispose();}building.delete(row.id);}
    let obj=shared.get(row.id);
    if(!obj){obj={model:models.sculpture(root)};shared.set(row.id,obj);}
    obj.model.body.position.set(row.x-x,0,row.z-z);
    obj.model.body.rotation.y=options.viewAngle(row);
-   obj.model.dress(3,row.wear);
+   obj.model.dress(3,[...row.wear.slice(0,3),Number.isInteger(row.awards)&&row.awards>=0&&row.awards<=3?row.awards:0]);
    if(obj.name!==row.name){
     if(obj.label){obj.label.parent?.remove(obj.label);obj.label.material.map.dispose();obj.label.material.dispose();}
     obj.label=options.tsp(row.name+'의 눈사람',{w:384,h:72,sx:7.6,bg:'#16475c',c:'#fff5d7'});
