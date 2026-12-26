@@ -8331,20 +8331,21 @@ foxEnabled=foxEnabled&&petAllowed(petSpecies);
 const foxButton=$('svFoxToggle');
 const attendanceStatus=document.createElement('div');attendanceStatus.setAttribute('data-user-text','');attendanceStatus.id='svAttendanceStatus';attendanceStatus.style.cssText='grid-column:1/-1;font:700 12px system-ui;color:#34536a;margin:0 0 8px;padding:5px 8px;text-align:center';
 $('svPetChoices').after(attendanceStatus);
-const attendancePopup=document.createElement('aside');attendancePopup.id='svPetAttendancePopup';attendancePopup.setAttribute('data-user-text','');attendancePopup.setAttribute('role','status');attendancePopup.style.cssText='position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 68px));left:50%;transform:translateX(-50%);z-index:19;background:#132c4af5;color:#f9f3de;border:1px solid #d9e5ed;border-radius:14px;width:min(280px,87vw);padding:10px 32px 10px 12px;box-shadow:0 4px 16px #0005;font:700 13px/1.45 system-ui;display:none';
-const attendanceCopy=document.createElement('div'),attendanceClose=document.createElement('button');attendanceClose.type='button';attendanceClose.textContent='×';attendanceClose.setAttribute('aria-label','Close');attendanceClose.style.cssText='position:absolute;right:4px;top:4px;min-height:32px;min-width:32px;background:transparent;color:white;border:0;font-size:22px';attendancePopup.append(attendanceCopy,attendanceClose);document.body.append(attendancePopup);
-let popupTimer;attendanceClose.onclick=()=>{attendancePopup.style.display='none';clearTimeout(popupTimer)};
+const {shouldShowAttendance,mountPetAttendancePopup}=await import('./pet-attendance-popup-1227.mjs');
+const attendanceReadKey='sv-pet-attendance-read-v1';
+let attendanceAck=null;
+function readAttendanceAck(){try{const s=localStorage.getItem(attendanceReadKey);if(s!==null)return Number(s);}catch{}return attendanceAck;}
+const attendanceLang=()=>window.SVLanguage?.language||'ko';
+function awardedPetName(){const n=petNames[attendance.awarded];return n?petText(n[1],n[2],n[3]):'';}
+const attendancePopup=mountPetAttendancePopup({onConfirm:day=>{attendanceAck=day;try{localStorage.setItem(attendanceReadKey,String(day));}catch{}}});
 function attendanceUpdateUI(){
  if(devMode){attendanceStatus.textContent=petText('개발자 모드 · 펫 4종 선택 가능','Developer · All 4 pets available','開発者モード・全4匹選択可能');return;}
  const done=attendance.owned.length===PETS.length,progress=attendance.awarded?3:attendance.streak;
  attendanceStatus.textContent=done?petText('모든 펫 입양 완료','All pets adopted','全ペットをお迎え済み'):petText('3일 연속 출석 시 랜덤 펫 지급','Adopt a random pet after 3 consecutive visits','3日連続ログインでランダムペット獲得')+' · '+progress+'/3';
 }
-function showAttendance(){
- if(devMode)return;
- const award=attendance.awarded,done=attendance.owned.length===PETS.length,progress=award?3:attendance.streak;
- if(done&&!award)return;
- attendanceCopy.textContent=award?petNames[award][0]+' '+petText('3일 연속 출석! '+petNames[award][1]+' 입양 완료', '3-day streak! '+petNames[award][2]+' adopted', '3日連続！'+petNames[award][3]+'をお迎えしました'):petText('🐾 3일 연속 출석하면 랜덤 펫 지급','🐾 Log in 3 days in a row to adopt a pet','🐾 3日連続ログインでペット獲得')+' · '+progress+'/3';
- attendancePopup.style.display='block';clearTimeout(popupTimer);popupTimer=setTimeout(()=>attendancePopup.style.display='none',award?10000:6500);
+function showAttendance(day){
+ if(shouldShowAttendance(attendance,day,readAttendanceAck(),devMode,PETS.length))attendancePopup.show(attendance,attendanceLang(),awardedPetName());
+ else attendancePopup.hide();
 }
 function recordPetVisit(){
  const before=readPetAttendance(),day=kstDay(chatServerNow());
@@ -8354,12 +8355,12 @@ function recordPetVisit(){
  if(!petAllowed(petSpecies)&&attendance.owned.length){petSpecies=attendance.awarded||attendance.owned[0];fox?.setSpecies(petSpecies);}
  if(next.changed&&next.awarded&&before.owned.length===0&&!devMode){petSpecies=next.awarded;foxEnabled=true;fox?.setSpecies(petSpecies);fox?.setEnabled(true);try{localStorage.setItem(petSpeciesKey,petSpecies);localStorage.setItem(foxKey,'on')}catch{}}
  paintFoxButton();
- if(next.changed)showAttendance();
+ showAttendance(day);
 }
 function visitPetOnce(){if(navigator.locks?.request)navigator.locks.request(attendanceKey,recordPetVisit).catch(()=>{});else recordPetVisit();}
 document.addEventListener('sv:entered-village',visitPetOnce);
 if(started)visitPetOnce();
-window.addEventListener('storage',e=>{if(e.key!==attendanceKey)return;attendance=readPetAttendance();if(!petAllowed(petSpecies)&&foxEnabled){foxEnabled=false;fox?.setEnabled(false);}paintFoxButton();});
+window.addEventListener('storage',e=>{if(e.key===attendanceReadKey){if(readAttendanceAck()===attendance.last)attendancePopup.hide();return;}if(e.key!==attendanceKey)return;attendance=readPetAttendance();if(!petAllowed(petSpecies)&&foxEnabled){foxEnabled=false;fox?.setEnabled(false);}paintFoxButton();});
 function paintFoxButton(){
  const lang=window.SVLanguage?.language||'ko',L=(k,e,j)=>({ko:k,en:e,ja:j})[lang]||k;
  const name=petNames[petSpecies],allowed=petAllowed(petSpecies);
@@ -8369,7 +8370,7 @@ function paintFoxButton(){
  choices.querySelectorAll('button').forEach(b=>{const n=petNames[b.dataset.pet],selected=b.dataset.pet===petSpecies;
  b.disabled=!fox||!petAllowed(b.dataset.pet);b.setAttribute('aria-pressed',String(selected&&!b.disabled));b.setAttribute('aria-label',L(n[1],n[2],n[3]));
  b.querySelector('span').textContent=L(...shortNames[b.dataset.pet])+(b.disabled?' 🔒':'');b.style.opacity=b.disabled?'.58':'1';});
- attendanceUpdateUI();foxButton.disabled=!fox||!allowed;
+ attendanceUpdateUI();if(devMode)attendancePopup.hide();else attendancePopup.refresh(attendance,attendanceLang(),awardedPetName());foxButton.disabled=!fox||!allowed;
  $('svFoxValue').textContent=!allowed?L('미입양','Locked','未入手'):foxEnabled?L('동행 중','Following','同行中'):L('쉬는 중','Resting','お休み中');
  foxButton.setAttribute('aria-pressed',String(foxEnabled));foxButton.setAttribute('aria-label',$('svFoxLabel').textContent+' · '+$('svFoxValue').textContent);
 }
