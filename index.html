@@ -502,6 +502,13 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 
 #iglooHUD.ig-interior{width:auto;max-width:min(215px,56vw);padding:0;background:none;border:0;box-shadow:none}#igDecorToggle{min-height:36px}#iglooHUD.ig-expanded{width:min(204px,54vw);background:#182e45e3;border:1px solid #a1c7e6aa;padding:6px 7px;box-shadow:0 3px 10px #111b3950}#igDecor{pointer-events:auto;margin:0;padding:0;border:0}#igDecor .ig-decor-head strong{font-size:12px;color:#ffe0ad}.ig-decor-grid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px}.ig-decor-grid button{min-height:30px;padding:4px 5px;color:#fff5e3;font-weight:700;font-size:11px;line-height:1.2;border-radius:8px;border:1px solid #8cbed488;background:#365873;touch-action:manipulation;cursor:pointer}.ig-decor-grid button:active{background:#597a93}.ig-decor-grid button:focus-visible{outline:2px solid #ffdc92}
 @media(max-height:520px){#iglooHUD{top:58px;width:min(150px,36vw);padding:4px 6px}#iglooHUD.ig-setup-open,#iglooHUD.ig-expanded{width:min(202px,38vw)}#igSetupToggle{min-height:30px}.ig-decor-grid{grid-template-columns:1fr 1fr}}
+#vMenu #menuRows>#svFoxToggle{grid-column:1/-1;box-shadow:none;margin-bottom:0!important;cursor:pointer}
+#vMenu #menuRows>#svPetChoices{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#svPetChoices button{display:flex;align-items:center;flex-direction:column;justify-content:flex-start;min-width:0;min-height:58px;padding:3px 0 6px;margin:0;border:1px solid #bdd5e1;border-radius:12px;background:linear-gradient(#fafdff,#e7f2fa);color:#253e59;cursor:pointer}
+#svPetChoices img{width:100%;max-width:72px;height:auto;display:block}
+#svPetChoices span{display:block;line-height:1.25;font-size:clamp(10px,2.7vw,12px);font-weight:750;word-break:keep-all;overflow-wrap:anywhere}
+#svPetChoices button[aria-pressed=true]{background:linear-gradient(#fff5d8,#ffe4ac);border-color:#c38a38;box-shadow:inset 0 0 0 1px #c38a38}
+#svPetChoices button:focus-visible,#svPetChoices button:hover{outline:2px solid #3188aa;outline-offset:0}
 </style><style>.svLanguageBar{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px 0;color:#ffefcf;font-size:13px}.svLanguageBar button{min-height:36px;padding:5px 10px;border:1px solid #90b0d980;border-radius:9px;background:#243b59;color:#fff;cursor:pointer;font:600 13px system-ui,sans-serif}.svLanguageBar button[aria-pressed=true]{background:#f4d795;color:#233b51;border-color:#fff0bb}#vMenu #menuRows>.svLanguageBar{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin:0;padding:9px 10px 10px;color:#23354c;background:#fff;border:1px solid #c5d4e6;border-radius:13px}
 #vMenu #menuRows>.svLanguageBar>span{grid-column:1/-1;font-size:.875rem;font-weight:700;line-height:1.25;color:#23354c}
 #vMenu #menuRows>.svLanguageBar>button{width:100%;min-width:0;min-height:44px;padding:4px 2px;font-size:clamp(12px,3.5vw,15px);line-height:1.2;white-space:nowrap;background:#e8eff9;color:#213951;border:1px solid #9db2cc;border-radius:9px;cursor:pointer;margin:0}
@@ -542,7 +549,12 @@ body.cableRiding #skyPair,body.cableRiding #act{display:none!important}
 <div class="wlLine"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="./winter-symbols.svg#tree"/></svg><span class="wlLabel">마을 선물 목표</span><strong id="festivalProgress">0/100</strong></div>
 <button type="button" id="giftRankOpen" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 8H3q0 11 8 10m12-10h6q0 11-8 10M16 18v8" stroke="#bd761c" stroke-width="3" fill="none"/><path d="M7 4h18q0 17-9 17T7 4M9 25h14v4H9z" fill="#f7b536"/><path d="m16 6 1.9 3.5L22 10l-3 2.7 1 4-4-2-4 2 1-4-3-2.7 4-.5z" fill="#fff4c2"/></svg>선물 랭킹</button></div>
 <div class="wlGroup wlTune"><button type="button" id="bgm" title="캐럴 배경음 켜기 / 끄기">캐럴</button><span class="wlTrack"><select id="bgmTrack" aria-label="캐럴 버전"><option value="musicbox">오르골</option><option value="piano">포근한 피아노</option><option value="jazz">겨울 재즈</option></select></span></div>
-<button type="button" id="svZoomReset" hidden>배율 초기화</button>
+<button type="button" class="wlLine" id="svFoxToggle" aria-pressed="false" disabled data-user-text style="width:100%;margin-bottom:8px;min-height:42px;border:1px solid #b6d7e4;border-radius:15px;background:#edf6fb;color:#305160;display:flex;align-items:center;gap:8px;padding:8px 12px;text-align:left;font-weight:700"><img id="svFoxIcon" alt="" width="34" height="34" src="./pet-models/fox.png"><span id="svFoxLabel" style="flex:1">북극여우 펫</span><strong id="svFoxValue" style="font-size:13px;color:#437d74">준비 중</strong></button><div id="svPetChoices" role="group" aria-label="펫 선택">
+ <button disabled data-pet="penguin" type="button"><img src="./pet-models/penguin.png" width="62" height="62" alt=""><span>펭귄</span></button>
+ <button disabled data-pet="fox" type="button"><img src="./pet-models/fox.png" width="62" height="62" alt=""><span>북극여우</span></button>
+ <button disabled data-pet="rabbit" type="button"><img src="./pet-models/rabbit.png" width="62" height="62" alt=""><span>눈토끼</span></button>
+ <button disabled data-pet="reindeer" type="button"><img src="./pet-models/reindeer.png" width="62" height="62" alt=""><span>순록</span></button>
+</div><button type="button" id="svZoomReset" hidden>배율 초기화</button>
 <div class="svLanguageBar" role="group" aria-label="Language"><span>🌐 Language</span><button type="button" data-sv-language="ko">한국어</button><button type="button" data-sv-language="ja">日本語</button><button type="button" data-sv-language="en">English</button></div><div class="wlAccount"><button type="button" id="devLogin">🔐 개발자 로그인</button></div>
 <div class="wlFoot"><span id="netStatus">◌ 대기 중</span><button type="button" id="lnk"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 20 8-8M11 12l5-5c9-9 16 2 11 7l-5 5M10 13l-5 5c-5 5 2 16 11 7l5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>초대 링크 복사</button></div></div>
 </div></div>
@@ -3569,7 +3581,8 @@ function jumpHud(){
  const label=mode==='sled'?'썰매 점프 (J 키)':mode==='drop'?'난간 밖으로 뛰어내리기':jumpButton.textContent;
  jumpButton.setAttribute('aria-label',left===null?label:label+' · 남은 점프 '+left+'회'+(ledgeFlight&&ledgeWings()?' · 길게 누르면 활강':''));
 }
-let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function jump(){if(visitInside||visitSeat||igloo?.inside)return;if(attraction?.type==='gondola'||villageWorld.aurora?.walk||!started||fishSession||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
+let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHeld){jumpHeld=true;jumpHeldAt=performance.now();jump()}}function releaseJump(){jumpHeld=false;jumpPointer=null}function foxActive(){return started&&inside===null&&!igloo?.inside&&!visitInside&&!attraction&&!liftRide&&!gondola.active&&!me.iceRide&&!me.ride&&!fishSession&&!treeView&&!zen&&!villageWorld.view&&!ledgeFlight&&!skyV&&(me.gy||0)<1.2;}
+function jump(){if(visitInside||visitSeat||igloo?.inside)return;if(attraction?.type==='gondola'||villageWorld.aurora?.walk||!started||fishSession||me.iceRide||liftRide||sledMenuBlocking()||$('intro').style.display!=='none'||sutda.open()||campSnack.open())return;
  if(me.ride){
   const R=me.ride;
   if(!R.air&&!sledBrakeActive())R.air={y:me.y,vy:11.6};
@@ -3581,12 +3594,12 @@ let jumpHeld=false,jumpHeldAt=0,jumpPointer=null;function holdJump(){if(!jumpHel
   return;
  }
  const away=dropVector(...walkAxes());if(away){startLedgeFlight(away);return;}
- if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));
+ if(attraction){leaveAttraction();me.jh=.01;me.jv=13;me.jumpCount=1;me.glide=0;me.sit=0;sync(true);return;}if(me.jh>0){if((me.jumpCount||1)>=2)return;me.jumpCount=2;me.jv=12;me.jh=Math.min(3,Math.max(me.jh,.1));if(foxActive())fox?.jump(2);
  const road=inside===null&&me.gy<1.35?spiralWish.lowerTurn(me.x,me.z,.85):null;
  if(road&&road.y>3.8){
   me.jv=Math.max(me.jv,Math.sqrt(2*JUMP_GRAVITY*Math.max(0,road.y+.65-me.gy-me.jh)));
  }
- return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
+ return;}me.jumpCount=1;me.glideUsed=false;me.glide=0;me.sit=0;me.jv=13;me.jh=.01;if(foxActive())fox?.jump(1);for(let i=0;i<5;i++)puff(me.x+rnd(-1,1),.4,me.z+rnd(-1,1),rnd(-2,2),rnd(1,3),rnd(-2,2),.6,rnd(1.5,2.5),0xffffff,0)}
 addEventListener('keydown',e=>{if(['chat','onlineList','vMenu'].some(id=>$(id).style.display==='flex')||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)||(!me.ride&&!me.iceRide&&e.target?.tagName==='BUTTON'))return;if(e.code==='KeyJ'&&me.ride){e.preventDefault();if(!e.repeat)jump();return}if(e.code==='Space'){if(fishSession||me.ride||me.iceRide)return;e.preventDefault();if(!e.repeat)holdJump();return}keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{if(e.code==='Space')releaseJump();keys[e.key.toLowerCase()]=0});addEventListener('blur',releaseJump);
 const joy=$('joy'),knob=$('knob');let jp=null;
 function jm(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-55,dy=e.clientY-r.top-55;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}knob.style.left=35+dx+'px';knob.style.top=35+dy+'px';jx=dx/m;jz=-dy/m}
@@ -8215,6 +8228,7 @@ const clearForTrail=started&&inside===null&&!attraction&&!liftRide&&!gondola.act
 if(started)snowYard.step(me,clearForTrail&&!ledgeFlight&&cameraInputAllowed(),dt,players);
 igloo?.step(dt,t);helpRing.visible=false;helpHud.hidden=true;stepVisit();renderIglooHelpBrick(t);stepCocoa(t);
 trail?.step(t,me,clearForTrail);
+fox?.step(me,dt,{active:foxActive()});
 Music.duckForASMR(!!(asmrMod&&started&&inside===null&&!gondola.active&&asmrMod.soundZone(me.x,me.z,'dense')));
 if((throwHeld||keys.f)&&!visitInside&&!visitSeat&&$('worldMap').style.display!=='flex')throwSnow();festivalStep(t,dt);stepSnow(dt,now);winterLook.stepPrints(me,now,clearForTrail&&!ledgeFlight,dt);anim(me,t,Date.now(),gondola.active);if(started){campSnack.step(now,t);campSnack.pose();stepFishing(t,now);}
 const peerTypingNow=chatServerNow();
@@ -8299,6 +8313,81 @@ if(bounce){
 }
 sm.rotation.y=Math.atan2(cam.position.x,cam.position.z)+.075*Math.sin(t*.85);
 {const obscuring=campSnack.conceal();try{if($('intro').style.display==='none'||now-lastLandscape>150){ren.render(scene,cam);lastLandscape=now;}}finally{if(obscuring)obscuring.visible=true;}}if(started&&now-lastP>120){lastP=now;sync()}}
+// Keep village entry and the animation loop independent of the pet downloads.
+let fox=null,refreshPetMenu=()=>{};
+async function setupVillagePets(){
+const {PETS,kstDay,normalizeAttendance,visitAttendance}=await import('./pet-attendance-1226.mjs');
+const foxKey='sv-pet-follow-v1',petSpeciesKey='sv-pet-species-v1';
+const petNames={fox:['🦊','북극여우','Arctic fox','ホッキョクギツネ'],penguin:['🐧','아기 펭귄','Baby penguin','ペンギン'],reindeer:['🦌','아기 순록','Baby reindeer','トナカイ'],rabbit:['🐰','눈토끼','Snow rabbit','雪うさぎ']};
+const shortNames={penguin:['펭귄','Penguin','ペンギン'],rabbit:['눈토끼','Rabbit','雪うさぎ'],reindeer:['순록','Reindeer','トナカイ'],fox:['북극여우','Arctic fox','白ギツネ']};
+const attendanceKey='sv-pet-attendance-v1'; // local device; no changes to production Firebase or user records
+function readPetAttendance(){try{return normalizeAttendance(JSON.parse(localStorage.getItem(attendanceKey)||'null'));}catch{return normalizeAttendance(null);}}
+let attendance=readPetAttendance();
+const petAllowed=p=>PETS.includes(p)&&(devMode||attendance.owned.includes(p));
+const petText=(k,e,j)=>({ko:k,en:e,ja:j})[window.SVLanguage?.language||'ko']||k;
+let petSpecies=attendance.owned[0]||'fox';try{const saved=localStorage.getItem(petSpeciesKey);if(Object.prototype.hasOwnProperty.call(petNames,saved)&&petAllowed(saved))petSpecies=saved;}catch(e){}
+let foxEnabled=true;try{foxEnabled=localStorage.getItem(foxKey)!=='off';}catch(e){}
+foxEnabled=foxEnabled&&petAllowed(petSpecies);
+const foxButton=$('svFoxToggle');
+const attendanceStatus=document.createElement('div');attendanceStatus.setAttribute('data-user-text','');attendanceStatus.id='svAttendanceStatus';attendanceStatus.style.cssText='grid-column:1/-1;font:700 12px system-ui;color:#34536a;margin:0 0 8px;padding:5px 8px;text-align:center';
+$('svPetChoices').after(attendanceStatus);
+const attendancePopup=document.createElement('aside');attendancePopup.id='svPetAttendancePopup';attendancePopup.setAttribute('data-user-text','');attendancePopup.setAttribute('role','status');attendancePopup.style.cssText='position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 68px));left:50%;transform:translateX(-50%);z-index:19;background:#132c4af5;color:#f9f3de;border:1px solid #d9e5ed;border-radius:14px;width:min(280px,87vw);padding:10px 32px 10px 12px;box-shadow:0 4px 16px #0005;font:700 13px/1.45 system-ui;display:none';
+const attendanceCopy=document.createElement('div'),attendanceClose=document.createElement('button');attendanceClose.type='button';attendanceClose.textContent='×';attendanceClose.setAttribute('aria-label','Close');attendanceClose.style.cssText='position:absolute;right:4px;top:4px;min-height:32px;min-width:32px;background:transparent;color:white;border:0;font-size:22px';attendancePopup.append(attendanceCopy,attendanceClose);document.body.append(attendancePopup);
+let popupTimer;attendanceClose.onclick=()=>{attendancePopup.style.display='none';clearTimeout(popupTimer)};
+function attendanceUpdateUI(){
+ if(devMode){attendanceStatus.textContent=petText('개발자 모드 · 펫 4종 선택 가능','Developer · All 4 pets available','開発者モード・全4匹選択可能');return;}
+ const done=attendance.owned.length===PETS.length,progress=attendance.awarded?3:attendance.streak;
+ attendanceStatus.textContent=done?petText('모든 펫 입양 완료','All pets adopted','全ペットをお迎え済み'):petText('3일 연속 출석 시 랜덤 펫 지급','Adopt a random pet after 3 consecutive visits','3日連続ログインでランダムペット獲得')+' · '+progress+'/3';
+}
+function showAttendance(){
+ if(devMode)return;
+ const award=attendance.awarded,done=attendance.owned.length===PETS.length,progress=award?3:attendance.streak;
+ if(done&&!award)return;
+ attendanceCopy.textContent=award?petNames[award][0]+' '+petText('3일 연속 출석! '+petNames[award][1]+' 입양 완료', '3-day streak! '+petNames[award][2]+' adopted', '3日連続！'+petNames[award][3]+'をお迎えしました'):petText('🐾 3일 연속 출석하면 랜덤 펫 지급','🐾 Log in 3 days in a row to adopt a pet','🐾 3日連続ログインでペット獲得')+' · '+progress+'/3';
+ attendancePopup.style.display='block';clearTimeout(popupTimer);popupTimer=setTimeout(()=>attendancePopup.style.display='none',award?10000:6500);
+}
+function recordPetVisit(){
+ const before=readPetAttendance(),day=kstDay(chatServerNow());
+ const next=visitAttendance(before,day);
+ if(next.changed){try{localStorage.setItem(attendanceKey,JSON.stringify(next));}catch{return;}}
+ attendance=next;
+ if(!petAllowed(petSpecies)&&attendance.owned.length){petSpecies=attendance.awarded||attendance.owned[0];fox?.setSpecies(petSpecies);}
+ if(next.changed&&next.awarded&&before.owned.length===0&&!devMode){petSpecies=next.awarded;foxEnabled=true;fox?.setSpecies(petSpecies);fox?.setEnabled(true);try{localStorage.setItem(petSpeciesKey,petSpecies);localStorage.setItem(foxKey,'on')}catch{}}
+ paintFoxButton();
+ if(next.changed)showAttendance();
+}
+function visitPetOnce(){if(navigator.locks?.request)navigator.locks.request(attendanceKey,recordPetVisit).catch(()=>{});else recordPetVisit();}
+document.addEventListener('sv:entered-village',visitPetOnce);
+if(started)visitPetOnce();
+window.addEventListener('storage',e=>{if(e.key!==attendanceKey)return;attendance=readPetAttendance();if(!petAllowed(petSpecies)&&foxEnabled){foxEnabled=false;fox?.setEnabled(false);}paintFoxButton();});
+function paintFoxButton(){
+ const lang=window.SVLanguage?.language||'ko',L=(k,e,j)=>({ko:k,en:e,ja:j})[lang]||k;
+ const name=petNames[petSpecies],allowed=petAllowed(petSpecies);
+ if(!allowed&&foxEnabled){foxEnabled=false;fox?.setEnabled(false);}
+ $('svFoxIcon').src='./pet-models/'+petSpecies+'.png';$('svFoxLabel').textContent=L(name[1]+' 펫',name[2]+' pet',name[3]);
+ const choices=$('svPetChoices');choices.setAttribute('aria-label',L('펫 선택','Choose pet','ペット選択'));
+ choices.querySelectorAll('button').forEach(b=>{const n=petNames[b.dataset.pet],selected=b.dataset.pet===petSpecies;
+ b.disabled=!fox||!petAllowed(b.dataset.pet);b.setAttribute('aria-pressed',String(selected&&!b.disabled));b.setAttribute('aria-label',L(n[1],n[2],n[3]));
+ b.querySelector('span').textContent=L(...shortNames[b.dataset.pet])+(b.disabled?' 🔒':'');b.style.opacity=b.disabled?'.58':'1';});
+ attendanceUpdateUI();foxButton.disabled=!fox||!allowed;
+ $('svFoxValue').textContent=!allowed?L('미입양','Locked','未入手'):foxEnabled?L('동행 중','Following','同行中'):L('쉬는 중','Resting','お休み中');
+ foxButton.setAttribute('aria-pressed',String(foxEnabled));foxButton.setAttribute('aria-label',$('svFoxLabel').textContent+' · '+$('svFoxValue').textContent);
+}
+const {createFoxFollower}=await import('./arctic-fox-1226.mjs?v=soft5');
+fox=createFoxFollower({T,scene,groundY:playerGroundY,obstacles:cols,range:()=>villageWorld.range,initial:foxEnabled,species:petSpecies,canPrint:(x,z,y)=>!onLake(x,z)&&y<.9});
+refreshPetMenu=paintFoxButton;
+paintFoxButton();document.addEventListener('sv:language-change',paintFoxButton);
+$('svPetChoices').addEventListener('click',e=>{const button=e.target.closest('[data-pet]');if(!fox||!button||!petAllowed(button.dataset.pet))return;petSpecies=button.dataset.pet;fox?.setSpecies(petSpecies);if(!foxEnabled){foxEnabled=true;fox?.setEnabled(true);}try{localStorage.setItem(petSpeciesKey,petSpecies);localStorage.setItem(foxKey,'on');}catch{}paintFoxButton();$('vMenuClose').click();toast(petNames[petSpecies][0]+' '+petNames[petSpecies][1]+' 동행 시작');});
+foxButton.onclick=()=>{if(!fox||!petAllowed(petSpecies))return;foxEnabled=!foxEnabled;fox?.setEnabled(foxEnabled);try{localStorage.setItem(foxKey,foxEnabled?'on':'off');}catch(e){}paintFoxButton();
+ $('vMenuClose').click();toast(petNames[petSpecies][0]+' '+petNames[petSpecies][1]+(foxEnabled?' 동행 시작':' 휴식 중'));};
+}
+$('svFoxToggle').disabled=true;
+$('svPetChoices').querySelectorAll('button').forEach(b=>b.disabled=true);
+$('svFoxValue').textContent='준비 중';
+setupVillagePets().catch(error=>{
+ console.warn('Pet loading failed',error);
+ $('svFoxValue').textContent='펫 로딩 실패';
+});
 requestAnimationFrame(frame);
 {
  const yardEntry=document.createElement('button');
@@ -8328,7 +8417,7 @@ function setDevMode(allowed,uid){
   if(!devMode)normalOutfit=outfit;
   outfit=restoreDeveloperWear(nextKey,normalOutfit);
  }else{outfit=normalOutfit;}
- devMode=allowed;devOutfitKey=nextKey;me.outfit=outfit;
+ devMode=allowed;devOutfitKey=nextKey;me.outfit=outfit;refreshPetMenu();
  snowYard.setDeveloperWearKey(nextKey);
  igloo?.authChanged();
  const wardrobeLabel=allowed?'개발자 옷장':'내 옷장';
