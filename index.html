@@ -8325,9 +8325,22 @@ function readPetAttendance(){try{return normalizeAttendance(JSON.parse(localStor
 let attendance=readPetAttendance();
 const petAllowed=p=>PETS.includes(p)&&(devMode||attendance.owned.includes(p));
 const petText=(k,e,j)=>({ko:k,en:e,ja:j})[window.SVLanguage?.language||'ko']||k;
-let petSpecies=attendance.owned[0]||'fox';try{const saved=localStorage.getItem(petSpeciesKey);if(Object.prototype.hasOwnProperty.call(petNames,saved)&&petAllowed(saved))petSpecies=saved;}catch(e){}
-let foxEnabled=true;try{foxEnabled=localStorage.getItem(foxKey)!=='off';}catch(e){}
-foxEnabled=foxEnabled&&petAllowed(petSpecies);
+// Keep intent separate from access: developer authentication can resolve after pet initialization.
+let preferredSpecies=null,wantsFollowing=true;
+try{const saved=localStorage.getItem(petSpeciesKey);if(PETS.includes(saved))preferredSpecies=saved;wantsFollowing=localStorage.getItem(foxKey)!=='off';}catch{}
+let petSpecies=attendance.owned[0]||'fox',foxEnabled=false;
+function reconcilePet(){
+ const next=preferredSpecies&&petAllowed(preferredSpecies)?preferredSpecies:attendance.owned.find(p=>petAllowed(p))||'fox';
+ const enabled=wantsFollowing&&petAllowed(next);
+ if(petSpecies!==next){petSpecies=next;fox?.setSpecies(next);}
+ if(foxEnabled!==enabled){foxEnabled=enabled;fox?.setEnabled(enabled);}
+}
+function persistPetChoice(species,following){
+ preferredSpecies=species;wantsFollowing=following;
+ try{localStorage.setItem(petSpeciesKey,species);localStorage.setItem(foxKey,following?'on':'off');}catch{}
+ reconcilePet();
+}
+reconcilePet();
 const foxButton=$('svFoxToggle');
 const attendanceStatus=document.createElement('div');attendanceStatus.setAttribute('data-user-text','');attendanceStatus.id='svAttendanceStatus';attendanceStatus.style.cssText='grid-column:1/-1;font:700 12px system-ui;color:#34536a;margin:0 0 8px;padding:5px 8px;text-align:center';
 $('svPetChoices').after(attendanceStatus);
@@ -8352,22 +8365,22 @@ function recordPetVisit(){
  const next=visitAttendance(before,day);
  if(next.changed){try{localStorage.setItem(attendanceKey,JSON.stringify(next));}catch{return;}}
  attendance=next;
- if(!petAllowed(petSpecies)&&attendance.owned.length){petSpecies=attendance.awarded||attendance.owned[0];fox?.setSpecies(petSpecies);}
- if(next.changed&&next.awarded&&before.owned.length===0&&!devMode){petSpecies=next.awarded;foxEnabled=true;fox?.setSpecies(petSpecies);fox?.setEnabled(true);try{localStorage.setItem(petSpeciesKey,petSpecies);localStorage.setItem(foxKey,'on')}catch{}}
+ if(next.changed&&next.awarded&&before.owned.length===0&&!devMode)persistPetChoice(next.awarded,true);
+ reconcilePet();
  paintFoxButton();
  showAttendance(day);
 }
 function visitPetOnce(){if(navigator.locks?.request)navigator.locks.request(attendanceKey,recordPetVisit).catch(()=>{});else recordPetVisit();}
 document.addEventListener('sv:entered-village',visitPetOnce);
 if(started)visitPetOnce();
-window.addEventListener('storage',e=>{if(e.key===attendanceReadKey){if(readAttendanceAck()===attendance.last)attendancePopup.hide();return;}if(e.key!==attendanceKey)return;attendance=readPetAttendance();if(!petAllowed(petSpecies)&&foxEnabled){foxEnabled=false;fox?.setEnabled(false);}paintFoxButton();});
+window.addEventListener('storage',e=>{if(e.key===attendanceReadKey){if(readAttendanceAck()===attendance.last)attendancePopup.hide();return;}if(e.key!==attendanceKey)return;attendance=readPetAttendance();paintFoxButton();});
 function paintFoxButton(){
  const lang=window.SVLanguage?.language||'ko',L=(k,e,j)=>({ko:k,en:e,ja:j})[lang]||k;
+ reconcilePet();
  const name=petNames[petSpecies],allowed=petAllowed(petSpecies);
- if(!allowed&&foxEnabled){foxEnabled=false;fox?.setEnabled(false);}
  $('svFoxIcon').src='./pet-models/'+petSpecies+'.png';$('svFoxLabel').textContent=L(name[1]+' 펫',name[2]+' pet',name[3]);
  const choices=$('svPetChoices');choices.setAttribute('aria-label',L('펫 선택','Choose pet','ペット選択'));
- choices.querySelectorAll('button').forEach(b=>{const n=petNames[b.dataset.pet],selected=b.dataset.pet===petSpecies;
+ choices.querySelectorAll('button').forEach(b=>{const n=petNames[b.dataset.pet],selected=b.dataset.pet===petSpecies&&foxEnabled;
  b.disabled=!fox||!petAllowed(b.dataset.pet);b.setAttribute('aria-pressed',String(selected&&!b.disabled));b.setAttribute('aria-label',L(n[1],n[2],n[3]));
  b.querySelector('span').textContent=L(...shortNames[b.dataset.pet])+(b.disabled?' 🔒':'');b.style.opacity=b.disabled?'.58':'1';});
  attendanceUpdateUI();if(devMode)attendancePopup.hide();else attendancePopup.refresh(attendance,attendanceLang(),awardedPetName());foxButton.disabled=!fox||!allowed;
@@ -8375,11 +8388,12 @@ function paintFoxButton(){
  foxButton.setAttribute('aria-pressed',String(foxEnabled));foxButton.setAttribute('aria-label',$('svFoxLabel').textContent+' · '+$('svFoxValue').textContent);
 }
 const {createFoxFollower}=await import('./arctic-fox-1226.mjs?v=soft5');
+reconcilePet();
 fox=createFoxFollower({T,scene,groundY:playerGroundY,obstacles:cols,range:()=>villageWorld.range,initial:foxEnabled,species:petSpecies,canPrint:(x,z,y)=>!onLake(x,z)&&y<.9});
 refreshPetMenu=paintFoxButton;
 paintFoxButton();document.addEventListener('sv:language-change',paintFoxButton);
-$('svPetChoices').addEventListener('click',e=>{const button=e.target.closest('[data-pet]');if(!fox||!button||!petAllowed(button.dataset.pet))return;petSpecies=button.dataset.pet;fox?.setSpecies(petSpecies);if(!foxEnabled){foxEnabled=true;fox?.setEnabled(true);}try{localStorage.setItem(petSpeciesKey,petSpecies);localStorage.setItem(foxKey,'on');}catch{}paintFoxButton();$('vMenuClose').click();toast(petNames[petSpecies][0]+' '+petNames[petSpecies][1]+' 동행 시작');});
-foxButton.onclick=()=>{if(!fox||!petAllowed(petSpecies))return;foxEnabled=!foxEnabled;fox?.setEnabled(foxEnabled);try{localStorage.setItem(foxKey,foxEnabled?'on':'off');}catch(e){}paintFoxButton();
+$('svPetChoices').addEventListener('click',e=>{const button=e.target.closest('[data-pet]');if(!fox||!button||!petAllowed(button.dataset.pet))return;const selected=button.dataset.pet;persistPetChoice(selected,!(foxEnabled&&petSpecies===selected));paintFoxButton();$('vMenuClose').click();toast(petNames[petSpecies][0]+' '+petText(petNames[petSpecies][1],petNames[petSpecies][2],petNames[petSpecies][3])+' '+(foxEnabled?petText('동행 시작','Following','同行開始'):petText('휴식 중','Resting','お休み中')));});
+foxButton.onclick=()=>{if(!fox||!petAllowed(petSpecies))return;persistPetChoice(petSpecies,!foxEnabled);paintFoxButton();
  $('vMenuClose').click();toast(petNames[petSpecies][0]+' '+petNames[petSpecies][1]+(foxEnabled?' 동행 시작':' 휴식 중'));};
 }
 $('svFoxToggle').disabled=true;
