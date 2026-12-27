@@ -61,10 +61,10 @@ export function facade(T,group,i,ctex){
   const th=themes[i], panel=new T.Mesh(new T.PlaneGeometry(2.05,2.05),medallion(T,i,ctex));
   panel.position.set(0,10.55,6.69);group.add(panel);
   const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,10,7);
-  const paint=c=>new T.MeshLambertMaterial({color:c});
+  const paint=c=>new T.MeshStandardMaterial({color:c,roughness:.78,metalness:.05});
   const accent=paint(th.accent), trim=paint(th.inlay), ivory=paint(0xffefd0), gold=paint(0xffc358);
   function prop(geo,m,x,y,z,w,h,d){
-    const obj=new T.Mesh(geo,m);obj.position.set(x,y,z);obj.scale.set(w,h,d);group.add(obj);return obj;
+    const obj=new T.Mesh(geo,m);obj.position.set(x,y,z);obj.scale.set(w,h,d);obj.castShadow=true;obj.receiveShadow=true;group.add(obj);return obj;
   }
   for(const side of [-1,1]){
     const x=side*4.94;

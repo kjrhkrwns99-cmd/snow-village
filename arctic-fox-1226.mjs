@@ -1,4 +1,4 @@
-import {makeBlenderPet} from './blender-pets-1226.mjs?v=soft5';
+import {makeBlenderPet} from './blender-pets-1226.mjs?v=remake1228';
 import {PET_SPECIES,makeWinterPet} from "./winter-pets-1226.mjs?v=soft5";
 // Original miniature fox companion. No external assets, network or game state mutations.
 const PI=Math.PI, TAU=PI*2;

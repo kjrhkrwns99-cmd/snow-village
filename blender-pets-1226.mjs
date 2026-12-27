@@ -17,7 +17,7 @@ function paintedMaterial(T,kind){
  mat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
    float edge=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.0);
-   gl_FragColor.rgb=gl_FragColor.rgb*.79 + diffuseColor.rgb*(.39+.12*edge);
+   gl_FragColor.rgb=gl_FragColor.rgb*.90 + diffuseColor.rgb*(.16+.20*edge);
    #include <tonemapping_fragment>
   `);
  };
@@ -36,7 +36,7 @@ export function makeBlenderPet(T,species){
    geo.setIndex(new T.BufferAttribute(uints(m.i),1));
    geo.computeBoundingSphere();
    if(!mats.has(m.kind))mats.set(m.kind,paintedMaterial(T,m.kind));
-   g.add(new T.Mesh(geo,mats.get(m.kind)));
+   const pm=new T.Mesh(geo,mats.get(m.kind));pm.castShadow=true;pm.receiveShadow=true;g.add(pm);
   }
   for(const c of d.children)g.add(build(c));
   return g;
@@ -45,7 +45,7 @@ export function makeBlenderPet(T,species){
  const b=new T.Box3().setFromObject(mesh),k=1.01/(b.max.y-b.min.y);
  const ground=new T.Group();root.remove(mesh);ground.add(mesh);root.add(ground);
  mesh.scale.setScalar(k);const base=-b.min.y*k;ground.position.y=base;
- const shadow=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:0x434e7b,transparent:true,opacity:.16,depthWrite:false}));
+ const shadow=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:0x434e7b,transparent:true,opacity:.26,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.018;shadow.scale.set(1,1.2,1);root.add(shadow);
  const part=n=>pivots.get(n),head=part('head'),body=part('body'),tail=part('tail');
  const eyes=['eye-1','eye1'].map(part).filter(Boolean),ears=['ear-1','ear1'].map(part).filter(Boolean);

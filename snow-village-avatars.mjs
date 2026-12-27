@@ -1,4 +1,4 @@
-import {makeHollyBoy} from './holly-boy.mjs?v=pair2';
+import {makeHollyBoy} from './holly-boy.mjs?v=remake1228';
 import {makeHollyGirl} from './holly-star.mjs?v=holly1';
 import {makeWardrobe} from './winter-wardrobe.mjs?v=winter-1';
 

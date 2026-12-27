@@ -54,7 +54,7 @@ const fragment=`
       rgb+=vec3(.35,.31,.26)*pow(gloss,54.)+.09*pow(gloss,6.);
       if(paint.w>5.5)rgb+=vec3(.5,.34,.1)*pow(max(-N.y,0.),4.);
     }
-    rgb+=rim*(vec3(.17,.095,.22)+vec3(.26,.22,.26)*max(N.y-N.x,0.));
+    rgb+=rim*(vec3(.14,.22,.34)+vec3(.30,.24,.20)*max(N.y-N.x,0.));
     gl_FragColor=vec4(rgb,1.);
   }`;
 
