@@ -2454,11 +2454,11 @@ winterLook.storyLane();
 for(const entry of [[6,36,1.14,.23],[36,6,1.0,-.3],[-48,18,.94,.4],[39,49,.92,-.7],[-13,49,.88,.4],[67,18,.98,-.45]])winterLook.snowman(...entry);
 winterLook.pines();
 // 소나무
-const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=awards-sync1226');
+const {createYard,yardStop,rollSpeed,yardClearance}=await import('./snow-yard-peer-1221.mjs?v=awards-retry1228');
 const {planGift}=await import('./snow-gift.mjs?v=gift6');
 const {dailyGiftSpots,allCandidateSpots}=await import('./daily-gift-spots.mjs?v=1');
 const giftSpotClear=(x,z,r)=>allCandidateSpots.some(p=>Math.hypot(x-p[0],z-p[1])<r);
-const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=awards-sync1226');
+const {startSculptureSync,watchSculpting}=await import('./snow-display.mjs?v=awards-retry1228');
 const planted31=[];
 function pine(x,z,s,y=0){
  if(Math.hypot(x+42,z-28)<28)return;
@@ -3891,7 +3891,7 @@ addEventListener('storage',e=>{if(friendIdentity&&e.key==='sv_social_v1:'+friend
 
 const {freshPeer,peerPose,shouldRefreshPeer,positionRemote,recoverRemoteScene}=await import('./peer-visibility.mjs?v=peer-recovery1');
 const {createPresence}=await import('./presence-retry.mjs?v=presence-retry-1221');
- const {yardArea,inYardPlacement,displayName,sculptureData}=await import('./snow-display.mjs?v=awards-sync1226');
+ const {yardArea,inYardPlacement,displayName,sculptureData}=await import('./snow-display.mjs?v=awards-retry1228');
  const yardKeyRx=/^[a-f0-9]{32}$/;
  let liveYardId='', allowLiveYard=true,lastRelayBuild=[],lastYardPaint='';
  function yardSenderId(){

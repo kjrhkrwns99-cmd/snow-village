@@ -20,19 +20,36 @@ export function startSculptureSync({room, snapshot, render, visible, relay="http
   }
  }catch{return;}
  let last='',lastSent=0,busy=false,wasVisible=false;
+ // The same completed sculpture/owner protocol is retained. A bounded pending
+ // refresh ensures a change made during an in-flight request is never dropped.
+ let pending=false,timer=null,nextAllowed=0,retryDelay=1500;
  const endpoint=relay+'/api/yard-display/'+room;
+ function requestSync(){
+  pending=true;
+  if(busy||document.hidden||timer!==null)return;
+  const wait=Math.max(0,nextAllowed-Date.now());
+  if(wait){timer=setTimeout(()=>{timer=null;void sync()},wait);return;}
+  void sync();
+ }
  async function sync(){
-  if(busy||document.hidden)return;
+  if(busy||document.hidden){pending=true;return;}
+  if(timer!==null){clearTimeout(timer);timer=null;}
+  if(Date.now()<nextAllowed){requestSync();return;}
+  pending=false;
   const here=visible(), value=sculptureData(snapshot());
-  if(!here&&!value){if(wasVisible)render([]);wasVisible=false;return}
+  if(!here&&!value){if(wasVisible)render([]);wasVisible=false;return;}
   busy=true;
+  const state=value?JSON.stringify(value):'';
+  const needsWrite=!!value&&(state!==last||Date.now()-lastSent>1800000);
+  let writeFailed=false;
   try{
-   if(value){
-    const state=JSON.stringify(value);
-    if(state!==last||Date.now()-lastSent>1800000){
+   if(needsWrite){
+    nextAllowed=Date.now()+1500;
+    try{
      const sent=await fetch(endpoint+'/'+identity.id,{method:'PUT',headers:{'content-type':'application/json','x-yard-owner':identity.secret},body:state,cache:'no-store',signal:AbortSignal.timeout?.(4500)});
-     if(sent.ok){last=state;lastSent=Date.now();}
-    }
+     if(sent.ok){last=state;lastSent=Date.now();nextAllowed=Math.max(nextAllowed,lastSent+1500);retryDelay=1500;}
+     else writeFailed=true;
+    }catch{writeFailed=true;}
    }
    if(here){
     const result=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout?.(4500)});
@@ -42,11 +59,23 @@ export function startSculptureSync({room, snapshot, render, visible, relay="http
     }
    }else if(wasVisible)render([]);
    wasVisible=here;
-  }catch{}finally{busy=false;}
+  }catch{}finally{
+   busy=false;
+   if(writeFailed){nextAllowed=Math.max(nextAllowed,Date.now()+retryDelay);retryDelay=Math.min(6500,retryDelay*2);pending=true;}
+   // Coalesce rapid toggles (including explicit mask 0) to the newest state.
+   const newest=sculptureData(snapshot());
+   if(newest&&JSON.stringify(newest)!==last)pending=true;
+   if(pending)requestSync();
+  }
  }
- setInterval(sync,6500);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
- sync();
+ setInterval(requestSync,6500);
+ const resume=()=>{if(!document.hidden)requestSync()};
+ document.addEventListener('visibilitychange',resume);
+ document.addEventListener('sv:entered-village',resume);
+ document.addEventListener('sv:yard-display-changed',resume);
+ globalThis.addEventListener?.('pageshow',resume);
+ globalThis.addEventListener?.('online',resume);
+ requestSync();
 }
 
 export function activeSculpture(value){

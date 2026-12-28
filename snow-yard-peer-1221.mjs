@@ -1,4 +1,4 @@
-import {yardArea,inYardPlacement} from './snow-display.mjs?v=awards-sync1226';
+import {yardArea,inYardPlacement} from './snow-display.mjs?v=awards-retry1228';
 import {snowModels} from './snow-yard-models.mjs?v=awards1225';
 
 // Keep the map arrival, stage and gifts fixed. Expand west, away from the sled run.
@@ -115,6 +115,11 @@ export function createYard(options){
  let developerKey=null,developerWear=null;
  const currentWear=()=>developerWear??state.wear;
  const hasItem=id=>developerWear!==null||state.owned.includes(id);
+ let sentDisplaySignature='';
+ function notifyDisplayChange(){
+  const next=JSON.stringify(snapshot(''));
+  if(next!==sentDisplaySignature){sentDisplaySignature=next;document.dispatchEvent(new Event('sv:yard-display-changed'));}
+ }
  function equipItem(slot,id){
   if(!Number.isInteger(slot)||slot<0||slot>=slots.length)return false;
   if(id!==-1&&(!Number.isInteger(id)||id<0||(id>>2)!==slot||!hasItem(id)))return false;
@@ -122,6 +127,7 @@ export function createYard(options){
   if(developerKey){
    try{localStorage.setItem(developerKey,JSON.stringify(developerWear));}catch{}
    figure.dress(state.stage,currentWear());
+   notifyDisplayChange();
   }else save();
   return true;
  }
@@ -140,11 +146,12 @@ export function createYard(options){
   }
   figure.dress(flight?.stage??state.stage,currentWear());
   wardrobe.refresh();
+  notifyDisplayChange();
  }
  function toggleAward(bit){
   if(state.stage!==3||![1,2,0].includes(bit))return false;
   currentWear()[3]=bit===0?0:(currentWear()[3]??0)^bit;
-  if(developerKey){try{localStorage.setItem(developerKey,JSON.stringify(developerWear));}catch{}figure.dress(state.stage,currentWear());}
+  if(developerKey){try{localStorage.setItem(developerKey,JSON.stringify(developerWear));}catch{}figure.dress(state.stage,currentWear());notifyDisplayChange();}
   else save();
   return true;
  }
@@ -192,6 +199,7 @@ export function createYard(options){
   figure.dress(state.stage,currentWear());
   forms.forEach((o,i)=>o.visible=i>=state.stage);
   try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+  notifyDisplayChange();
  }
  save();
  function reward(){
